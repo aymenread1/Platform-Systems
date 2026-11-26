@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import postgres from 'postgres';
+import { buildApp } from '../../apps/server/src/app.ts';
+import { migrate } from '../../apps/server/src/db/migrate.ts';
+
+const appUrl = process.env.TEST_DATABASE_URL ?? '';
+const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL ?? '';
+const sql = postgres(appUrl);
+const owner = postgres(ownerUrl, { onnotice: () => undefined });
+
+before(async () => {
+  assert.ok(appUrl && ownerUrl, 'TEST_DATABASE_URL and TEST_MIGRATION_DATABASE_URL are required');
+  await migrate(ownerUrl);
+});
+after(async () => {
+  await sql.end();
+  await owner.end();
+});
+
+test('T-00: health returns 200 against real db', async () => {
+  const app = await buildApp({ sql });
+  const res = await app.inject('/api/v1/health');
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { status: 'ok', db: 'up' });
+  await app.close();
+});
+
+test('T-00: migration runner is idempotent', async () => {
+  const before = await owner`select name, applied_at from schema_migrations order by name`;
+  const second = await migrate(ownerUrl);
+  const third = await migrate(ownerUrl);
+  const after = await owner`select name, applied_at from schema_migrations order by name`;
+  assert.deepEqual(second, []);
+  assert.deepEqual(third, []);
+  assert.deepEqual(after, before);
+  assert.ok(after.some((r) => r.name === '000_schema_migrations.sql'));
+});
+
+test('T-00: runtime role can use schema public and is not BYPASSRLS', async () => {
+  const [role] = await owner`select rolbypassrls from pg_roles where rolname = 'beh_app'`;
+  assert.equal(role?.rolbypassrls, false);
+  const [priv] = await owner`select has_schema_privilege('beh_app', 'public', 'USAGE') as ok`;
+  assert.equal(priv?.ok, true);
+});
+
+async function withMigrationsDir(
+  files: Record<string, string>,
+  run: (dir: string) => Promise<void>,
+) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'beh-mig-'));
+  try {
+    for (const [name, text] of Object.entries(files)) await writeFile(path.join(dir, name), text);
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await owner`delete from schema_migrations where name ~ '^90[0-9]_t00_'`;
+    await owner`drop table if exists t00_probe`;
+  }
+}
+
+test('T-00: runner applies new files once, in order, and records them', async () => {
+  const files = {
+    '900_t00_a.sql': 'create table t00_probe (id int);',
+    '901_t00_b.sql': 'insert into t00_probe values (1);',
+  };
+  await withMigrationsDir(files, async (dir) => {
+    assert.deepEqual(await migrate(ownerUrl, dir), ['900_t00_a.sql', '901_t00_b.sql']);
+    assert.deepEqual(await migrate(ownerUrl, dir), []);
+    const rows = await owner`select count(*)::int as n from t00_probe`;
+    assert.equal(rows[0]?.n, 1);
+  });
+});
+
+test('T-00: failing migration rolls back and is not recorded', async () => {
+  const files = { '900_t00_bad.sql': 'create table t00_probe (id int); select 1/0;' };
+  await withMigrationsDir(files, async (dir) => {
+    await assert.rejects(migrate(ownerUrl, dir));
+    const [t] = await owner`select to_regclass('public.t00_probe') as t`;
+    assert.equal(t?.t, null);
+    const rec = await owner`select 1 from schema_migrations where name = '900_t00_bad.sql'`;
+    assert.equal(rec.length, 0);
+  });
+});

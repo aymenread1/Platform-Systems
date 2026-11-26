@@ -1,0 +1,30 @@
+{
+  "name": "banking-english-hub",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/server",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @beh/web",
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:cov": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage --test-coverage-branches=80 --test-coverage-lines=80 --test-coverage-include=\"apps/server/src/**\" --test-coverage-include=\"packages/shared/src/**\" --test-coverage-exclude=\"apps/server/src/server.ts\" \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "lint": "biome check . && npm run typecheck --workspaces --if-present && tsc -p tests",
+    "db:migrate": "node --env-file-if-exists=.env apps/server/src/db/migrate.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -3,16 +3,18 @@
 > الحالة: معتمد · التاريخ: 2026-11-26
 
 ## البديلان المدروسان
-| | أ) خادم واحد (Monolith) + Preact SPA **← الموصى به** | ب) صفحات من الخادم + htmx |
-|---|---|---|
-| الوصف | Fastify يقدّم الواجهة البرمجية والملفات الثابتة للواجهة المبنية بـ Vite + Preact | Fastify يعرض HTML من الخادم، وhtmx يستبدل أجزاء الصفحة |
+
+|             | أ) خادم واحد (Monolith) + Preact SPA **← الموصى به**                                   | ب) صفحات من الخادم + htmx                                                                 |
+| ----------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| الوصف       | Fastify يقدّم الواجهة البرمجية والملفات الثابتة للواجهة المبنية بـ Vite + Preact        | Fastify يعرض HTML من الخادم، وhtmx يستبدل أجزاء الصفحة                                    |
 | نقل النموذج | مباشر: دوال القوالب الحالية (`home()`, `sim()`…) تتحول إلى مكونات Preact تقريبًا كما هي | إعادة كتابة كل عرض كقالب خادمي، والتفاعلات (قلب البطاقة، المحاكي) تحتاج JS يدوي على أي حال |
-| حجم JS | Preact ≈ 4KB + الكود ≈ 40–60KB، أي ضمن 100KB | htmx ≈ 14KB + JS تفاعلي |
-| التعقيد | مستودع واحد، وعملية نشر واحدة | مستودع واحد، وعملية نشر واحدة |
+| حجم JS      | Preact ≈ 4KB + الكود ≈ 40–60KB، أي ضمن 100KB                                           | htmx ≈ 14KB + JS تفاعلي                                                                   |
+| التعقيد     | مستودع واحد، وعملية نشر واحدة                                                          | مستودع واحد، وعملية نشر واحدة                                                             |
 
 **القرار:** (أ)، لأن تجربة المتدرب تفاعلية جدًا (اختبارات، بطاقات، محاكي)، ولأن النموذج مكتوب أصلًا كقوالب في المتصفح. انظر `adr/0001`.
 
 ## مخطط المكونات
+
 ```
  المتصفح (Preact SPA, RTL)                       صفحة التحقق العامة (HTML من الخادم)
         │  HTTPS, cookie session                          │
@@ -30,6 +32,7 @@
 نسخة واحدة من التطبيق تكفي 200 مستخدم متزامن. يمكن تشغيل نسختين خلف موزع حمل دون تغيير، لأن الجلسات محفوظة في قاعدة البيانات.
 
 ## هيكل المجلدات
+
 ```
 /apps/server   Fastify: src/modules/<module>/{routes,service,repo,schema}.ts
 /apps/web      Vite + Preact: src/views/*, src/ui/*, styles من النموذج
@@ -41,72 +44,76 @@
 ```
 
 ## مخطط قاعدة البيانات
+
 كل جدول خاص ببنك يحمل `tenant_id` وتُفعّل عليه سياسة RLS:
 `USING (tenant_id = current_setting('app.tenant_id')::uuid)`.
 التطبيق يتصل بدور لا يملك `BYPASSRLS`، ويضبط `app.tenant_id` في بداية كل معاملة.
 
-| الجدول | الأعمدة الرئيسية | القيود والفهارس |
-|---|---|---|
-| tenants | id uuid PK, slug, name_ar, name_en, seat_limit int, active bool | UNIQUE(slug), CHECK(seat_limit BETWEEN 1 AND 100000) |
-| branches | id, tenant_id FK, name, code, archived_at | UNIQUE(tenant_id, name) |
-| users | id, tenant_id FK NULL (NULL لمشرف المنصة فقط), email citext, full_name, role enum, branch_id FK, employee_no, active, created_at | UNIQUE(email), INDEX(tenant_id, branch_id), CHECK(role<>'trainee' OR branch_id IS NOT NULL) |
-| branch_managers | user_id, branch_id, tenant_id | PK(user_id, branch_id) |
-| otp_challenges | id, email, code_hash, expires_at, attempts smallint, used_at | INDEX(email, created_at) |
-| sessions | id (hash of token) PK, user_id, tenant_id, last_seen_at, expires_at | INDEX(user_id) |
-| privacy_acks | user_id, version, acked_at | PK(user_id, version) |
-| content_items | id, kind enum(unit, phrase, quiz_q, placement_q, final_q, scenario, step, option, term), parent_id, version int, status enum(draft, published, archived), body jsonb | INDEX(kind, status), UNIQUE(id, version) |
-| placement_attempts | id, tenant_id, user_id, answers jsonb, score numeric(5,2), level, idem_key, created_at | UNIQUE(user_id, idem_key), INDEX(tenant_id, user_id, created_at) |
-| quiz_attempts | id, tenant_id, user_id, unit_id, unit_version, answers, correct, total, created_at | INDEX(tenant_id, user_id) |
-| unit_completions | tenant_id, user_id, unit_id, completed_at | PK(user_id, unit_id) |
-| vocab_boxes | tenant_id, user_id, term_id, box smallint | PK(user_id, term_id), CHECK(box BETWEEN 0 AND 3) |
-| scenario_attempts | id, tenant_id, user_id, scenario_id, picks jsonb, score numeric(5,2), created_at | INDEX(tenant_id, user_id) |
-| final_attempts | id, tenant_id, user_id, question_ids uuid[], started_at, deadline_at, submitted_at, score numeric(5,2), level | INDEX(tenant_id, user_id) |
-| certificates | id, tenant_id, user_id, program, serial, verify_token_hash, holder_name, level, issued_at, revoked_at, revoke_reason | UNIQUE(user_id, program), UNIQUE(serial), UNIQUE(verify_token_hash) |
-| audit_log | id bigserial, tenant_id NULL, actor_id, action, target, ip inet, at, meta jsonb | INDEX(tenant_id, at). صلاحية INSERT فقط لدور التطبيق |
+| الجدول             | الأعمدة الرئيسية                                                                                                                                                      | القيود والفهارس                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| tenants            | id uuid PK, slug, name_ar, name_en, seat_limit int, active bool                                                                                                      | UNIQUE(slug), CHECK(seat_limit BETWEEN 1 AND 100000)                                        |
+| branches           | id, tenant_id FK, name, code, archived_at                                                                                                                            | UNIQUE(tenant_id, name)                                                                     |
+| users              | id, tenant_id FK NULL (NULL لمشرف المنصة فقط), email citext, full_name, role enum, branch_id FK, employee_no, active, created_at                                     | UNIQUE(email), INDEX(tenant_id, branch_id), CHECK(role<>'trainee' OR branch_id IS NOT NULL) |
+| branch_managers    | user_id, branch_id, tenant_id                                                                                                                                        | PK(user_id, branch_id)                                                                      |
+| otp_challenges     | id, email, code_hash, expires_at, attempts smallint, used_at                                                                                                         | INDEX(email, created_at)                                                                    |
+| sessions           | id (hash of token) PK, user_id, tenant_id, last_seen_at, expires_at                                                                                                  | INDEX(user_id)                                                                              |
+| privacy_acks       | user_id, version, acked_at                                                                                                                                           | PK(user_id, version)                                                                        |
+| content_items      | id, kind enum(unit, phrase, quiz_q, placement_q, final_q, scenario, step, option, term), parent_id, version int, status enum(draft, published, archived), body jsonb | INDEX(kind, status), UNIQUE(id, version)                                                    |
+| placement_attempts | id, tenant_id, user_id, answers jsonb, score numeric(5,2), level, idem_key, created_at                                                                               | UNIQUE(user_id, idem_key), INDEX(tenant_id, user_id, created_at)                            |
+| quiz_attempts      | id, tenant_id, user_id, unit_id, unit_version, answers, correct, total, created_at                                                                                   | INDEX(tenant_id, user_id)                                                                   |
+| unit_completions   | tenant_id, user_id, unit_id, completed_at                                                                                                                            | PK(user_id, unit_id)                                                                        |
+| vocab_boxes        | tenant_id, user_id, term_id, box smallint                                                                                                                            | PK(user_id, term_id), CHECK(box BETWEEN 0 AND 3)                                            |
+| scenario_attempts  | id, tenant_id, user_id, scenario_id, picks jsonb, score numeric(5,2), created_at                                                                                     | INDEX(tenant_id, user_id)                                                                   |
+| final_attempts     | id, tenant_id, user_id, question_ids uuid[], started_at, deadline_at, submitted_at, score numeric(5,2), level                                                        | INDEX(tenant_id, user_id)                                                                   |
+| certificates       | id, tenant_id, user_id, program, serial, verify_token_hash, holder_name, level, issued_at, revoked_at, revoke_reason                                                 | UNIQUE(user_id, program), UNIQUE(serial), UNIQUE(verify_token_hash)                         |
+| audit_log          | id bigserial, tenant_id NULL, actor_id, action, target, ip inet, at, meta jsonb                                                                                      | INDEX(tenant_id, at). صلاحية INSERT فقط لدور التطبيق                                         |
 
 ## نقاط الواجهة البرمجية (`/api/v1`)
-| Method | Path | الصلاحية |
-|---|---|---|
-| POST | /auth/otp/request | عام (مع حد للطلبات) |
-| POST | /auth/otp/verify | عام (مع حد للطلبات) |
-| POST | /auth/logout | أي مستخدم مسجل |
-| GET | /me | أي مستخدم مسجل |
-| POST | /me/privacy-ack | أي مستخدم مسجل |
-| GET | /learn/home | trainee |
-| GET / POST | /learn/placement · /learn/placement/attempts | trainee |
-| GET | /learn/units · /learn/units/:id | trainee |
-| POST | /learn/units/:id/quiz-attempts | trainee |
-| GET / PUT | /learn/vocab · /learn/vocab/:termId | trainee |
-| GET / POST | /learn/scenarios · /learn/scenarios/:id/attempts | trainee |
-| POST | /learn/final/start · /learn/final/:attemptId/submit | trainee |
-| GET | /learn/phrases?q=&unit= | trainee, manager, bank_admin |
-| GET | /learn/certificate · /learn/certificate.pdf | trainee |
-| GET | /reports/summary?branch=&from=&to= | manager (فروعه), bank_admin |
-| GET | /reports/trainees?… | manager (فروعه), bank_admin |
-| GET | /reports/export?format=xlsx\|pdf&… | manager (فروعه), bank_admin |
-| CRUD | /admin/branches | bank_admin |
-| CRUD | /admin/users | bank_admin |
-| POST | /admin/imports (رفع ومعاينة) · /admin/imports/:id/commit | bank_admin |
-| POST | /admin/users/:id/final-reset | bank_admin |
-| POST | /admin/certificates/:id/revoke | bank_admin |
-| GET / DELETE | /admin/users/:id/data-export · /admin/users/:id (إخفاء الهوية) | bank_admin |
-| CRUD | /platform/tenants | platform_admin |
-| CRUD | /platform/content/:kind · POST /platform/content/publish | platform_admin |
-| GET | /platform/audit | platform_admin |
-| GET | /verify/:token (HTML، خارج /api) | عام (مع حد للطلبات) |
+
+| Method       | Path                                                           | الصلاحية                      |
+| ------------ | -------------------------------------------------------------- | ---------------------------- |
+| POST         | /auth/otp/request                                              | عام (مع حد للطلبات)          |
+| POST         | /auth/otp/verify                                               | عام (مع حد للطلبات)          |
+| POST         | /auth/logout                                                   | أي مستخدم مسجل               |
+| GET          | /me                                                            | أي مستخدم مسجل               |
+| POST         | /me/privacy-ack                                                | أي مستخدم مسجل               |
+| GET          | /learn/home                                                    | trainee                      |
+| GET / POST   | /learn/placement · /learn/placement/attempts                   | trainee                      |
+| GET          | /learn/units · /learn/units/:id                                | trainee                      |
+| POST         | /learn/units/:id/quiz-attempts                                 | trainee                      |
+| GET / PUT    | /learn/vocab · /learn/vocab/:termId                            | trainee                      |
+| GET / POST   | /learn/scenarios · /learn/scenarios/:id/attempts               | trainee                      |
+| POST         | /learn/final/start · /learn/final/:attemptId/submit            | trainee                      |
+| GET          | /learn/phrases?q=&unit=                                        | trainee, manager, bank_admin |
+| GET          | /learn/certificate · /learn/certificate.pdf                    | trainee                      |
+| GET          | /reports/summary?branch=&from=&to=                             | manager (فروعه), bank_admin  |
+| GET          | /reports/trainees?…                                            | manager (فروعه), bank_admin  |
+| GET          | /reports/export?format=xlsx\|pdf&…                             | manager (فروعه), bank_admin  |
+| CRUD         | /admin/branches                                                | bank_admin                   |
+| CRUD         | /admin/users                                                   | bank_admin                   |
+| POST         | /admin/imports (رفع ومعاينة) · /admin/imports/:id/commit       | bank_admin                   |
+| POST         | /admin/users/:id/final-reset                                   | bank_admin                   |
+| POST         | /admin/certificates/:id/revoke                                 | bank_admin                   |
+| GET / DELETE | /admin/users/:id/data-export · /admin/users/:id (إخفاء الهوية) | bank_admin                   |
+| CRUD         | /platform/tenants                                              | platform_admin               |
+| CRUD         | /platform/content/:kind · POST /platform/content/publish       | platform_admin               |
+| GET          | /platform/audit                                                | platform_admin               |
+| GET          | /verify/:token (HTML، خارج /api)                               | عام (مع حد للطلبات)          |
 
 ## نموذج التهديدات (STRIDE مختصر)
-| التهديد | المثال | الضبط |
-|---|---|---|
-| Spoofing | تخمين OTP | 6 أرقام، 5 محاولات، صلاحية 10 دقائق، حد للطلبات لكل بريد ولكل IP، ورمز مُجزّأ |
-| Tampering | إرسال درجة من المتصفح | التصحيح على الخادم فقط، والإجابات الصحيحة لا تُرسل للمتصفح، والتحقق بـ Zod |
-| Repudiation | إنكار تعديل أو إلغاء شهادة | سجل تدقيق للإلحاق فقط |
-| Information disclosure | IDOR بين البنوك، وحقن الصيغ في ملفات Excel | RLS + نطاق الفرع في الخدمة + 404 موحد، وتهريب الخلايا |
-| Denial of service | ملف استيراد ضخم، وإغراق التصدير وPDF | حدود الحجم والصفوف، ونسختان PDF متزامنتان كحد أقصى، وطابور مع 503 |
-| Elevation of privilege | `bank_admin` يمنح `platform_admin` | قائمة أدوار مسموحة لكل دور، واختبارات سلبية |
-| CSRF / XSS | — | `SameSite=Lax` + فحص Origin لطلبات الكتابة، وCSP صارمة، وPreact يهرّب النصوص، ولا يُستخدم `dangerouslySetInnerHTML` |
+
+| التهديد                | المثال                                     | الضبط                                                                                                            |
+| ---------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Spoofing               | تخمين OTP                                  | 6 أرقام، 5 محاولات، صلاحية 10 دقائق، حد للطلبات لكل بريد ولكل IP، ورمز مُجزّأ                                        |
+| Tampering              | إرسال درجة من المتصفح                      | التصحيح على الخادم فقط، والإجابات الصحيحة لا تُرسل للمتصفح، والتحقق بـ Zod                                          |
+| Repudiation            | إنكار تعديل أو إلغاء شهادة                 | سجل تدقيق للإلحاق فقط                                                                                             |
+| Information disclosure | IDOR بين البنوك، وحقن الصيغ في ملفات Excel | RLS + نطاق الفرع في الخدمة + 404 موحد، وتهريب الخلايا                                                             |
+| Denial of service      | ملف استيراد ضخم، وإغراق التصدير وPDF       | حدود الحجم والصفوف، ونسختان PDF متزامنتان كحد أقصى، وطابور مع 503                                                |
+| Elevation of privilege | `bank_admin` يمنح `platform_admin`         | قائمة أدوار مسموحة لكل دور، واختبارات سلبية                                                                      |
+| CSRF / XSS             | —                                          | `SameSite=Lax` + فحص Origin لطلبات الكتابة، وCSP صارمة، وPreact يهرّب النصوص، ولا يُستخدم `dangerouslySetInnerHTML` |
 
 ## المسارات كثيفة الاستخدام (تحليل التعقيد إلزامي)
+
 1. `POST /auth/otp/verify` تعقيده O(1) بفهرس.
 2. تصحيح الاختبارات: O(عدد الأسئلة) ≤ 20.
 3. `GET /reports/summary`: تجميع SQL بفهارس `(tenant_id, user_id)`، بدون N+1، ≤ 3 استعلامات لكل طلب.
@@ -115,6 +122,7 @@
 6. اختيار البطاقة التالية: O(عدد المفردات) ≤ 200.
 
 ## قرارات ADR
+
 - [0001 التقنيات الأساسية](adr/0001-stack.md)
 - [0002 تعدد البنوك بـ RLS](adr/0002-multi-tenancy-rls.md)
 - [0003 المصادقة بـ OTP والجلسات](adr/0003-auth-otp-sessions.md)

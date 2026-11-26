@@ -1,0 +1,47 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PORT: "3000"
+      DATABASE_URL: postgres://beh_app:ci_app_pw@localhost:5432/beh
+      MIGRATION_DATABASE_URL: postgres://beh_owner:ci_owner_pw@localhost:5432/beh
+      TEST_DATABASE_URL: postgres://beh_app:ci_app_pw@localhost:5432/beh_test
+      TEST_MIGRATION_DATABASE_URL: postgres://beh_owner:ci_owner_pw@localhost:5432/beh_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Create roles and databases
+        run: |
+          psql -v ON_ERROR_STOP=1 -d postgres <<'SQL'
+          create role beh_owner login password 'ci_owner_pw';
+          create role beh_app login password 'ci_app_pw' nobypassrls;
+          create database beh owner beh_owner;
+          create database beh_test owner beh_owner;
+          SQL
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run db:migrate
+      - run: npm run test:cov
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm audit --audit-level=high --omit=dev
