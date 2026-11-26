@@ -7,10 +7,15 @@ export const defaultMigrationsDir = fileURLToPath(
   new URL('../../../../db/migrations', import.meta.url),
 );
 
+// Session-level advisory lock key so concurrent runners (two app instances) apply each file once.
+const LOCK_KEY = 0x62656831; // "beh1"
+
 /** Applies pending `*.sql` files in name order, one transaction each. Returns applied names. */
 export async function migrate(databaseUrl: string, dir = defaultMigrationsDir): Promise<string[]> {
-  const sql = postgres(databaseUrl, { onnotice: () => undefined });
+  // max: 1 keeps the lock, the bookkeeping and every migration on the same connection.
+  const sql = postgres(databaseUrl, { max: 1, onnotice: () => undefined });
   try {
+    await sql`select pg_advisory_lock(${LOCK_KEY})`;
     const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
     const [table] =
       await sql`select to_regclass('public.schema_migrations') is not null as present`;
@@ -32,13 +37,4 @@ export async function migrate(databaseUrl: string, dir = defaultMigrationsDir): 
   } finally {
     await sql.end({ timeout: 5 });
   }
-}
-
-if (import.meta.main) {
-  const url = process.env.MIGRATION_DATABASE_URL;
-  if (!url) {
-    throw new Error('MIGRATION_DATABASE_URL is required');
-  }
-  const applied = await migrate(url);
-  console.log(applied.length ? `applied: ${applied.join(', ')}` : 'up to date');
 }

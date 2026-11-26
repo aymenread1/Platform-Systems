@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { buildApp } from '../../apps/server/src/app.ts';
 import { migrate } from '../../apps/server/src/db/migrate.ts';
@@ -73,6 +75,45 @@ test('T-00: runner applies new files once, in order, and records them', async ()
     const rows = await owner`select count(*)::int as n from t00_probe`;
     assert.equal(rows[0]?.n, 1);
   });
+});
+
+test('T-01: concurrent migration runners apply each file exactly once (advisory lock)', async () => {
+  const files = {
+    '900_t00_slow.sql': 'select pg_sleep(0.3); create table t00_probe (id int);',
+    '901_t00_row.sql': 'insert into t00_probe values (1);',
+  };
+  await withMigrationsDir(files, async (dir) => {
+    const results = await Promise.all([1, 2, 3].map(() => migrate(ownerUrl, dir)));
+    assert.deepEqual(results.flat().sort(), ['900_t00_slow.sql', '901_t00_row.sql']);
+    const rows = await owner`select count(*)::int as n from t00_probe`;
+    assert.equal(rows[0]?.n, 1);
+  });
+});
+
+const cli = fileURLToPath(new URL('../../apps/server/src/db/migrate-cli.ts', import.meta.url));
+function runCli(env: Record<string, string>) {
+  const { PATH, SystemRoot } = process.env;
+  return new Promise<{ code: number; out: string }>((resolve) => {
+    execFile(
+      process.execPath,
+      [cli],
+      { env: { PATH, SystemRoot, ...env } },
+      (err, stdout, stderr) =>
+        resolve({ code: err ? Number(err.code ?? 1) : 0, out: stdout + stderr }),
+    );
+  });
+}
+
+test('T-01: migrate CLI without MIGRATION_DATABASE_URL exits 1 with a clear message', async () => {
+  const { code, out } = await runCli({});
+  assert.equal(code, 1);
+  assert.match(out, /MIGRATION_DATABASE_URL is required/);
+});
+
+test('T-01: migrate CLI against an up-to-date database reports "up to date"', async () => {
+  const { code, out } = await runCli({ MIGRATION_DATABASE_URL: ownerUrl });
+  assert.equal(code, 0);
+  assert.match(out, /up to date/);
 });
 
 test('T-00: failing migration rolls back and is not recorded', async () => {
