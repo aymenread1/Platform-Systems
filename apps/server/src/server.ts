@@ -1,18 +1,33 @@
 import { fileURLToPath } from 'node:url';
+import nodemailer from 'nodemailer';
 import postgres from 'postgres';
 import { buildApp } from './app.ts';
+import { checkSmtpUrl, parseTrustProxy } from './config.ts';
+import { createMailer } from './modules/auth/mailer.ts';
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL is required');
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required`);
+  return value;
 }
-const sql = postgres(databaseUrl);
-const webRoot =
-  process.env.NODE_ENV === 'production'
-    ? fileURLToPath(new URL('../../web/dist', import.meta.url))
-    : undefined;
 
-const app = await buildApp({ sql, webRoot, logger: true });
+const production = process.env.NODE_ENV === 'production';
+const sql = postgres(required('DATABASE_URL'));
+const hmacKey = Buffer.from(required('OTP_HMAC_KEY'));
+if (hmacKey.length < 32) throw new Error('OTP_HMAC_KEY must be at least 32 bytes');
+const mailer = createMailer(
+  nodemailer.createTransport(checkSmtpUrl(required('SMTP_URL'), production)),
+  required('MAIL_FROM'),
+);
+const webRoot = production ? fileURLToPath(new URL('../../web/dist', import.meta.url)) : undefined;
+
+const app = await buildApp({
+  sql,
+  webRoot,
+  logger: true,
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  auth: { hmacKey, mailer },
+});
 
 let closing = false;
 async function shutdown(signal: string): Promise<void> {

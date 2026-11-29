@@ -14,7 +14,7 @@ const appUrl = process.env.TEST_DATABASE_URL ?? '';
 const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL ?? '';
 const app = postgres(appUrl, { max: 10 });
 const owner = postgres(ownerUrl, { onnotice: () => undefined });
-const TABLES = ['tenants', 'branches', 'users', 'branch_managers'] as const;
+const TABLES = ['tenants', 'branches', 'users', 'branch_managers', 'sessions'] as const;
 
 before(async () => {
   assert.ok(appUrl && ownerUrl, 'TEST_DATABASE_URL and TEST_MIGRATION_DATABASE_URL are required');
@@ -93,7 +93,13 @@ async function countAll(tx: Sql | TransactionSql) {
 test('FR-03: with no tenant set, the app role sees no rows in any tenant table', async () => {
   await createBank(owner);
   await createBank(owner);
-  assert.deepEqual(await countAll(app), { tenants: 0, branches: 0, users: 0, branch_managers: 0 });
+  assert.deepEqual(await countAll(app), {
+    tenants: 0,
+    branches: 0,
+    users: 0,
+    branch_managers: 0,
+    sessions: 0,
+  });
 });
 
 test('FR-03: a query with no tenant condition returns only the current bank rows', async () => {
@@ -231,6 +237,7 @@ test('FR-03: the tenant setting does not leak to the next query on a pooled conn
       branches: 0,
       users: 0,
       branch_managers: 0,
+      sessions: 0,
     });
   } finally {
     await single.end();
@@ -268,7 +275,8 @@ test('FR-03: every table with a tenant_id column has RLS enabled and forced', as
 test('FR-03: every tenant policy filters reads and writes by current_tenant_id()', async () => {
   const rows = await owner`
     select tablename, cmd, permissive, qual, with_check from pg_policies
-    where schemaname = 'public' and tablename in ${owner(TABLES)}`;
+    where schemaname = 'public' and tablename in ${owner(TABLES)}
+      and policyname = 'tenant_isolation'`;
   assert.equal(rows.length, TABLES.length);
   for (const r of rows) {
     const key = r.tablename === 'tenants' ? 'id' : 'tenant_id';
@@ -278,6 +286,67 @@ test('FR-03: every tenant policy filters reads and writes by current_tenant_id()
     assert.equal(r.qual, expected, `${r.tablename} USING`);
     assert.equal(r.with_check, expected, `${r.tablename} WITH CHECK`);
   }
+});
+
+// Every extra policy widens what the app role can see, so the full set is pinned here and any new
+// one fails this test until it is reviewed. Login policies only ever match one email or one IP,
+// and apply only to the owner role that runs the SECURITY DEFINER auth functions, never beh_app.
+test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed login policies', async () => {
+  const roles = await owner`
+    select distinct roles::text[] as roles from pg_policies
+    where schemaname = 'public' and policyname <> 'tenant_isolation'`;
+  assert.deepEqual(
+    roles.map((r) => r.roles),
+    [['beh_owner']],
+  );
+  const rows = await owner`
+    select tablename, policyname, cmd, qual, with_check from pg_policies
+    where schemaname = 'public' and policyname <> 'tenant_isolation'
+    order by tablename, policyname`;
+  assert.deepEqual(
+    rows.map((r) => ({ ...r })),
+    [
+      {
+        tablename: 'otp_challenges',
+        policyname: 'login_email',
+        cmd: 'ALL',
+        qual: '(email = current_login_email())',
+        with_check: '(email = current_login_email())',
+      },
+      {
+        tablename: 'otp_challenges',
+        policyname: 'login_ip',
+        cmd: 'SELECT',
+        qual: '(requested_ip = current_login_ip())',
+        with_check: null,
+      },
+      {
+        tablename: 'sessions',
+        policyname: 'login_insert',
+        cmd: 'INSERT',
+        qual: null,
+        with_check: `(EXISTS ( SELECT 1
+   FROM users u
+  WHERE ((u.id = sessions.user_id) AND (NOT (u.tenant_id IS DISTINCT FROM sessions.tenant_id)) AND (u.email = current_login_email()))))`,
+      },
+      {
+        tablename: 'tenants',
+        policyname: 'login_lookup',
+        cmd: 'SELECT',
+        qual: `(id = ( SELECT u.tenant_id
+   FROM users u
+  WHERE (u.email = current_login_email())))`,
+        with_check: null,
+      },
+      {
+        tablename: 'users',
+        policyname: 'login_lookup',
+        cmd: 'SELECT',
+        qual: '(email = current_login_email())',
+        with_check: null,
+      },
+    ],
+  );
 });
 
 test('FR-03: neither database role is a superuser or can bypass RLS', async () => {
