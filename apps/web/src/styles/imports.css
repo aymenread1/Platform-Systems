@@ -1,0 +1,64 @@
+/* FR-07 import view: progress, counts and the table of refused rows. The table has a fixed
+   layout and long values wrap, so it never scrolls sideways, even at 360px. */
+.admin-form input[type="file"].input {
+  padding: 10px;
+  min-height: 44px;
+}
+.admin-form progress {
+  inline-size: 100%;
+  block-size: 12px;
+  accent-color: var(--purple);
+}
+.imp-counts p {
+  margin: 0 0 8px;
+}
+.table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.imp-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.imp-table caption {
+  text-align: start;
+  font-weight: 700;
+  padding: 10px 12px;
+}
+.imp-table th,
+.imp-table td {
+  text-align: start;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.imp-table th {
+  background: var(--lav);
+  color: var(--ink);
+}
+.imp-table th:first-child {
+  inline-size: 4.5em;
+}
+.imp-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.admin-form code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--en);
+  font-size: 13px;
+  background: var(--lav);
+  color: var(--ink);
+  border: 1px solid var(--lav-line);
+  border-radius: 6px;
+  padding: 1px 6px;
+}

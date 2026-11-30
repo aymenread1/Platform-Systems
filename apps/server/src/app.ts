@@ -8,6 +8,7 @@ import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { registerBranches } from './modules/branches/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
+import { registerImports } from './modules/imports/routes.ts';
 import { registerPhrases } from './modules/phrases/routes.ts';
 import { PhraseIndex } from './modules/phrases/service.ts';
 import { registerPlacement } from './modules/placement/routes.ts';
@@ -77,6 +78,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerTenants(app, { sql: opts.sql });
     registerBranches(app);
     registerUsers(app);
+    await registerImports(app);
     registerPlacement(app);
     registerUnits(app);
     registerVocab(app);

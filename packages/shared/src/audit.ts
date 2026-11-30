@@ -18,6 +18,8 @@ export const auditActionSchema = z.enum([
   'user.disable',
   'user.enable',
   'user.import',
+  'import.upload',
+  'import.commit',
   'report.export',
   'certificate.issue',
   'certificate.revoke',

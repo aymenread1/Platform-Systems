@@ -8,8 +8,8 @@ import * as branches from '../branches/repo.ts';
 import * as repo from './repo.ts';
 
 // FR-06 rules, each inside the caller's tenant transaction:
-// - seat limit: the users_seat_guard trigger (011) on every insert/update that makes an active
-//   trainee; it locks the bank row, so it is race-free (409 SEATS_FULL);
+// - seat limit: the seat triggers (011 for updates, 012 once per insert statement) on every write
+//   that makes an active trainee; they lock the bank row, so it is race-free (409 SEATS_FULL);
 // - last bank admin: the bank row is locked (repo.lockBank) before the other active admins are
 //   counted, so two admins disabling each other at once cannot both succeed (409 LAST_ADMIN);
 // - a new branch must be an active branch of this bank (422 otherwise); an unchanged branch may
@@ -55,6 +55,9 @@ export async function create(
   input: UserInput,
 ): Promise<User | null> {
   if (!(await branchOk(tx, input.branchId, null))) return null;
+  // The bank row is locked before the insert (as every writer of the bank does), so an import
+  // holding that lock and this insert never wait on each other in opposite order (no deadlock).
+  await repo.lockBank(tx);
   const id = await repo.insert(tx, tenantId, input);
   await audit(tx, req, { action: 'user.create', target: target(id), meta: { role: input.role } });
   return toUser(await load(tx, id));

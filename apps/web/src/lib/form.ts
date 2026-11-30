@@ -1,6 +1,9 @@
 import {
   BRANCH_NAME_TAKEN,
   EMAIL_TAKEN,
+  IMPORT_EXPIRED,
+  IMPORT_NOTHING,
+  IMPORT_STALE,
   LAST_ADMIN,
   SEATS_BELOW_USAGE,
   SEATS_FULL,
@@ -74,6 +77,10 @@ export const CONFLICT_TEXT: Readonly<Record<string, string>> = {
   [SEATS_BELOW_USAGE]: 'لا يمكن أن يقل حد المقاعد عن عدد المتدرّبين النشطين حاليًا.',
   [BRANCH_NAME_TAKEN]: 'يوجد فرع بهذا الاسم في بنكك (وقد يكون مؤرشفًا). اختر اسمًا آخر.',
   [LAST_ADMIN]: 'لا يمكن تعطيل آخر مسؤول نشط للبنك أو تغيير دوره. أضف مسؤولًا آخر أولًا.',
+  [IMPORT_EXPIRED]: 'انتهت صلاحية هذه المعاينة (ساعة واحدة). ارفع الملف من جديد.',
+  [IMPORT_STALE]:
+    'تغيّرت البيانات منذ المعاينة (بريد سُجّل أو فرع أُرشف)، فلم يُستورد أي مستخدم. ارفع الملف من جديد.',
+  [IMPORT_NOTHING]: 'لا توجد صفوف صالحة للاستيراد في هذا الملف.',
 };
 
 /** Arabic message for an admin API error. O(1). */

@@ -3,7 +3,15 @@
 // global training content (FR-24 seed, a no-op once present). T-08 adds two trainees of bank A
 // used only by the placement specs (T-09: and two for the units specs), so their attempts never affect another spec.
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
-import { BANK_A, ensureContent, openDbs, prepare, reset, seed } from '../integration/helpers.ts';
+import {
+  BANK_A,
+  BANK_B,
+  ensureContent,
+  openDbs,
+  prepare,
+  reset,
+  seed,
+} from '../integration/helpers.ts';
 
 export const PLACEMENT_USERS = ['placement@bank-a.sa', 'placement2@bank-a.sa'] as const;
 /** T-09: trainees used only by the units specs. */
@@ -15,6 +23,9 @@ export const SIM_USERS = ['sim@bank-a.sa', 'sim2@bank-a.sa'] as const;
 /** T-12: trainees used only by the phrase-bank and home specs. */
 export const PHRASE_USERS = ['phrases@bank-a.sa', 'phrases2@bank-a.sa'] as const;
 export const HOME_USERS = ['home@bank-a.sa', 'home2@bank-a.sa'] as const;
+
+/** T-15 / T-16: a bank admin of bank B used only by the import spec. */
+export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
 export default async function globalSetup(): Promise<void> {
   const dbs = openDbs();
@@ -36,6 +47,13 @@ export default async function globalSetup(): Promise<void> {
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;
       }
     });
+    await withTenant(
+      dbs.owner,
+      BANK_B,
+      (tx) => tx`
+      insert into users (tenant_id, email, full_name, role)
+      values (${BANK_B}, ${IMPORT_ADMIN}, 'مسؤول الاستيراد', 'bank_admin')`,
+    );
     await ensureContent(dbs);
   } finally {
     await dbs.db.end();

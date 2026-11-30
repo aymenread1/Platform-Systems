@@ -1,0 +1,90 @@
+import { IMPORT_MAX_BYTES, importFileProblem, importPageSchema, uuidSchema } from '@beh/shared';
+import multipart from '@fastify/multipart';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { sendProblem } from '../../problem.ts';
+import { inTenant, NotFoundError, requireRole } from '../auth/session.ts';
+import { FileError } from './file-error.ts';
+import { type ImportRecord, parseFile } from './parse.ts';
+import * as service from './service.ts';
+
+/** Room for the multipart envelope (boundaries, part headers) around a full-size file. */
+const ENVELOPE = 64 * 1024;
+
+function idOf(req: FastifyRequest): string {
+  const id = uuidSchema.safeParse((req.params as { id?: unknown }).id);
+  if (!id.success) throw new NotFoundError();
+  return id.data;
+}
+
+const tooLarge = (err: unknown) => (err as { code?: unknown }).code === 'FST_REQ_FILE_TOO_LARGE';
+
+/**
+ * Reads the one uploaded file (field `file`) and parses it, or answers: 413 over 5 MiB (refused
+ * from Content-Length before reading, else as soon as the stream passes the limit), 422 no file
+ * or a refused file (problem type names the reason). Returns null when it answered.
+ */
+async function readUpload(req: FastifyRequest, reply: FastifyReply) {
+  if (Number(req.headers['content-length'] ?? 0) > IMPORT_MAX_BYTES + ENVELOPE) {
+    sendProblem(reply, 413);
+    return null;
+  }
+  const file = await req.file();
+  if (file?.fieldname !== 'file') {
+    sendProblem(reply, 422);
+    return null;
+  }
+  let buf: Buffer;
+  try {
+    buf = await file.toBuffer();
+  } catch (err) {
+    if (!tooLarge(err)) throw err;
+    sendProblem(reply, 413);
+    return null;
+  }
+  try {
+    return await parseFile(file.filename, buf);
+  } catch (err) {
+    if (!(err instanceof FileError)) throw err;
+    sendProblem(reply, 422, importFileProblem(err.code));
+    return null;
+  }
+}
+
+/**
+ * FR-07, bank_admin of the session's bank only (another bank's import id → 404):
+ * POST /api/v1/admin/imports (multipart, field `file`: .csv or .xlsx ≤ 5 MiB, ≤ 5,000 rows) — 201
+ *   with the preview: counts, one page of error rows, new branches, seats. Nothing is written to
+ *   users. 413 too large · 422 refused file (`urn:beh:problem:import-<reason>`).
+ * GET  /api/v1/admin/imports/:id?offset&limit — another page of the preview.
+ * POST /api/v1/admin/imports/:id/commit — applies every valid row or nothing; again → the same
+ *   result. 409 IMPORT_EXPIRED / IMPORT_NOTHING / IMPORT_STALE / SEATS_FULL / EMAIL_TAKEN.
+ */
+export async function registerImports(app: FastifyInstance): Promise<void> {
+  const guard = { preHandler: requireRole('bank_admin'), bodyLimit: 1024 };
+  await app.register(async (scope) => {
+    await scope.register(multipart, {
+      limits: { fileSize: IMPORT_MAX_BYTES, files: 1, fields: 4, headerPairs: 20 },
+    });
+    scope.post('/api/v1/admin/imports', { preHandler: guard.preHandler }, async (req, reply) => {
+      const records: ImportRecord[] | null = await readUpload(req, reply);
+      if (!records) return reply;
+      const out = await inTenant(req, (tx) => service.upload(tx, req, records));
+      return reply.code(201).send(out);
+    });
+  });
+
+  app.get('/api/v1/admin/imports/:id', guard, async (req, reply) => {
+    const id = idOf(req);
+    const page = importPageSchema.safeParse(req.query);
+    if (!page.success) return sendProblem(reply, 422);
+    const now = req.server.sessionDeps.now();
+    return inTenant(req, async (tx) =>
+      service.preview(tx, await service.load(tx, id), page.data, now),
+    );
+  });
+
+  app.post('/api/v1/admin/imports/:id/commit', guard, async (req) => {
+    const id = idOf(req);
+    return inTenant(req, (tx) => service.commit(tx, req, id));
+  });
+}
