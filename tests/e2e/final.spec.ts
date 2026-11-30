@@ -2,6 +2,7 @@
 // browser (answers from the owner-read key), passes and sees the certificate; the public verify
 // page says «صالحة»; the bank admin revokes it from «المستخدمون», and the page then says
 // «ملغاة». axe-clean, screenshots at 360 / 1280px at each step.
+import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { answerKey } from '../integration/final-helpers.ts';
 import { openDbs } from '../integration/helpers.ts';
@@ -85,6 +86,16 @@ test('FR-18/FR-19: a trainee with 7 units passes the final and sees the certific
   expect(verifyUrl).toMatch(/\/verify\/[A-Za-z0-9_-]{43}$/);
   await accessible(page);
   await shoot(page, 'final-certificate');
+
+  // T-21: the certificate as a PDF.
+  const download = page.waitForEvent('download');
+  await cert.getByRole('button', { name: 'تنزيل الشهادة (PDF)' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^certificate-IC-BE-\d{4}-\d{6}\.pdf$/);
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+  await expect(cert.getByRole('button', { name: 'تنزيل الشهادة (PDF)' })).toBeEnabled();
+  await accessible(page);
 });
 
 test('FR-20: the public verify page shows a valid certificate, nothing private', async ({

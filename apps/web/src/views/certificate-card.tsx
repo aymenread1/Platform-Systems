@@ -1,6 +1,7 @@
 import type { Certificate } from '@beh/shared';
 import { useEffect, useState } from 'preact/hooks';
 import { finalErrorText, formatDate, loadCertificate } from '../lib/final.ts';
+import { DownloadButton } from '../ui/download-button.tsx';
 
 function Facts({ c, url }: { c: Certificate; url: string }) {
   return (
@@ -47,7 +48,7 @@ function Facts({ c, url }: { c: Certificate; url: string }) {
   );
 }
 
-/** FR-19: the trainee's certificate — facts, the public verify link; QR and PDF come with T-21. */
+/** FR-19: the trainee's certificate — facts, the public verify link and the PDF (with its QR). */
 export function CertificateCard() {
   const [c, setC] = useState<Certificate | null>(null);
   const [error, setError] = useState('');
@@ -82,8 +83,15 @@ export function CertificateCard() {
       )}
       <Facts c={c} url={url} />
       <p class="note">
-        يمكن لأي جهة التحقق من الشهادة عبر الرابط أعلاه. رمز QR وملف PDF للشهادة يُضافان قريبًا.
+        يمكن لأي جهة التحقق من الشهادة عبر الرابط أعلاه، أو بمسح رمز QR المطبوع على ملف PDF.
       </p>
+      {!c.revoked && (
+        <DownloadButton
+          path="/learn/certificate.pdf"
+          label="تنزيل الشهادة (PDF)"
+          fallbackName={`certificate-${c.serial}.pdf`}
+        />
+      )}
     </section>
   );
 }

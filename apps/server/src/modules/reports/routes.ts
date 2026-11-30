@@ -1,8 +1,61 @@
-import { reportFilterSchema, traineeQuerySchema } from '@beh/shared';
-import type { FastifyInstance } from 'fastify';
+import { PassThrough } from 'node:stream';
+import {
+  EXPORT_TOO_LARGE,
+  type ReportExportQuery,
+  reportExportQuerySchema,
+  reportFilterSchema,
+  traineeQuerySchema,
+} from '@beh/shared';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
+import { audit } from '../audit/service.ts';
 import { currentSession, inTenant, requireRole } from '../auth/session.ts';
+import { type ExportDoc, exportDoc, stamp, writeXlsx } from './export.ts';
+import { reportHtml } from './export-pdf.ts';
 import * as service from './service.ts';
+
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+/** FR-17 audit: the filters and the row count; never the search text (it may be a name). */
+function auditExport(req: FastifyRequest, q: ReportExportQuery, rows: number) {
+  const meta = {
+    format: q.format,
+    rows,
+    branch: q.branch ?? null,
+    from: q.from ?? null,
+    to: q.to ?? null,
+    sort: q.sort,
+    dir: q.dir,
+    search: q.q !== undefined && q.q !== '',
+  };
+  return inTenant(req, (tx) =>
+    audit(tx, req, { action: 'report.export', target: 'report:trainees', meta }),
+  );
+}
+
+/** Sends the file: the PDF once rendered, the workbook streamed as ExcelJS writes it. */
+async function sendExport(
+  reply: FastifyReply,
+  pdf: PdfRenderer,
+  d: ExportDoc,
+  q: ReportExportQuery,
+  audited: () => Promise<void>,
+) {
+  const name = `trainees-${stamp(d.generatedAt).slice(0, 10)}.${q.format}`;
+  reply
+    .header('content-disposition', `attachment; filename="${name}"`)
+    .header('cache-control', 'no-store');
+  if (q.format === 'pdf') {
+    const file = await pdf.render({ html: reportHtml(d), landscape: true, pageNumbers: true });
+    await audited();
+    return reply.type('application/pdf').send(file);
+  }
+  await audited();
+  const out = new PassThrough();
+  writeXlsx(d, out).catch((err: unknown) => out.destroy(err as Error));
+  return reply.type(XLSX).send(out);
+}
 
 /**
  * FR-15 / FR-16, manager (own branches only) and bank_admin (the bank); trainee and platform_admin
@@ -12,8 +65,11 @@ import * as service from './service.ts';
  * 422: a malformed or unknown parameter, a half, reversed or > 366-day period, a sort outside the
  * whitelist, page_size outside 10–100. 404: a branch the caller may not see (any bank).
  * Two queries per request after the session lookup (ARCHITECTURE hot path 3: ≤ 3).
+ * GET /api/v1/reports/export?format=xlsx|pdf&branch&from&to&q&sort&dir (FR-17) — the trainee table
+ * for the same filters and scope as a file: ≤ 10,000 rows (more → 422 EXPORT_TOO_LARGE), audited
+ * (filters and row count), PDF renderer busy → 503 + Retry-After.
  */
-export function registerReports(app: FastifyInstance): void {
+export function registerReports(app: FastifyInstance, pdf: PdfRenderer): void {
   const guard = { preHandler: requireRole('manager', 'bank_admin') };
 
   app.get('/api/v1/reports/summary', guard, async (req, reply) => {
@@ -28,5 +84,15 @@ export function registerReports(app: FastifyInstance): void {
     if (!q.success) return sendProblem(reply, 422);
     const session = currentSession(req);
     return inTenant(req, (tx) => service.trainees(tx, session, q.data));
+  });
+
+  app.get('/api/v1/reports/export', guard, async (req, reply) => {
+    const q = reportExportQuerySchema.safeParse(req.query);
+    if (!q.success) return sendProblem(reply, 422);
+    const session = currentSession(req);
+    const now = req.server.sessionDeps.now();
+    const d = await inTenant(req, (tx) => exportDoc(tx, session, q.data, now));
+    if (d === 'tooLarge') return sendProblem(reply, 422, EXPORT_TOO_LARGE);
+    return sendExport(reply, pdf, d, q.data, () => auditExport(req, q.data, d.rows.length));
   });
 }

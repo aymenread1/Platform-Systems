@@ -125,3 +125,6 @@
 .reports .pager .btn {
   min-width: 88px;
 }
+.reports .export {
+  align-items: flex-start;
+}

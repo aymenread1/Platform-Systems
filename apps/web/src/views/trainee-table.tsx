@@ -1,5 +1,6 @@
 import type { ReportSort, TraineePage, TraineeRow } from '@beh/shared';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { exportPath } from '../lib/download.ts';
 import { adminErrorText } from '../lib/form.ts';
 import {
   FIRST_TABLE,
@@ -11,6 +12,7 @@ import {
   reasons,
   type TableState,
 } from '../lib/reports.ts';
+import { DownloadButton } from '../ui/download-button.tsx';
 import { ListState, SelectField, TextField } from '../ui/form.tsx';
 
 const SEARCH_DELAY_MS = 300;
@@ -120,6 +122,26 @@ function Pager(p: { page: TraineePage; onPage: (n: number) => void; onSize: (n: 
   );
 }
 
+/** FR-17: the table on screen (filters, search, sort; every page) as a workbook or a PDF. */
+function ExportBar(p: { filter: ReportFilter; t: TableState }) {
+  return (
+    <div class="row export">
+      <DownloadButton
+        path={exportPath(p.filter, p.t, 'xlsx')}
+        label="تصدير Excel"
+        fallbackName="trainees.xlsx"
+        ghost
+      />
+      <DownloadButton
+        path={exportPath(p.filter, p.t, 'pdf')}
+        label="تصدير PDF"
+        fallbackName="trainees.pdf"
+        ghost
+      />
+    </div>
+  );
+}
+
 /** FR-16 trainee table: search, sort by any column, page through; same filter as the summary. */
 export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
   const [st, setSt] = useState({ ...FIRST_TABLE, filter: p.filter });
@@ -129,7 +151,10 @@ export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
   const { data, error } = usePage(p.filter, t, p.enabled);
   return (
     <section class="card" aria-labelledby="rt-h">
-      <h3 id="rt-h">المتدربون</h3>
+      <div class="spread">
+        <h3 id="rt-h">المتدربون</h3>
+        <ExportBar filter={p.filter} t={t} />
+      </div>
       <TextField
         id="rt-q"
         label="بحث بالاسم أو البريد أو الرقم الوظيفي"

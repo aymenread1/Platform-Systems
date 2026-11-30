@@ -13,15 +13,15 @@ import { rules } from '../final/service.ts';
 import * as repo from './repo.ts';
 import { verifyToken } from './token.ts';
 
-/** GET /learn/certificate: the holder's certificate with the re-derived verify path, or null. */
-export async function forHolder(
+/** The holder's certificate with its id and the re-derived verify path, or null. One query. */
+export async function ofHolder(
   tx: TransactionSql,
   userId: string,
   secret: Buffer,
-): Promise<Certificate | null> {
+): Promise<{ id: string; certificate: Certificate } | null> {
   const c = await repo.ofUser(tx, userId, PROGRAM);
   if (!c) return null;
-  return certificateSchema.parse({
+  const certificate = certificateSchema.parse({
     serial: c.serial,
     programAr: PROGRAM_NAME_AR,
     programEn: PROGRAM_NAME_EN,
@@ -31,6 +31,16 @@ export async function forHolder(
     revoked: c.revoked_at !== null,
     verifyPath: `/verify/${verifyToken(secret, c.id)}`,
   });
+  return { id: c.id, certificate };
+}
+
+/** GET /learn/certificate: the holder's certificate, or null. */
+export async function forHolder(
+  tx: TransactionSql,
+  userId: string,
+  secret: Buffer,
+): Promise<Certificate | null> {
+  return (await ofHolder(tx, userId, secret))?.certificate ?? null;
 }
 
 /** GET /admin/users/:id/final: undefined for anyone but a trainee of the session's bank. */

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { buildApp } from './app.ts';
-import { checkSmtpUrl, parseOrigins, parseTrustProxy } from './config.ts';
+import { checkSmtpUrl, parseOrigins, parsePublicBase, parseTrustProxy } from './config.ts';
 import { connectDb } from './db/client.ts';
 import { createMailer } from './modules/auth/mailer.ts';
 
@@ -30,6 +30,12 @@ const app = await buildApp({
   allowedOrigins,
   hsts: production,
   auth: { hmacKey, mailer },
+  chromiumPath: process.env.PDF_CHROMIUM_PATH || undefined,
+  publicBaseUrl: parsePublicBase(
+    process.env.PUBLIC_BASE_URL,
+    allowedOrigins[0] as string,
+    production,
+  ),
 });
 
 let closing = false;

@@ -1,9 +1,11 @@
 import { CERTIFICATE_REVOKED, revokeResultSchema, revokeSchema, uuidSchema } from '@beh/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
 import { audit } from '../audit/service.ts';
 import { clientKey } from '../auth/service.ts';
 import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
+import { certificateHtml } from './pdf.ts';
 import { WindowLimiter } from './rate-limit.ts';
 import * as repo from './repo.ts';
 import * as service from './service.ts';
@@ -52,6 +54,41 @@ function registerVerify(app: FastifyInstance): void {
 }
 
 /**
+ * GET /api/v1/learn/certificate.pdf (FR-19 / T-21, trainee): the own certificate as an A4 PDF with
+ * a QR code of the verify URL. No certificate → 404; revoked → 409 CERTIFICATE_REVOKED (the
+ * record stays readable, but no fresh copy of a revoked certificate is handed out); renderer busy
+ * → 503 + Retry-After. The download is audited after the file is made (certificate id and serial).
+ */
+function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): void {
+  app.get(
+    '/api/v1/learn/certificate.pdf',
+    { preHandler: requireRole('trainee') },
+    async (req, reply) => {
+      const { userId } = currentSession(req);
+      const found = await inTenant(req, (tx) => service.ofHolder(tx, userId, deps.secret));
+      if (!found) throw new NotFoundError();
+      const c = found.certificate;
+      if (c.revoked) return sendProblem(reply, 409, CERTIFICATE_REVOKED);
+      const html = await certificateHtml({
+        ...c,
+        issuedAt: new Date(c.issuedAt),
+        verifyUrl: `${deps.publicBaseUrl}${c.verifyPath}`,
+      });
+      const file = await deps.pdf.render({ html, landscape: true, pageNumbers: false });
+      const meta = { serial: c.serial };
+      await inTenant(req, (tx) =>
+        audit(tx, req, { action: 'certificate.download', target: `certificate:${found.id}`, meta }),
+      );
+      return reply
+        .type('application/pdf')
+        .header('content-disposition', `attachment; filename="certificate-${c.serial}.pdf"`)
+        .header('cache-control', 'no-store')
+        .send(file);
+    },
+  );
+}
+
+/**
  * FR-19 / FR-18 admin side:
  * GET  /api/v1/learn/certificate (trainee) — the own certificate and verify path, or 404.
  * GET  /api/v1/admin/users/:id/final (bank_admin) — attempts used/left and the certificate.
@@ -59,8 +96,17 @@ function registerVerify(app: FastifyInstance): void {
  * POST /api/v1/admin/certificates/:id/revoke {reason} (bank_admin) — 200 · 409 already revoked ·
  *   422 bad reason (audited). Another bank's or a non-trainee's id → 404.
  */
-export function registerCertificates(app: FastifyInstance, secret: Buffer): void {
+export interface CertificateDeps {
+  secret: Buffer;
+  pdf: PdfRenderer;
+  /** Origin of the verify links printed in the QR code (PUBLIC_BASE_URL). */
+  publicBaseUrl: string;
+}
+
+export function registerCertificates(app: FastifyInstance, deps: CertificateDeps): void {
+  const { secret } = deps;
   registerVerify(app);
+  registerCertificatePdf(app, deps);
   const admin = { preHandler: requireRole('bank_admin') };
 
   app.get('/api/v1/learn/certificate', { preHandler: requireRole('trainee') }, async (req) => {

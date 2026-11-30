@@ -1,3 +1,4 @@
+import { PDF_BUSY } from '@beh/shared';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Sql } from 'postgres';
@@ -21,6 +22,8 @@ import { registerTenants } from './modules/tenants/routes.ts';
 import { registerUnits } from './modules/units/routes.ts';
 import { registerUsers } from './modules/users/routes.ts';
 import { registerVocab } from './modules/vocab/routes.ts';
+import { launchChromium } from './pdf/chromium.ts';
+import { PdfRenderer, PdfUnavailableError } from './pdf/renderer.ts';
 import { sendProblem } from './problem.ts';
 import { isApi, registerSecurity } from './security.ts';
 
@@ -38,6 +41,12 @@ export interface AppOptions {
   allowedOrigins?: string[];
   /** Send Strict-Transport-Security (production, behind TLS). */
   hsts?: boolean;
+  /** PDF renderer (ADR-0004); default: lazily launched Chromium at `chromiumPath`, closed with the app. */
+  pdf?: PdfRenderer;
+  /** PDF_CHROMIUM_PATH: the Chromium binary; unset → the one Playwright installed. */
+  chromiumPath?: string;
+  /** PUBLIC_BASE_URL: origin of the public verify links printed on certificates (QR). */
+  publicBaseUrl?: string;
 }
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
@@ -49,6 +58,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof NotFoundError) return sendProblem(reply, 404);
+    // ADR-0004: the PDF queue is full, the render timed out or the app is closing.
+    if (err instanceof PdfUnavailableError) {
+      return sendProblem(reply.header('retry-after', String(err.retryAfterS)), 503, PDF_BUSY);
+    }
     // A refused admin write (FR-04/05/06): the rule broken, never the conflicting row.
     const conflict = conflictType(err);
     if (conflict) return sendProblem(reply, 409, conflict);
@@ -89,9 +102,12 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const phrases = new PhraseIndex();
     registerPhrases(app, phrases);
     registerHome(app, phrases);
-    registerReports(app);
+    const pdf = opts.pdf ?? new PdfRenderer(() => launchChromium(opts.chromiumPath));
+    app.addHook('onClose', () => pdf.close());
+    registerReports(app, pdf);
     registerFinal(app, hmacKey);
-    registerCertificates(app, hmacKey);
+    const publicBaseUrl = opts.publicBaseUrl ?? 'http://localhost:3000';
+    registerCertificates(app, { secret: hmacKey, pdf, publicBaseUrl });
   }
   return app;
 }

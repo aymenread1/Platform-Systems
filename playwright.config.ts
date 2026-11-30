@@ -9,6 +9,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',
   reporter: 'list',
+  // Reference images beside the specs, one per OS (font rasterisation differs between systems).
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFileName}/{arg}-{platform}{ext}',
   use: { baseURL: `http://localhost:${port}` },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {

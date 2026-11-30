@@ -3,6 +3,7 @@
 // the empty state; «التقارير» adds the trainee table (sort, search, paging); the bank admin
 // filters by branch and period (a reversed period is refused in the browser). axe-clean, and
 // screenshots at 360 and 1280px with no page overflow and 44px targets.
+import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { REPORT_ADMIN, REPORT_EMPTY_MANAGER, REPORT_MANAGER } from './reports-seed.ts';
 import { expectAccessible, shoot, signIn } from './support.ts';
@@ -98,4 +99,32 @@ test('FR-16: the bank admin filters by branch and period and pages the table', a
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByLabel('الفرع').selectOption({ label: 'فرع جدة' });
   await expect(kpi(page, 'عدد المتدربين')).toHaveText('4');
+});
+
+/** Clicks an export button and returns the file's name and first bytes. */
+async function exported(page: Page, name: string) {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name }).click();
+  const file = await download;
+  return {
+    name: file.suggestedFilename(),
+    head: (await readFile(await file.path())).subarray(0, 5),
+  };
+}
+
+test('FR-17: the manager exports the table on screen as Excel and as PDF', async ({ page }) => {
+  await enter(page, REPORT_MANAGER);
+  await tab(page, 'التقارير').click();
+  await expect(page.locator('table.trainees tbody tr')).toHaveCount(10);
+  await page.getByLabel('بحث بالاسم أو البريد أو الرقم الوظيفي').fill('R-104');
+  await expect(page.locator('table.trainees tbody tr')).toHaveCount(1);
+  const xlsx = await exported(page, 'تصدير Excel');
+  expect(xlsx.name).toMatch(/^trainees-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect(xlsx.head.subarray(0, 2).toString()).toBe('PK');
+  const pdf = await exported(page, 'تصدير PDF');
+  expect(pdf.name).toMatch(/^trainees-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect(pdf.head.toString()).toBe('%PDF-');
+  await expect(page.getByRole('button', { name: 'تصدير PDF' })).toBeEnabled();
+  await accessible(page);
+  await shoot(page, 'reports-export');
 });

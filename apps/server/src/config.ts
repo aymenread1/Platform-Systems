@@ -43,3 +43,21 @@ export function parseOrigins(value: string | undefined): string[] {
   }
   return list;
 }
+
+/**
+ * PUBLIC_BASE_URL: the origin printed in certificate QR codes (FR-19 → the FR-20 verify page).
+ * Unset → the first APP_ORIGIN. Must be an origin (scheme://host[:port]); https in production,
+ * except on the loopback host (a local production build, e.g. the end-to-end tests).
+ */
+export function parsePublicBase(value: string | undefined, fallback: string, production: boolean) {
+  const v = value?.trim() || fallback;
+  if (!URL.canParse(v) || new URL(v).origin !== v) {
+    throw new Error(`PUBLIC_BASE_URL is not an origin: ${v}`);
+  }
+  const { protocol, hostname } = new URL(v);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  if (production && protocol !== 'https:' && !local) {
+    throw new Error('PUBLIC_BASE_URL must use https:// in production');
+  }
+  return v;
+}

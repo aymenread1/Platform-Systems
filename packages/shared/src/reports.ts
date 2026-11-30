@@ -170,3 +170,27 @@ export const traineePageSchema = z.strictObject({
   pageSize: z.int().min(REPORT_PAGE_MIN).max(REPORT_PAGE_MAX),
 });
 export type TraineePage = z.infer<typeof traineePageSchema>;
+
+/** FR-17: the most rows one export may hold; a larger result is refused (narrow the filters). */
+export const EXPORT_MAX_ROWS = 10_000;
+export const EXPORT_FORMATS = ['xlsx', 'pdf'] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+/** 422 type of an export whose filters match more than EXPORT_MAX_ROWS trainees. */
+export const EXPORT_TOO_LARGE = 'urn:beh:problem:export-too-large';
+/** 503 type of a PDF refused because the renderer's queue is full (Retry-After is set). */
+export const PDF_BUSY = 'urn:beh:problem:pdf-busy';
+
+/**
+ * GET /reports/export: the trainee table's filter, search and sort (no paging: every matching row,
+ * up to EXPORT_MAX_ROWS) and the file format.
+ */
+export const reportExportQuerySchema = z
+  .strictObject({
+    ...filterShape,
+    q: searchParam.optional(),
+    sort: reportSortSchema.default('name'),
+    dir: z.enum(['asc', 'desc']).default('asc'),
+    format: z.enum(EXPORT_FORMATS),
+  })
+  .refine(periodOk, periodIssue);
+export type ReportExportQuery = z.infer<typeof reportExportQuerySchema>;

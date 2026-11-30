@@ -98,3 +98,41 @@ test('NFR-04: GET /reports/trainees p95 < 300 ms (sequential and 10 concurrent)'
   assert.ok(out.sequentialP95 < 300, `sequential p95 ${out.sequentialP95} ms`);
   assert.ok(out.concurrentP95 < 300, `concurrent p95 ${out.concurrentP95} ms`);
 });
+
+// T-22 / FR-17 on the same bank (9,948 trainees, just under the 10,000 cap; the BVA at the cap
+// itself is in report-export.test.ts): the full HTTP path — session, scope + rows, file, audit.
+const EXPORT = '/api/v1/reports/export';
+
+async function exportTimes(url: string, runs: number): Promise<{ ms: number[]; bytes: number }> {
+  const ms: number[] = [];
+  let bytes = 0;
+  for (let i = 0; i < runs; i++) {
+    const start = performance.now();
+    const res = await a.call(server, 'GET', url, admin);
+    ms.push(performance.now() - start);
+    assert.equal(res.statusCode, 200, url);
+    bytes = res.rawPayload.length;
+  }
+  return { ms, bytes };
+}
+
+test('NFR-04 / FR-17: XLSX export of ~10,000 trainees — p95 < 5 s', async () => {
+  await exportTimes(`${EXPORT}?format=xlsx`, 1); // warm-up (pool, plan cache)
+  const { ms, bytes } = await exportTimes(`${EXPORT}?format=xlsx&sort=average&dir=desc`, 10);
+  console.log(`NFR-04 XLSX 9,948 rows: p95 ${Math.round(p95(ms))} ms, ${bytes} bytes`);
+  assert.ok(p95(ms) < 5000, `p95 ${p95(ms)}`);
+});
+
+test('NFR-04 / FR-17: PDF export of a printable report (~1,100 rows) p95 < 5 s; ~10,000 rows measured', async () => {
+  // «موظف 1…»: 1,000–1,999 and 100–199 and so on — about 1,100 trainees, ≈ 37 A4 pages. The
+  // full bank (≈ 330 pages) is measured for the record: on the dev machine it is above NFR-04 and
+  // is carried to T-25 (ADR-0004: a separate PDF service if the load needs it).
+  const q = encodeURIComponent('موظف 1');
+  await exportTimes(`${EXPORT}?format=pdf&q=${q}`, 1); // the browser launch is not part of it
+  const { ms: small } = await exportTimes(`${EXPORT}?format=pdf&q=${q}`, 5);
+  const { ms: big, bytes } = await exportTimes(`${EXPORT}?format=pdf`, 3);
+  console.log(
+    `NFR-04 PDF ~1,100 rows: p95 ${Math.round(p95(small))} ms; PDF 9,948 rows: max ${Math.round(Math.max(...big))} ms, ${bytes} bytes`,
+  );
+  assert.ok(p95(small) < 5000, `p95 ${p95(small)}`);
+});

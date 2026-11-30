@@ -54,6 +54,10 @@ let onUnauthorized: () => void = () => undefined;
 export function setUnauthorizedHandler(fn: () => void): void {
   onUnauthorized = fn;
 }
+/** A non-JSON call (a file download) found the session ended: same handler. */
+export function sessionEnded(): void {
+  onUnauthorized();
+}
 
 async function readJson(res: Response): Promise<unknown> {
   const type = res.headers.get('content-type') ?? '';

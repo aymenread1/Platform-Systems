@@ -1,4 +1,10 @@
-import { LAGGARDS_SHOWN, type ReportBranch, type ReportSort, type TraineeQuery } from '@beh/shared';
+import {
+  LAGGARDS_SHOWN,
+  type ReportBranch,
+  type ReportExportQuery,
+  type ReportSort,
+  type TraineeQuery,
+} from '@beh/shared';
 import type { TransactionSql } from 'postgres';
 import { likePattern } from '../users/repo.ts';
 
@@ -90,20 +96,26 @@ const SORT_COLUMN: Readonly<Record<ReportSort, string>> = {
  * One page of trainees matching the search, sorted by a whitelisted column (empty values last,
  * then name and id so the order is total), and the number of matches. One statement.
  */
+/** WHERE clause of the search (name, e-mail or employee number contain `q`, literally). */
+const searchWhere = (tx: TransactionSql, q: string | undefined) => {
+  const pat = q ? likePattern(q) : null;
+  return pat
+    ? tx`where r.full_name ilike ${pat} or r.email ilike ${pat} or r.employee_no ilike ${pat}`
+    : tx``;
+};
+
 export async function trainees(
   tx: TransactionSql,
   branches: readonly string[],
   p: Period,
   q: TraineeQuery,
 ): Promise<{ total: number; items: unknown[] }> {
-  const pat = q.q ? likePattern(q.q) : null;
   const dir = q.dir === 'desc' ? tx`desc` : tx`asc`;
   const order = (x: 'x' | 'r') =>
     tx`${tx(x)}.${tx(SORT_COLUMN[q.sort])} ${dir} nulls last, ${tx(x)}.full_name, ${tx(x)}.user_id`;
   const [row] = await tx<Array<{ total: number; items: unknown[] }>>`
     with r as (
-      select * from report_rows(${branches}::uuid[], ${p.from}, ${p.to}) r
-      ${pat ? tx`where r.full_name ilike ${pat} or r.email ilike ${pat} or r.employee_no ilike ${pat}` : tx``}
+      select * from report_rows(${branches}::uuid[], ${p.from}, ${p.to}) r ${searchWhere(tx, q.q)}
     )
     select (select count(*)::int from r) as total,
            (select coalesce(jsonb_agg(jsonb_build_object(${measures(tx)}, 'email', x.email,
@@ -112,4 +124,40 @@ export async function trainees(
               from (select * from r order by ${order('r')}
                     limit ${q.page_size} offset ${(q.page - 1) * q.page_size}) x) as items`;
   return row as { total: number; items: unknown[] };
+}
+
+export interface ExportRow {
+  id: string;
+  full_name: string;
+  email: string;
+  employee_no: string | null;
+  branch_name: string;
+  completion: number | null;
+  average: number | null;
+  before_level: string | null;
+  after_level: string | null;
+  low_completion: boolean;
+  low_average: boolean;
+}
+
+/**
+ * FR-17: the rows of the trainee table for the same filter, search and sort, with no paging — at
+ * most `limit` of them (the caller asks for one more than it allows, to tell "too many"). Same
+ * rounding and the same total order as `trainees`. One statement.
+ */
+export function exportRows(
+  tx: TransactionSql,
+  branches: readonly string[],
+  p: Period,
+  q: Pick<ReportExportQuery, 'q' | 'sort' | 'dir'>,
+  limit: number,
+): Promise<ExportRow[]> {
+  const dir = q.dir === 'desc' ? tx`desc` : tx`asc`;
+  return tx<ExportRow[]>`
+    select r.user_id as id, r.full_name, r.email, r.employee_no, r.branch_name,
+           round(r.completion, 1)::float8 as completion, round(r.average, 1)::float8 as average,
+           r.before_level, r.after_level, r.low_completion, r.low_average
+    from report_rows(${branches}::uuid[], ${p.from}, ${p.to}) r ${searchWhere(tx, q.q)}
+    order by r.${tx(SORT_COLUMN[q.sort])} ${dir} nulls last, r.full_name, r.user_id
+    limit ${limit}`;
 }
