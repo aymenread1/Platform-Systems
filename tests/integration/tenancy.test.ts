@@ -15,6 +15,8 @@ const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL ?? '';
 const app = postgres(appUrl, { max: 10 });
 const owner = postgres(ownerUrl, { onnotice: () => undefined });
 const TABLES = ['tenants', 'branches', 'users', 'branch_managers', 'sessions'] as const;
+// Since T-03 the app role has no privilege on sessions (lookups go through SECURITY DEFINER functions).
+const APP_TABLES = TABLES.filter((t) => t !== 'sessions');
 
 before(async () => {
   assert.ok(appUrl && ownerUrl, 'TEST_DATABASE_URL and TEST_MIGRATION_DATABASE_URL are required');
@@ -83,7 +85,7 @@ async function createBank(sql: Sql, branchCount = 2, userCount = 3): Promise<Ban
 
 async function countAll(tx: Sql | TransactionSql) {
   const out: Record<string, number> = {};
-  for (const t of TABLES) {
+  for (const t of APP_TABLES) {
     const [r] = await tx`select count(*)::int as n from ${tx(t)}`;
     out[t] = r?.n ?? -1;
   }
@@ -98,7 +100,6 @@ test('FR-03: with no tenant set, the app role sees no rows in any tenant table',
     branches: 0,
     users: 0,
     branch_managers: 0,
-    sessions: 0,
   });
 });
 
@@ -237,7 +238,6 @@ test('FR-03: the tenant setting does not leak to the next query on a pooled conn
       branches: 0,
       users: 0,
       branch_managers: 0,
-      sessions: 0,
     });
   } finally {
     await single.end();
@@ -303,6 +303,7 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
     select tablename, policyname, cmd, qual, with_check from pg_policies
     where schemaname = 'public' and policyname <> 'tenant_isolation'
     order by tablename, policyname`;
+  const purge = { qual: '(created_at < current_purge_before())', with_check: null };
   assert.deepEqual(
     rows.map((r) => ({ ...r })),
     [
@@ -320,6 +321,18 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: '(requested_ip = current_login_ip())',
         with_check: null,
       },
+      // T-03: cleanup may only see/delete rows older than the cutoff.
+      { ...purge, tablename: 'otp_challenges', policyname: 'purge', cmd: 'DELETE' },
+      { ...purge, tablename: 'otp_challenges', policyname: 'purge_read', cmd: 'SELECT' },
+      {
+        tablename: 'otp_verify_hits',
+        policyname: 'login_ip',
+        cmd: 'ALL',
+        qual: '(ip = current_login_ip())',
+        with_check: '(ip = current_login_ip())',
+      },
+      { ...purge, tablename: 'otp_verify_hits', policyname: 'purge', cmd: 'DELETE' },
+      { ...purge, tablename: 'otp_verify_hits', policyname: 'purge_read', cmd: 'SELECT' },
       {
         tablename: 'sessions',
         policyname: 'login_insert',
@@ -328,6 +341,28 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         with_check: `(EXISTS ( SELECT 1
    FROM users u
   WHERE ((u.id = sessions.user_id) AND (NOT (u.tenant_id IS DISTINCT FROM sessions.tenant_id)) AND (u.email = current_login_email()))))`,
+      },
+      // T-03: session lookup/touch/revoke match one session id or one user id only.
+      {
+        tablename: 'sessions',
+        policyname: 'session_lookup',
+        cmd: 'SELECT',
+        qual: '((id = current_session_id()) OR (user_id = current_session_user()))',
+        with_check: null,
+      },
+      {
+        tablename: 'sessions',
+        policyname: 'session_revoke',
+        cmd: 'DELETE',
+        qual: '((id = current_session_id()) OR (user_id = current_session_user()))',
+        with_check: null,
+      },
+      {
+        tablename: 'sessions',
+        policyname: 'session_touch',
+        cmd: 'UPDATE',
+        qual: '(id = current_session_id())',
+        with_check: '(id = current_session_id())',
       },
       {
         tablename: 'tenants',
@@ -339,10 +374,26 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         with_check: null,
       },
       {
+        tablename: 'tenants',
+        policyname: 'session_lookup',
+        cmd: 'SELECT',
+        qual: `(id = ( SELECT u.tenant_id
+   FROM users u
+  WHERE (u.id = current_session_user())))`,
+        with_check: null,
+      },
+      {
         tablename: 'users',
         policyname: 'login_lookup',
         cmd: 'SELECT',
         qual: '(email = current_login_email())',
+        with_check: null,
+      },
+      {
+        tablename: 'users',
+        policyname: 'session_lookup',
+        cmd: 'SELECT',
+        qual: '(id = current_session_user())',
         with_check: null,
       },
     ],

@@ -30,6 +30,7 @@ jobs:
       MAIL_FROM: Banking English Hub <no-reply@ci.localhost>
       TEST_SMTP_URL: smtp://localhost:1025
       TEST_MAILPIT_URL: http://localhost:8025
+      APP_ORIGIN: http://localhost:3000,http://localhost:3101
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

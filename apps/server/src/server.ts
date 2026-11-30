@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
-import postgres from 'postgres';
 import { buildApp } from './app.ts';
-import { checkSmtpUrl, parseTrustProxy } from './config.ts';
+import { checkSmtpUrl, parseOrigins, parseTrustProxy } from './config.ts';
+import { connectDb } from './db/client.ts';
 import { createMailer } from './modules/auth/mailer.ts';
 
 function required(name: string): string {
@@ -12,7 +12,8 @@ function required(name: string): string {
 }
 
 const production = process.env.NODE_ENV === 'production';
-const sql = postgres(required('DATABASE_URL'));
+const sql = connectDb(required('DATABASE_URL'));
+const allowedOrigins = parseOrigins(process.env.APP_ORIGIN);
 const hmacKey = Buffer.from(required('OTP_HMAC_KEY'));
 if (hmacKey.length < 32) throw new Error('OTP_HMAC_KEY must be at least 32 bytes');
 const mailer = createMailer(
@@ -26,6 +27,8 @@ const app = await buildApp({
   webRoot,
   logger: true,
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  allowedOrigins,
+  hsts: production,
   auth: { hmacKey, mailer },
 });
 

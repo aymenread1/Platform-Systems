@@ -15,3 +15,17 @@ export const otpVerifySchema = z.strictObject({ email: emailSchema, code: otpCod
 
 export type OtpRequest = z.infer<typeof otpRequestSchema>;
 export type OtpVerify = z.infer<typeof otpVerifySchema>;
+
+/** FR-03: the four roles (db enum user_role). */
+export const roleSchema = z.enum(['trainee', 'manager', 'bank_admin', 'platform_admin']);
+export type Role = z.infer<typeof roleSchema>;
+
+/** FR-02: the session cookie value, 32 random bytes in base64url. */
+export const sessionTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+/** GET /api/v1/me. tenantId is null for platform_admin. */
+export const meResponseSchema = z.strictObject({
+  role: roleSchema,
+  tenantId: z.uuid().nullable(),
+});
+export type MeResponse = z.infer<typeof meResponseSchema>;

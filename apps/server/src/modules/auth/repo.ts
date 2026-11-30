@@ -27,3 +27,26 @@ export async function verifyChallenge(
       as role`;
   return r.role;
 }
+
+/** Per-client verify limit; returns seconds to wait (0 = allowed and counted). */
+export async function verifyLimit(sql: Sql, ip: string, now: Date): Promise<number> {
+  const [r] = await sql<[{ wait: number }]>`select auth_verify_limit(${ip}, ${now}) as wait`;
+  return r.wait;
+}
+
+export interface SessionRow {
+  user_id: string;
+  tenant_id: string | null;
+  role: string;
+  branch_id: string | null;
+}
+
+/** Valid session → its user, and last_seen_at moves to `now`; otherwise null (see 003_sessions). */
+export async function touchSession(sql: Sql, id: Buffer, now: Date): Promise<SessionRow | null> {
+  const [r] = await sql<SessionRow[]>`select * from auth_session_touch(${id}, ${now})`;
+  return r ?? null;
+}
+
+export async function endSession(sql: Sql, id: Buffer): Promise<void> {
+  await sql`select auth_session_end(${id})`;
+}

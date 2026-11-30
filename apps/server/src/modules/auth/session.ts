@@ -1,0 +1,112 @@
+import { createHash } from 'node:crypto';
+import { type Role, roleSchema, sessionTokenSchema, uuidSchema } from '@beh/shared';
+import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
+import type { Sql, TransactionSql } from 'postgres';
+import { withTenant } from '../../db/tenant.ts';
+import { sendProblem } from '../../problem.ts';
+import * as repo from './repo.ts';
+
+export interface Session {
+  id: Buffer;
+  userId: string;
+  tenantId: string | null;
+  role: Role;
+  branchId: string | null;
+}
+
+export interface SessionDeps {
+  sql: Sql;
+  now: () => Date;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    session: Session | null;
+  }
+  interface FastifyInstance {
+    sessionDeps: SessionDeps;
+  }
+}
+
+// __Host- pins the cookie to this exact origin: Secure, Path=/ and no Domain are enforced.
+export const SESSION_COOKIE = '__Host-sid';
+const ATTRS = 'HttpOnly; Secure; SameSite=Lax';
+export const sessionCookie = (token: string, maxAgeS: number) =>
+  `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${maxAgeS}; ${ATTRS}`;
+export const CLEAR_COOKIE = sessionCookie('', 0);
+
+/** Raised for a missing or foreign resource; the error handler answers 404 (never 403). */
+export class NotFoundError extends Error {}
+
+export function registerSessions(app: FastifyInstance, deps: SessionDeps): void {
+  app.decorate('sessionDeps', deps);
+  app.decorateRequest('session', null);
+}
+
+/** The first `__Host-sid` cookie, if it has the token's exact shape (no DB call otherwise). */
+export function readToken(header: string | undefined): string | null {
+  for (const part of (header ?? '').split(';')) {
+    const eq = part.indexOf('=');
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() !== SESSION_COOKIE) continue;
+    const token = sessionTokenSchema.safeParse(part.slice(eq + 1).trim());
+    return token.success ? token.data : null;
+  }
+  return null;
+}
+
+async function authenticate(req: FastifyRequest): Promise<Session | null> {
+  if (req.session) return req.session;
+  const token = readToken(req.headers.cookie);
+  if (!token) return null;
+  const id = createHash('sha256').update(token).digest();
+  const { sql, now } = req.server.sessionDeps;
+  const row = await repo.touchSession(sql, id, now());
+  if (!row) return null;
+  const role = roleSchema.parse(row.role);
+  req.session = { id, userId: row.user_id, tenantId: row.tenant_id, role, branchId: row.branch_id };
+  return req.session;
+}
+
+/** preHandler: no valid session → 401 (and the stale cookie is cleared); other role → 403. */
+export function requireRole(...roles: Role[]): preHandlerAsyncHookHandler {
+  return async (req, reply) => {
+    const session = await authenticate(req);
+    if (!session) {
+      if (req.headers.cookie?.includes(SESSION_COOKIE)) reply.header('set-cookie', CLEAR_COOKIE);
+      return sendProblem(reply, 401);
+    }
+    if (!roles.includes(session.role)) return sendProblem(reply, 403);
+  };
+}
+
+export const requireSession = requireRole(...roleSchema.options);
+
+/** The guarded request's session; a route that forgot its guard fails closed (500). */
+export function currentSession(req: FastifyRequest): Session {
+  if (!req.session) throw new Error('route has no session guard');
+  return req.session;
+}
+
+/** Runs `fn` in a transaction scoped to the session's bank. No bank (platform admin) → 404. */
+export function inTenant<T>(req: FastifyRequest, fn: (tx: TransactionSql) => Promise<T>) {
+  const tenantId = currentSession(req).tenantId;
+  if (!tenantId) throw new NotFoundError();
+  return withTenant(req.server.sessionDeps.sql, tenantId, fn);
+}
+
+/**
+ * Loads one row by id in the session's bank. A malformed id, or an id RLS hides because it belongs
+ * to another bank, gives the same 404 as a missing one, so existence is never revealed.
+ */
+export async function loadInTenant<T>(
+  req: FastifyRequest,
+  id: unknown,
+  fn: (tx: TransactionSql, id: string) => Promise<T | undefined>,
+): Promise<T> {
+  const parsed = uuidSchema.safeParse(id);
+  if (!parsed.success) throw new NotFoundError();
+  const row = await inTenant(req, (tx) => fn(tx, parsed.data));
+  if (row === undefined || row === null) throw new NotFoundError();
+  return row;
+}

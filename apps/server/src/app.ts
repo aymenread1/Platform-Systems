@@ -3,7 +3,9 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import type { Sql } from 'postgres';
 import { registerHealth } from './health.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
+import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { sendProblem } from './problem.ts';
+import { isApi, registerSecurity } from './security.ts';
 
 export interface AppOptions {
   sql: Sql;
@@ -11,10 +13,14 @@ export interface AppOptions {
   webRoot?: string;
   logger?: boolean | { level?: string; stream?: { write(line: string): void } };
   healthTimeoutMs?: number;
-  /** Sign-in by email code (FR-01); the routes are only mounted when this is given. */
+  /** Sign-in by email code (FR-01) and sessions (FR-02); only mounted when this is given. */
   auth?: AuthOptions;
   /** Which proxies may set X-Forwarded-For (see config.ts parseTrustProxy). Default: none. */
   trustProxy?: false | string[];
+  /** Origins allowed to make state-changing API calls (config.ts parseOrigins). Default: none. */
+  allowedOrigins?: string[];
+  /** Send Strict-Transport-Security (production, behind TLS). */
+  hsts?: boolean;
 }
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
@@ -25,20 +31,21 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const app = Fastify(options);
 
   app.setErrorHandler((err, req, reply) => {
+    if (err instanceof NotFoundError) return sendProblem(reply, 404);
     // Client errors raised by Fastify itself (malformed JSON, oversized body) stay 400.
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) return sendProblem(reply, 400);
     req.log.error({ err }, 'unhandled error');
     return sendProblem(reply, 500);
   });
+  registerSecurity(app, { allowedOrigins: opts.allowedOrigins ?? [], hsts: opts.hsts ?? false });
 
   if (opts.webRoot) {
     await app.register(fastifyStatic, { root: opts.webRoot });
   }
   const webRoot = opts.webRoot;
   app.setNotFoundHandler((req, reply) => {
-    const isApi = req.url === '/api' || req.url.startsWith('/api/');
-    if (webRoot && req.method === 'GET' && !isApi) {
+    if (webRoot && req.method === 'GET' && !isApi(req.url)) {
       return reply.sendFile('index.html');
     }
     return sendProblem(reply, 404);
@@ -47,6 +54,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   registerHealth(app, opts.sql, opts.healthTimeoutMs ?? 2000);
   if (opts.auth) {
     const { hmacKey, mailer, now = () => new Date() } = opts.auth;
+    registerSessions(app, { sql: opts.sql, now });
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
   }
   return app;

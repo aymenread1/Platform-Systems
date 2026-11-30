@@ -56,13 +56,13 @@ before(async () => {
   server = await buildApp({ sql: db, auth: { hmacKey: KEY, mailer, now: () => new Date(clock) } });
 });
 beforeEach(async () => {
-  await owner`truncate sessions, otp_challenges, branch_managers, users, branches, tenants cascade`;
+  await owner`truncate sessions, otp_challenges, otp_verify_hits, branch_managers, users, branches, tenants cascade`;
   sent.length = 0;
   clock += DAY;
   await seed();
 });
 after(async () => {
-  await owner`truncate sessions, otp_challenges, branch_managers, users, branches, tenants cascade`;
+  await owner`truncate sessions, otp_challenges, otp_verify_hits, branch_managers, users, branches, tenants cascade`;
   await server.close();
   await db.end();
   await owner.end();
@@ -465,11 +465,13 @@ test('FR-01: 10 concurrent verifies of the right code create exactly one session
   assert.equal(await sessionCount(), 1);
 });
 
+// Each guess comes from its own address so the per-IP verify limit (T-03) does not mask the
+// per-code attempt counter under test here; the per-IP limit has its own stress test below.
 test('FR-01: stress — 200 concurrent wrong guesses count exactly 5 attempts and burn the code', async () => {
   await requestCode(USERS.trainee);
   const code = lastCode(USERS.trainee);
   const results = await Promise.all(
-    Array.from({ length: 200 }, () => verify(USERS.trainee, wrong(code))),
+    Array.from({ length: 200 }, (_, i) => verify(USERS.trainee, wrong(code), `10.2.0.${i + 1}`)),
   );
   assert.ok(results.every((r) => r.statusCode === 401));
   assert.equal((await challenges(USERS.trainee))[0]?.attempts, 5);
@@ -642,14 +644,14 @@ test('FR-01: inside the functions, a session can only be inserted for the login 
   }
 });
 
-test('FR-01: the app role holds no privilege on otp_challenges and only SELECT on sessions', async () => {
+test('FR-01/FR-02: the app role holds no privilege on otp_challenges or sessions', async () => {
   const rows = await owner`
     select table_name, privilege_type from information_schema.role_table_grants
     where grantee = 'beh_app' and table_name in ('otp_challenges', 'sessions')
     order by table_name, privilege_type`;
   assert.deepEqual(
     rows.map((r) => `${r.table_name}:${r.privilege_type}`),
-    ['sessions:SELECT'],
+    [],
   );
   const cols = await owner`
     select count(*)::int as n from information_schema.column_privileges

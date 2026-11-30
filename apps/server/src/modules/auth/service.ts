@@ -46,14 +46,20 @@ export async function requestOtp(
   return r.deliver ? { kind: 'accepted', deliver: code } : { kind: 'accepted' };
 }
 
-export type VerifyResult = { kind: 'ok'; role: string; token: string } | { kind: 'rejected' };
+export type VerifyResult =
+  | { kind: 'ok'; role: string; token: string }
+  | { kind: 'rejected' }
+  | { kind: 'limited'; retryAfter: number };
 
 export async function verifyOtp(
   deps: AuthDeps,
   email: string,
   code: string,
+  ip: string,
 ): Promise<VerifyResult> {
   const now = deps.now();
+  const retryAfter = await repo.verifyLimit(deps.sql, clientKey(ip), now);
+  if (retryAfter > 0) return { kind: 'limited', retryAfter };
   const token = randomBytes(32).toString('base64url');
   const role = await repo.verifyChallenge(deps.sql, {
     email,

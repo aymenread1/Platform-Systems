@@ -24,3 +24,22 @@ export function checkSmtpUrl(url: string, production: boolean): string {
   }
   return url;
 }
+
+/**
+ * APP_ORIGIN: comma-separated origins (scheme://host[:port]) allowed to make state-changing API
+ * calls (CSRF check in security.ts). Required: without it every browser write would be refused.
+ * Each entry must already be in the exact form a browser sends, so a typo cannot silently widen it.
+ */
+export function parseOrigins(value: string | undefined): string[] {
+  const list = (value ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.length === 0) throw new Error('APP_ORIGIN must list at least one origin');
+  for (const o of list) {
+    if (!URL.canParse(o) || new URL(o).origin !== o) {
+      throw new Error(`APP_ORIGIN entry is not an origin: ${o}`);
+    }
+  }
+  return list;
+}

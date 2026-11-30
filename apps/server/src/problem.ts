@@ -2,7 +2,8 @@ import type { FastifyReply } from 'fastify';
 
 const titles = {
   400: 'Bad Request',
-  401: 'Invalid or expired code',
+  401: 'Unauthorized',
+  403: 'Forbidden',
   404: 'Not Found',
   422: 'Unprocessable Content',
   429: 'Too Many Requests',
