@@ -508,6 +508,15 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
   WHERE (u.email = current_login_email())))`,
         with_check: null,
       },
+      // T-13: the bank list, read only inside platform_tenant_list() after it checked a platform
+      // admin session (011); counts per bank still go through tenant_isolation.
+      {
+        tablename: 'tenants',
+        policyname: 'platform_read',
+        cmd: 'SELECT',
+        qual: "(current_setting('app.platform_reader'::text, true) = 'on'::text)",
+        with_check: null,
+      },
       {
         tablename: 'tenants',
         policyname: 'session_lookup',

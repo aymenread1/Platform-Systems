@@ -1,17 +1,21 @@
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Sql } from 'postgres';
+import { conflictType } from './db/conflict.ts';
 import { registerHealth } from './health.ts';
 import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
+import { registerBranches } from './modules/branches/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
 import { registerPhrases } from './modules/phrases/routes.ts';
 import { PhraseIndex } from './modules/phrases/service.ts';
 import { registerPlacement } from './modules/placement/routes.ts';
 import { registerPrivacy } from './modules/privacy/routes.ts';
 import { registerScenarios } from './modules/scenarios/routes.ts';
+import { registerTenants } from './modules/tenants/routes.ts';
 import { registerUnits } from './modules/units/routes.ts';
+import { registerUsers } from './modules/users/routes.ts';
 import { registerVocab } from './modules/vocab/routes.ts';
 import { sendProblem } from './problem.ts';
 import { isApi, registerSecurity } from './security.ts';
@@ -41,6 +45,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof NotFoundError) return sendProblem(reply, 404);
+    // A refused admin write (FR-04/05/06): the rule broken, never the conflicting row.
+    const conflict = conflictType(err);
+    if (conflict) return sendProblem(reply, 409, conflict);
     // Client errors raised by Fastify itself (malformed JSON, oversized body) stay 400.
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) return sendProblem(reply, 400);
@@ -67,6 +74,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
     registerPrivacy(app, { sql: opts.sql });
     registerAudit(app, { sql: opts.sql });
+    registerTenants(app, { sql: opts.sql });
+    registerBranches(app);
+    registerUsers(app);
     registerPlacement(app);
     registerUnits(app);
     registerVocab(app);

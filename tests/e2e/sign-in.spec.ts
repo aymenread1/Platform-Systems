@@ -123,6 +123,8 @@ test('FR-02: a 401 anywhere returns to sign-in with an explanation', async ({ pa
   await page.getByRole('button', { name: ackButton }).click();
   const nav = page.getByRole('navigation', { name: 'أقسام المنصة' });
   await expect(nav.getByRole('link', { name: 'الفروع' })).toBeVisible();
+  // T-14: the branches view loads data; let it finish so the 401 comes from the navigation below.
+  await expect(page.getByRole('list', { name: 'الفروع' })).toBeVisible();
 
   await context.clearCookies();
   await nav.getByRole('link', { name: 'المستخدمون' }).click();

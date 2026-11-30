@@ -39,6 +39,9 @@ const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
   vocab: () => import('./vocab.tsx').then((m) => m.Vocab),
   phrases: () => import('./phrases.tsx').then((m) => m.Phrases),
   sim: () => import('./simulator.tsx').then((m) => m.Simulator),
+  tenants: () => import('./tenants.tsx').then((m) => m.Tenants),
+  branches: () => import('./branches.tsx').then((m) => m.Branches),
+  users: () => import('./users.tsx').then((m) => m.Users),
 };
 const loaded = new Map<string, ComponentType>();
 
