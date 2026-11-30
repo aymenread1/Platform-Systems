@@ -38,7 +38,7 @@ export function classify(
 }
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   /**
    * A 401 here means the session ended (default). Sign-in calls set false: their 401 is a wrong

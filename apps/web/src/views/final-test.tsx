@@ -58,7 +58,7 @@ function Question({ attempt, index, chosen, onChoose }: QuestionProps) {
         {q.options.map((o, j) => (
           <button
             type="button"
-            key={o}
+            key={j}
             class="opt en"
             lang="en"
             aria-pressed={chosen === j}

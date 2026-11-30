@@ -72,7 +72,7 @@ function Question({ q, index, chosen, correction, onPick }: QuestionProps) {
         return (
           <button
             type="button"
-            key={o}
+            key={j}
             class={`opt en ${mark === 'none' ? '' : mark}`}
             lang="en"
             aria-pressed={chosen === j}

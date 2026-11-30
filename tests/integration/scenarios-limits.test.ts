@@ -246,6 +246,8 @@ test('FR-11: runs pin step versions; a vanished version → 409 stale on check a
     const full = await s.play(server, token, fresh, [2]);
     await dbs.owner.begin(async (tx) => {
       await tx`alter table content_versions disable trigger content_versions_guard`;
+      // T-23: at most one draft per item (017), so v n+1 is removed and v n hidden as the draft
+      await tx`delete from content_versions where item_id = ${st.id} and version > ${st.version}`;
       await tx`update content_versions set status = 'draft' where item_id = ${st.id}`;
       await tx`alter table content_versions enable trigger content_versions_guard`;
     });

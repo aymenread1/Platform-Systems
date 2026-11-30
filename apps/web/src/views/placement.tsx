@@ -124,7 +124,8 @@ function QuestionStep({ q, index, total, chosen, onChoose, onBack }: StepProps) 
         {q.options.map((o, j) => (
           <button
             type="button"
-            key={o}
+            // by position: two options may share a text
+            key={j}
             class="opt en"
             lang="en"
             aria-pressed={chosen === j}

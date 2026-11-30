@@ -41,6 +41,7 @@ const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
   sim: () => import('./simulator.tsx').then((m) => m.Simulator),
   final: () => import('./final.tsx').then((m) => m.Final),
   tenants: () => import('./tenants.tsx').then((m) => m.Tenants),
+  content: () => import('./content.tsx').then((m) => m.Content),
   branches: () => import('./branches.tsx').then((m) => m.Branches),
   users: () => import('./users.tsx').then((m) => m.Users),
   import: () => import('./imports.tsx').then((m) => m.Imports),

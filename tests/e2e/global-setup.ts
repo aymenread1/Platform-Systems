@@ -12,6 +12,7 @@ import {
   prepare,
   reset,
   seed,
+  unrestricted,
 } from '../integration/helpers.ts';
 import { seedReports } from './reports-seed.ts';
 
@@ -31,6 +32,10 @@ export const FINAL_USER = 'final@bank-a.sa';
 /** T-20: a bank admin of bank A used only by the final-assessment spec (revocation). */
 export const FINAL_ADMIN = 'final-admin@bank-a.sa';
 
+/** T-23: a platform admin and a trainee used only by the content editor spec. */
+export const CONTENT_ADMIN = 'content-admin@platform.sa';
+export const CONTENT_USER = 'content@bank-a.sa';
+
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
@@ -49,6 +54,7 @@ export default async function globalSetup(): Promise<void> {
         ...SIM_USERS,
         ...PHRASE_USERS,
         ...HOME_USERS,
+        CONTENT_USER,
       ]) {
         await tx`insert into users (tenant_id, email, full_name, role, branch_id)
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;
@@ -60,6 +66,12 @@ export default async function globalSetup(): Promise<void> {
       (tx) => tx`
       insert into users (tenant_id, email, full_name, role)
       values (${BANK_B}, ${IMPORT_ADMIN}, 'مسؤول الاستيراد', 'bank_admin')`,
+    );
+    await unrestricted(
+      dbs,
+      ['users'],
+      (tx) => tx`insert into users (email, full_name, role)
+                 values (${CONTENT_ADMIN}, 'محرر المحتوى', 'platform_admin')`,
     );
     await ensureContent(dbs);
     const [fin] = await withTenant(dbs.owner, BANK_A, async (tx) => {

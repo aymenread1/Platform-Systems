@@ -1,5 +1,12 @@
 import {
   BRANCH_NAME_TAKEN,
+  CONTENT_CAP,
+  CONTENT_HAS_CHILDREN,
+  CONTENT_INVALID,
+  CONTENT_PARENT_UNPUBLISHED,
+  CONTENT_POOL,
+  CONTENT_STALE,
+  CONTENT_STATE,
   EMAIL_TAKEN,
   FINAL_CERTIFIED,
   SEATS_BELOW_USAGE,
@@ -26,6 +33,16 @@ const BY_CONSTRAINT: ReadonlyMap<string, string> = new Map([
   ['tenants_seat_usage', SEATS_BELOW_USAGE],
   // T-20: a second certificate of a trainee for the programme (FR-19 backstop of the lock)
   ['certificates_user_id_program_key', FINAL_CERTIFIED],
+  // T-23 (FR-21): content editor rules of 017; the two indexes are backstops of the item lock
+  ['content_state', CONTENT_STATE],
+  ['content_versions_one_draft_idx', CONTENT_STATE],
+  ['content_versions_one_published_idx', CONTENT_STATE],
+  ['content_stale', CONTENT_STALE],
+  ['content_cap', CONTENT_CAP],
+  ['content_pool', CONTENT_POOL],
+  ['content_parent_unpublished', CONTENT_PARENT_UNPUBLISHED],
+  ['content_has_children', CONTENT_HAS_CHILDREN],
+  ['content_invalid', CONTENT_INVALID],
 ]);
 
 /**

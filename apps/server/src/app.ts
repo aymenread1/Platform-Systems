@@ -11,6 +11,7 @@ import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { registerBranches } from './modules/branches/routes.ts';
 import { registerCertificates } from './modules/certificates/routes.ts';
 import { CertificateKeyRetiredError, type CertKeys } from './modules/certificates/token.ts';
+import { registerContent } from './modules/content/routes.ts';
 import { registerFinal } from './modules/final/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
 import { registerImports } from './modules/imports/routes.ts';
@@ -103,6 +104,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerPrivacy(app, { sql: opts.sql });
     registerAudit(app, { sql: opts.sql });
     registerTenants(app, { sql: opts.sql });
+    registerContent(app);
     registerBranches(app);
     registerUsers(app);
     await registerImports(app);
