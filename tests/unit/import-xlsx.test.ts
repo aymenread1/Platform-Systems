@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FileError, FORMULA_CELL } from '../../apps/server/src/modules/imports/file-error.ts';
 import { parseFile } from '../../apps/server/src/modules/imports/parse.ts';
-import { cellText, parseXlsx, zipEntries } from '../../apps/server/src/modules/imports/xlsx.ts';
-import { HEADER, workbook, zip } from './import-fixtures.ts';
+import { cellText, parseXlsx } from '../../apps/server/src/modules/imports/xlsx.ts';
+import { type Entry, HEADER, workbook, zip } from './import-fixtures.ts';
 
 const rejects = (p: Promise<unknown>, code: string) =>
   assert.rejects(p, (e: unknown) => e instanceof FileError && e.code === code);
@@ -70,33 +70,23 @@ test('FR-07: XLSX row limit — BVA max−1, max, max+1 records', async () => {
 });
 
 test('FR-07: XLSX refused — macro-enabled, renamed, no workbook, bomb, corrupt', async () => {
-  const wbXml = ['xl/workbook.xml', '<workbook/>'] as [string, string];
+  const wbXml: Entry = ['xl/workbook.xml', '<workbook/>'];
   await rejects(parseFile('u.xlsx', zip([wbXml, ['xl/vbaProject.bin', 'VBA']])), 'macro');
   await rejects(parseFile('u.xlsx', zip([wbXml, ['xl/macrosheets/sheet1.xml', 'x']])), 'macro');
   await rejects(parseFile('u.xlsm', await workbook([HEADER])), 'macro');
   await rejects(parseFile('u.xlsx', zip([['word/document.xml', '<w/>']])), 'type');
-  await rejects(parseFile('u.xlsx', zip([wbXml], 200 * 1024 * 1024)), 'malformed');
+  await rejects(
+    parseFile('u.xlsx', zip([['xl/workbook.xml', '<workbook/>', { declared: 200 * 1024 * 1024 }]])),
+    'malformed',
+  );
   await rejects(parseFile('u.xlsx', zip([wbXml, ['[Content_Types].xml', 'not xml']])), 'malformed');
   await rejects(
     parseFile('u.xlsx', Buffer.from('PK\x03\x04garbage-without-directory')),
     'malformed',
   );
-  // Directory fine, contents not: ExcelJS's own failure is a malformed file too.
-  const badLocal = zip([wbXml, ['xl/worksheets/sheet1.xml', '<x/>']]);
-  badLocal.writeUInt32LE(0, 0);
-  await rejects(parseXlsx(badLocal, 10), 'malformed');
+  // Zip fine, contents not: ExcelJS's own failure is a malformed file too.
+  await rejects(parseXlsx(zip([['xl/workbook.xml', 'not <xml']]), 10), 'malformed');
   const cut = await workbook([HEADER]);
   await rejects(parseFile('u.xlsx', cut.subarray(0, cut.length - 30)), 'malformed');
   await rejects(parseFile('u.csv', await workbook([HEADER])), 'type');
-});
-
-test('FR-07: zip directory — names and unpacked size; a broken entry is malformed', () => {
-  const buf = zip([
-    ['a.xml', 'abc'],
-    ['b/c.xml', 'de'],
-  ]);
-  assert.deepEqual(zipEntries(buf), { names: ['a.xml', 'b/c.xml'], unpacked: 5 });
-  const broken = Buffer.from(buf);
-  broken.writeUInt32LE(0, broken.length - 22 - 2 * 46 - 'a.xml'.length - 'b/c.xml'.length);
-  assert.throws(() => zipEntries(broken), FileError);
 });

@@ -30,6 +30,7 @@ export const IMPORT_FILE_ERRORS = [
   'header',
   'no-rows',
   'too-many-rows',
+  'too-many-cells',
   'macro',
 ] as const;
 export type ImportFileError = (typeof IMPORT_FILE_ERRORS)[number];

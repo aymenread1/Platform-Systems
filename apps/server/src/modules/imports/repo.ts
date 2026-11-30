@@ -1,4 +1,4 @@
-import type { TransactionSql } from 'postgres';
+import type { Sql, TransactionSql } from 'postgres';
 import type { BranchRef, RowDraft } from './validate.ts';
 
 // FR-07. Every function runs inside the caller's tenant transaction (inTenant): RLS limits each
@@ -28,13 +28,42 @@ export interface NewImport {
   expiresAt: Date;
 }
 
-/** Marks the bank's lapsed previews expired and deletes their rows. O(k log n). */
-export async function expire(tx: TransactionSql, now: Date): Promise<void> {
-  const gone = await tx<Array<{ id: string }>>`
-    update imports set status = 'expired' where status = 'pending' and expires_at <= ${now}
-    returning id`;
+/** Pending previews a bank may keep; an upload beyond it expires the oldest. */
+export const PENDING_MAX = 3;
+/** Lapsed previews of any bank expired by one request's sweep. */
+export const SWEEP_BATCH = 20;
+
+async function drop(tx: TransactionSql, gone: ReadonlyArray<{ id: string }>): Promise<void> {
   if (gone.length === 0) return;
   await tx`delete from import_rows where import_id = any(${gone.map((g) => g.id)}::uuid[])`;
+}
+
+/** Marks the bank's lapsed previews expired and deletes their rows. O(k log n). */
+export async function expire(tx: TransactionSql, now: Date): Promise<void> {
+  await drop(
+    tx,
+    await tx<Array<{ id: string }>>`
+      update imports set status = 'expired' where status = 'pending' and expires_at <= ${now}
+      returning id`,
+  );
+}
+
+/** Expires all but the newest `keep` pending previews of the bank, rows deleted. O(k log n). */
+export async function keepNewest(tx: TransactionSql, keep: number): Promise<void> {
+  await drop(
+    tx,
+    await tx<Array<{ id: string }>>`
+      update imports set status = 'expired'
+      where id in (select id from imports where status = 'pending' order by seq desc offset ${keep})
+      returning id`,
+  );
+}
+
+/** Expires up to SWEEP_BATCH lapsed previews of any bank (014 imports_sweep). O(log n + k). */
+export async function sweep(sql: Sql, now: Date): Promise<number> {
+  const [row] = await sql<Array<{ n: number }>>`
+    select imports_sweep(${now}, ${SWEEP_BATCH}) as n`;
+  return (row as { n: number }).n;
 }
 
 /** Every branch of the bank, archived included (archived names cannot be reused). O(b). */

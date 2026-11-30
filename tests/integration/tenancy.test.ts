@@ -425,6 +425,14 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: "(current_setting('app.audit_reader'::text, true) = 'on'::text)",
         with_check: null,
       },
+      // T-15/T-16 review: only imports_sweep() (014) lists lapsed previews across banks.
+      {
+        tablename: 'imports',
+        policyname: 'import_sweep',
+        cmd: 'SELECT',
+        qual: "(current_setting('app.import_sweep'::text, true) = 'on'::text)",
+        with_check: null,
+      },
       {
         tablename: 'otp_challenges',
         policyname: 'login_email',

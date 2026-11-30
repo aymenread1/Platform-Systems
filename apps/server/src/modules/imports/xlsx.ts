@@ -1,50 +1,47 @@
 import ExcelJS, { type CellValue } from 'exceljs';
 import { type Cell, FileError, FORMULA_CELL, type RawRecord } from './file-error.ts';
+import { unzip } from './zip.ts';
 
-// FR-07 XLSX reader. Before ExcelJS sees the file, the zip's central directory is read (names and
-// sizes are stored uncompressed): a workbook part must exist; a VBA project or an Excel 4 macro
-// sheet means a macro-enabled file (.xlsm renamed) and is refused; more than 100 MiB unpacked is
-// a zip bomb and is refused. Only the first worksheet is read, as text. ExcelJS never evaluates a
-// formula; a formula cell (whatever its cached result) refuses its row, so no value computed by
-// the file's author is ever imported. Macros are never run: ExcelJS does not execute anything.
+// FR-07 XLSX reader. Before ExcelJS sees the file, zip.ts unpacks every entry for real within a
+// 20 MiB budget (no trust in declared sizes, no ZIP64, no hidden entries). Then: a workbook part
+// must exist; a VBA project or an Excel 4 macro sheet means a macro-enabled file (.xlsm renamed)
+// and is refused; the worksheets' XML is counted, stopping at the first tag over the caps, so a
+// file of tiny cells (1M empty cells fit in 5 MB) is refused before ExcelJS builds a model of it:
+// at most 100,000 cells and 20,000 row elements over all sheets (5,000 data rows of 5 columns need
+// 25,000 cells). ExcelJS's own memory is therefore bounded by the same caps. Only the first
+// worksheet is read, as text. ExcelJS never evaluates a formula; a formula cell (whatever its
+// cached result) refuses its row. Macros are never run: ExcelJS does not execute anything.
 
-const EOCD = 0x06054b50;
-const CENTRAL = 0x02014b50;
-const MAX_UNPACKED = 100 * 1024 * 1024;
+export const MAX_CELLS = 100_000;
+export const MAX_SHEET_ROWS = 20_000;
 const MACRO_PART = /(^|\/)vbaProject\.bin$|^xl\/macrosheets\//i;
+const SHEET_PART = /^xl\/worksheets\/[^/]+\.xml$/i;
+/** `<c ...>`, `<c>`, `<c/>`, with or without a namespace prefix (not `<col>`, `<cfRule>`). */
+const CELL_TAG = /<(?:[A-Za-z_][\w.-]*:)?c[\s/>]/g;
+const ROW_TAG = /<(?:[A-Za-z_][\w.-]*:)?row[\s/>]/g;
 
-/** Names of the zip's entries and their total unpacked size. O(entries). */
-export function zipEntries(buf: Buffer): { names: string[]; unpacked: number } {
-  const min = Math.max(0, buf.length - 22 - 0xffff);
-  let end = -1;
-  for (let i = buf.length - 22; i >= min; i--) {
-    if (buf.readUInt32LE(i) === EOCD) {
-      end = i;
-      break;
-    }
-  }
-  if (end < 0) throw new FileError('malformed');
-  const count = buf.readUInt16LE(end + 10);
-  let p = buf.readUInt32LE(end + 16);
-  const names: string[] = [];
-  let unpacked = 0;
-  for (let k = 0; k < count; k++) {
-    if (p + 46 > buf.length || buf.readUInt32LE(p) !== CENTRAL) throw new FileError('malformed');
-    unpacked += buf.readUInt32LE(p + 24);
-    const nameLen = buf.readUInt16LE(p + 28);
-    const skip = nameLen + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
-    names.push(buf.toString('utf8', p + 46, p + 46 + nameLen));
-    p += 46 + skip;
-  }
-  return { names, unpacked };
+/** Occurrences of `re` in `text`, counting no further than `max` + 1. O(text). */
+export function countUpTo(text: string, re: RegExp, max: number): number {
+  const r = new RegExp(re.source, 'g');
+  let n = 0;
+  while (n <= max && r.exec(text)) n++;
+  return n;
 }
 
-/** Refuses what is not a plain macro-free workbook of a sane unpacked size. O(entries). */
+/** Refuses what is not a plain macro-free workbook within the size, cell and row caps. */
 export function checkWorkbookZip(buf: Buffer): void {
-  const { names, unpacked } = zipEntries(buf);
-  if (names.some((n) => MACRO_PART.test(n))) throw new FileError('macro');
-  if (!names.includes('xl/workbook.xml')) throw new FileError('type');
-  if (unpacked > MAX_UNPACKED) throw new FileError('malformed');
+  const files = unzip(buf);
+  if (files.some((f) => MACRO_PART.test(f.name))) throw new FileError('macro');
+  if (!files.some((f) => f.name === 'xl/workbook.xml')) throw new FileError('type');
+  let cells = 0;
+  let rows = 0;
+  for (const f of files.filter((x) => SHEET_PART.test(x.name))) {
+    const xml = f.data.toString('utf8');
+    cells += countUpTo(xml, CELL_TAG, MAX_CELLS - cells);
+    if (cells > MAX_CELLS) throw new FileError('too-many-cells');
+    rows += countUpTo(xml, ROW_TAG, MAX_SHEET_ROWS - rows);
+    if (rows > MAX_SHEET_ROWS) throw new FileError('too-many-rows');
+  }
 }
 
 /** One cell as text; a formula cell is marked, never evaluated. O(cell length). */

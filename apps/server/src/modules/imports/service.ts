@@ -21,7 +21,8 @@ import { branchIndex, checkRow, type RowDraft, resolve } from './validate.ts';
 
 // FR-07, each step inside the caller's tenant transaction:
 // - upload: rows checked (validate.ts) against the bank's branches and the platform's addresses,
-//   stored as a preview; users is not touched;
+//   stored as a preview; users is not touched; the bank keeps at most 3 pending previews (the
+//   oldest beyond that is expired and its rows deleted);
 // - commit: the import row is locked (FOR UPDATE), so concurrent commits queue and the later ones
 //   find it committed and return the same result (idempotent); then the bank row is locked and
 //   the valid rows are checked again against the current state (an address registered meanwhile,
@@ -34,15 +35,16 @@ const target = (id: string) => `import:${id}`;
 
 const isValid = (r: RowDraft) => r.reasons.length === 0;
 
-/** The preview answer with one page of error rows (none once committed or expired). */
+/**
+ * The preview answer with one page of error rows (none once committed or expired). Callers expire
+ * the bank's lapsed previews first (routes.ts retain), so the stored status is current.
+ */
 export async function preview(
   tx: TransactionSql,
   imp: repo.ImportRow,
   page: ImportPage,
-  now: Date,
 ): Promise<ImportPreview> {
-  const lapsed = imp.status === 'pending' && imp.expires_at <= now;
-  const status = lapsed ? 'expired' : imp.status;
+  const status = imp.status;
   const items =
     status === 'pending' ? await repo.errorRows(tx, imp.id, page.offset, page.limit) : [];
   const seats = await users.seats(tx);
@@ -89,6 +91,8 @@ export async function upload(
   const s = currentSession(req);
   const now = req.server.sessionDeps.now();
   await repo.expire(tx, now);
+  // At most PENDING_MAX previews per bank: this upload replaces the oldest beyond that.
+  await repo.keepNewest(tx, repo.PENDING_MAX - 1);
   const drafts = records.map(checkRow);
   const emails = new Set(drafts.filter((d) => !d.reasons.includes('email')).map((d) => d.email));
   const res = resolve(drafts, await repo.branches(tx), await repo.taken(tx, [...emails]));
@@ -105,7 +109,7 @@ export async function upload(
   });
   const meta = { rows: res.rows.length, valid, invalid: res.rows.length - valid };
   await audit(tx, req, { action: 'import.upload', target: target(id), meta });
-  return preview(tx, await load(tx, id), FIRST_PAGE, now);
+  return preview(tx, await load(tx, id), FIRST_PAGE);
 }
 
 /** Applies the valid rows of a pending preview, all or nothing (see above). */
@@ -116,14 +120,15 @@ export async function commit(
 ): Promise<ImportPreview> {
   const now = req.server.sessionDeps.now();
   const imp = await load(tx, id, true);
-  if (imp.status === 'committed') return preview(tx, imp, FIRST_PAGE, now);
-  if (imp.status === 'expired' || imp.expires_at <= now) throw new ConflictError(IMPORT_EXPIRED);
+  if (imp.status === 'committed') return preview(tx, imp, FIRST_PAGE);
+  // Lapsed previews were expired just before, with the same clock (routes.ts retain).
+  if (imp.status === 'expired') throw new ConflictError(IMPORT_EXPIRED);
   if (imp.valid === 0) throw new ConflictError(IMPORT_NOTHING);
   await users.lockBank(tx);
   const result = await apply(tx, currentSession(req).tenantId as string, id);
   await repo.markCommitted(tx, id, now, result);
   await audit(tx, req, { action: 'import.commit', target: target(id), meta: result });
-  return preview(tx, await load(tx, id), FIRST_PAGE, now);
+  return preview(tx, await load(tx, id), FIRST_PAGE);
 }
 
 /** Re-checks the valid rows, then inserts branches and users. Caller holds the bank lock. O(n). */
