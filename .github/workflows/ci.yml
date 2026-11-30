@@ -45,8 +45,10 @@ jobs:
           create database beh owner beh_owner;
           create database beh_test owner beh_owner;
           SQL
-      - name: Generate a throwaway OTP key for this run
-        run: echo "OTP_HMAC_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+      - name: Generate throwaway OTP and certificate keys for this run
+        run: |
+          echo "OTP_HMAC_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "CERT_VERIFY_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm run db:migrate

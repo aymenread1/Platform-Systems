@@ -1,6 +1,7 @@
 import {
   type AdminFinal,
   adminFinalSchema,
+  CERTIFICATE_KEY_RETIRED,
   CERTIFICATE_REVOKED,
   type Certificate,
   certificateSchema,
@@ -111,6 +112,8 @@ const START_TEXT: Readonly<Record<string, string>> = {
   [FINAL_UNAVAILABLE]: 'التقييم الختامي غير متاح حاليًا. حاول لاحقًا.',
   [FINAL_EXPIRED]: 'انتهى وقت المحاولة ولم تُحتسب الإجابات.',
   [CERTIFICATE_REVOKED]: 'الشهادة ملغاة بالفعل.',
+  [CERTIFICATE_KEY_RETIRED]:
+    'رابط التحقق من الشهادة غير متاح حاليًا. تواصل مع مسؤول التدريب في بنكك.',
 };
 
 /** The message for a refused start, submission or admin action. */

@@ -38,3 +38,9 @@ for (const [url, production, ok] of smtpCases) {
     else assert.throws(() => checkSmtpUrl(url, production), /smtps:\/\//);
   });
 }
+
+test('FR-01: TRUST_PROXY=none means no proxy, in development and production', () => {
+  assert.equal(parseTrustProxy('none'), false);
+  assert.equal(parseTrustProxy('none', true), false);
+  assert.throws(() => parseTrustProxy(undefined, true), /required in production/);
+});

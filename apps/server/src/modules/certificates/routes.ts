@@ -3,13 +3,13 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
 import { audit } from '../audit/service.ts';
-import { clientKey } from '../auth/service.ts';
+import { rateKey } from '../auth/service.ts';
 import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
 import { certificateHtml } from './pdf.ts';
 import { WindowLimiter } from './rate-limit.ts';
 import * as repo from './repo.ts';
 import * as service from './service.ts';
-import { tokenHash } from './token.ts';
+import { type CertKeys, tokenHash } from './token.ts';
 import { limitedPage, unknownPage, VERIFY_CSS, verifiedPage } from './verify-page.ts';
 
 /** FR-20: 30 verifications per minute per client address. */
@@ -45,7 +45,7 @@ function registerVerify(app: FastifyInstance): void {
   );
   app.get('/verify/*', async (req, reply) => {
     const now = req.server.sessionDeps.now().getTime();
-    const wait = limiter.hit(clientKey(req.ip), now);
+    const wait = limiter.hit(rateKey(req.ip), now);
     if (wait > 0) return html(reply.header('retry-after', String(wait)), 429, limitedPage());
     const token = String((req.params as Record<string, string>)['*']).slice(0, 512);
     const row = await repo.verify(req.server.sessionDeps.sql, tokenHash(token));
@@ -65,7 +65,7 @@ function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): vo
     { preHandler: requireRole('trainee') },
     async (req, reply) => {
       const { userId } = currentSession(req);
-      const found = await inTenant(req, (tx) => service.ofHolder(tx, userId, deps.secret));
+      const found = await inTenant(req, (tx) => service.ofHolder(tx, userId, deps.keys));
       if (!found) throw new NotFoundError();
       const c = found.certificate;
       if (c.revoked) return sendProblem(reply, 409, CERTIFICATE_REVOKED);
@@ -97,21 +97,21 @@ function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): vo
  *   422 bad reason (audited). Another bank's or a non-trainee's id → 404.
  */
 export interface CertificateDeps {
-  secret: Buffer;
+  keys: CertKeys;
   pdf: PdfRenderer;
   /** Origin of the verify links printed in the QR code (PUBLIC_BASE_URL). */
   publicBaseUrl: string;
 }
 
 export function registerCertificates(app: FastifyInstance, deps: CertificateDeps): void {
-  const { secret } = deps;
+  const { keys } = deps;
   registerVerify(app);
   registerCertificatePdf(app, deps);
   const admin = { preHandler: requireRole('bank_admin') };
 
   app.get('/api/v1/learn/certificate', { preHandler: requireRole('trainee') }, async (req) => {
     const { userId } = currentSession(req);
-    const out = await inTenant(req, (tx) => service.forHolder(tx, userId, secret));
+    const out = await inTenant(req, (tx) => service.forHolder(tx, userId, keys));
     if (!out) throw new NotFoundError();
     return out;
   });

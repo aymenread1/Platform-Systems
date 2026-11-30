@@ -9,7 +9,7 @@ import {
 } from '@beh/shared';
 import type { TransactionSql } from 'postgres';
 import * as certs from '../certificates/repo.ts';
-import { tokenHash, verifyToken } from '../certificates/token.ts';
+import { type CertKeys, tokenHash, verifyToken } from '../certificates/token.ts';
 import * as repo from './repo.ts';
 import { isOpen, toResult, type Who } from './service.ts';
 
@@ -67,7 +67,7 @@ export type SubmitOutcome =
 async function issue(
   tx: TransactionSql,
   who: Who,
-  secret: Buffer,
+  keys: CertKeys,
   a: repo.AttemptRow,
   now: Date,
 ): Promise<Issued> {
@@ -77,7 +77,7 @@ async function issue(
     tenantId: who.tenantId,
     userId: who.userId,
     program: PROGRAM,
-    tokenHash: tokenHash(verifyToken(secret, id)),
+    tokenHash: tokenHash(verifyToken(keys.current, id)),
     holderName: await certs.nameOf(tx, who.userId),
     level: a.level as string,
     attemptId: a.id,
@@ -98,7 +98,7 @@ export async function submit(
   attemptId: string,
   body: FinalSubmit,
   now: Date,
-  secret: Buffer,
+  keys: CertKeys,
 ): Promise<SubmitOutcome> {
   await repo.lockUser(tx, who.userId);
   const a = await repo.attemptOf(tx, who.userId, attemptId);
@@ -121,6 +121,6 @@ export async function submit(
   });
   const units = await repo.completedUnits(tx, who.userId);
   const issued =
-    g.passed && units >= FINAL_UNITS_REQUIRED ? await issue(tx, who, secret, stored, now) : null;
+    g.passed && units >= FINAL_UNITS_REQUIRED ? await issue(tx, who, keys, stored, now) : null;
   return { kind: 'created', result: toResult(stored, issued?.serial ?? null), issued };
 }

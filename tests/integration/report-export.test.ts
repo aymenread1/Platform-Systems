@@ -273,6 +273,10 @@ test('ADR-0004 / FR-17: 25 parallel PDF exports — at most 2 render, 22 served,
   for (const b of busy) {
     assert.equal(b.headers['retry-after'], '5');
     assert.equal(b.json().type, PDF_BUSY);
+    assert.equal(b.headers['content-disposition'], undefined, 'no attachment on a refusal');
+  }
+  for (const ok of all.filter((x) => x.statusCode === 200)) {
+    assert.match(String(ok.headers['content-disposition']), /^attachment; filename="trainees-/);
   }
   assert.equal(fake.state.peak, 2);
   await app.close();

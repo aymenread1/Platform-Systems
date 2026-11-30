@@ -1,15 +1,45 @@
 /**
- * TRUST_PROXY: unset → no proxy (the socket address is the client). Otherwise a comma-separated
+ * TRUST_PROXY: `none` → no proxy (the socket address is the client). Otherwise a comma-separated
  * list of the reverse proxies' addresses/CIDRs. Never `true` or a hop count: trusting any
- * X-Forwarded-For would let a client pick its own rate-limit key.
+ * X-Forwarded-For would let a client pick its own rate-limit key. In production it must be set
+ * explicitly (`none` included): behind an unlisted proxy every client would share the proxy's
+ * address, and so one rate-limit key. Unset outside production → none.
  */
-export function parseTrustProxy(value: string | undefined): false | string[] {
+export function parseTrustProxy(value: string | undefined, production = false): false | string[] {
   const v = value?.trim();
-  if (!v) return false;
+  if (!v) {
+    if (production) throw new Error('TRUST_PROXY is required in production (proxy list or none)');
+    return false;
+  }
+  if (v === 'none') return false;
   if (v === 'true' || /^[0-9]+$/.test(v)) {
     throw new Error('TRUST_PROXY must list the proxy addresses or CIDRs');
   }
   return v.split(',').map((s) => s.trim());
+}
+
+/**
+ * CERT_VERIFY_KEY (required, ≥ 32 bytes) and CERT_VERIFY_KEY_PREVIOUS (optional, ≥ 32 bytes, not
+ * the same): the certificate verify-token keys (FR-19), separate from OTP_HMAC_KEY. Each must be
+ * different from the OTP key, so neither secret can stand in for the other.
+ */
+export function parseCertKeys(
+  current: string | undefined,
+  previous: string | undefined,
+  otpKey: Buffer,
+): { current: Buffer; previous: Buffer | null } {
+  const key = (name: string, v: string) => {
+    const b = Buffer.from(v);
+    if (b.length < 32) throw new Error(`${name} must be at least 32 bytes`);
+    if (b.equals(otpKey)) throw new Error(`${name} must differ from OTP_HMAC_KEY`);
+    return b;
+  };
+  if (!current) throw new Error('CERT_VERIFY_KEY is required');
+  const cur = key('CERT_VERIFY_KEY', current);
+  const prev = previous?.trim() ? key('CERT_VERIFY_KEY_PREVIOUS', previous) : null;
+  if (prev?.equals(cur))
+    throw new Error('CERT_VERIFY_KEY_PREVIOUS must differ from CERT_VERIFY_KEY');
+  return { current: cur, previous: prev };
 }
 
 /**

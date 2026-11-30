@@ -1,9 +1,16 @@
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { buildApp } from './app.ts';
-import { checkSmtpUrl, parseOrigins, parsePublicBase, parseTrustProxy } from './config.ts';
+import {
+  checkSmtpUrl,
+  parseCertKeys,
+  parseOrigins,
+  parsePublicBase,
+  parseTrustProxy,
+} from './config.ts';
 import { connectDb } from './db/client.ts';
 import { createMailer } from './modules/auth/mailer.ts';
+import { keyId } from './modules/certificates/token.ts';
 
 function required(name: string): string {
   const value = process.env[name];
@@ -16,6 +23,12 @@ const sql = connectDb(required('DATABASE_URL'));
 const allowedOrigins = parseOrigins(process.env.APP_ORIGIN);
 const hmacKey = Buffer.from(required('OTP_HMAC_KEY'));
 if (hmacKey.length < 32) throw new Error('OTP_HMAC_KEY must be at least 32 bytes');
+const certKeys = parseCertKeys(
+  process.env.CERT_VERIFY_KEY,
+  process.env.CERT_VERIFY_KEY_PREVIOUS,
+  hmacKey,
+);
+const trustProxy = parseTrustProxy(process.env.TRUST_PROXY, production);
 const mailer = createMailer(
   nodemailer.createTransport(checkSmtpUrl(required('SMTP_URL'), production)),
   required('MAIL_FROM'),
@@ -26,10 +39,10 @@ const app = await buildApp({
   sql,
   webRoot,
   logger: true,
-  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  trustProxy,
   allowedOrigins,
   hsts: production,
-  auth: { hmacKey, mailer },
+  auth: { hmacKey, mailer, certKeys },
   chromiumPath: process.env.PDF_CHROMIUM_PATH || undefined,
   publicBaseUrl: parsePublicBase(
     process.env.PUBLIC_BASE_URL,
@@ -37,6 +50,14 @@ const app = await buildApp({
     production,
   ),
 });
+
+app.log.info(
+  {
+    certKeyId: keyId(certKeys.current),
+    certPreviousKeyId: certKeys.previous ? keyId(certKeys.previous) : null,
+  },
+  'certificate verify keys',
+);
 
 let closing = false;
 async function shutdown(signal: string): Promise<void> {

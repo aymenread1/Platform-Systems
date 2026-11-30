@@ -47,6 +47,7 @@ export {
 export {
   type AdminFinal,
   adminFinalSchema,
+  CERTIFICATE_KEY_RETIRED,
   CERTIFICATE_REVOKED,
   type Certificate,
   certificateDue,

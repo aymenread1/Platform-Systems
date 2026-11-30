@@ -21,6 +21,7 @@ export function buildServer(dbs: h.Dbs, clock: Clock): Promise<FastifyInstance> 
     sql: dbs.db,
     auth: {
       hmacKey: Buffer.alloc(32, 7),
+      certKeys: { current: Buffer.alloc(32, 9) },
       mailer: { sendOtp: async () => {} },
       now: () => new Date(clock.now),
     },

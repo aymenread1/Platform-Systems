@@ -11,16 +11,21 @@ import type { TransactionSql } from 'postgres';
 import * as finalRepo from '../final/repo.ts';
 import { rules } from '../final/service.ts';
 import * as repo from './repo.ts';
-import { verifyToken } from './token.ts';
+import { CertificateKeyRetiredError, type CertKeys, holderToken } from './token.ts';
 
-/** The holder's certificate with its id and the re-derived verify path, or null. One query. */
+/**
+ * The holder's certificate with its id and the re-derived verify path, or null. One query.
+ * Throws CertificateKeyRetiredError when no configured key re-derives its link.
+ */
 export async function ofHolder(
   tx: TransactionSql,
   userId: string,
-  secret: Buffer,
+  keys: CertKeys,
 ): Promise<{ id: string; certificate: Certificate } | null> {
   const c = await repo.ofUser(tx, userId, PROGRAM);
   if (!c) return null;
+  const token = holderToken(keys, c.id, c.verify_token_hash);
+  if (!token) throw new CertificateKeyRetiredError();
   const certificate = certificateSchema.parse({
     serial: c.serial,
     programAr: PROGRAM_NAME_AR,
@@ -29,7 +34,7 @@ export async function ofHolder(
     level: c.level,
     issuedAt: c.issued_at.toISOString(),
     revoked: c.revoked_at !== null,
-    verifyPath: `/verify/${verifyToken(secret, c.id)}`,
+    verifyPath: `/verify/${token}`,
   });
   return { id: c.id, certificate };
 }
@@ -38,9 +43,9 @@ export async function ofHolder(
 export async function forHolder(
   tx: TransactionSql,
   userId: string,
-  secret: Buffer,
+  keys: CertKeys,
 ): Promise<Certificate | null> {
-  return (await ofHolder(tx, userId, secret))?.certificate ?? null;
+  return (await ofHolder(tx, userId, keys))?.certificate ?? null;
 }
 
 /** GET /admin/users/:id/final: undefined for anyone but a trainee of the session's bank. */

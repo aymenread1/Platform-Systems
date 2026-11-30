@@ -24,6 +24,7 @@ before(async () => {
     trustProxy: ['127.0.0.1'],
     auth: {
       hmacKey: KEY,
+      certKeys: { current: Buffer.alloc(32, 9) },
       mailer: { sendOtp: async (_to, code) => void sent.push(code) },
       now: () => new Date(clock),
     },

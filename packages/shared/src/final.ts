@@ -171,3 +171,5 @@ export const FINAL_WAIT = 'urn:beh:problem:final-wait';
 export const FINAL_EXPIRED = 'urn:beh:problem:final-expired';
 export const FINAL_UNAVAILABLE = 'urn:beh:problem:final-unavailable';
 export const CERTIFICATE_REVOKED = 'urn:beh:problem:certificate-revoked';
+/** 409: no configured verify key re-derives the certificate's link (key retired; see SRS FR-19). */
+export const CERTIFICATE_KEY_RETIRED = 'urn:beh:problem:certificate-key-retired';

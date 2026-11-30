@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  CERTIFICATE_KEY_RETIRED,
   CERTIFICATE_REVOKED,
   FINAL_CERTIFIED,
   FINAL_EXPIRED,
@@ -161,6 +162,7 @@ test('FR-18/FR-19: finalErrorText — every problem type and error kind has its 
     [conflict(FINAL_UNAVAILABLE), /غير متاح/],
     [conflict(FINAL_EXPIRED), /انتهى وقت/],
     [conflict(CERTIFICATE_REVOKED), /ملغاة بالفعل/],
+    [conflict(CERTIFICATE_KEY_RETIRED), /رابط التحقق .* غير متاح/],
     [conflict('urn:other'), /تعذّر تنفيذ/],
     [{ kind: 'limited', retryAfter: 5 }, /24 ساعة/],
     [{ kind: 'network' }, /الاتصال/],

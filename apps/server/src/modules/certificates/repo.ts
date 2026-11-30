@@ -13,9 +13,11 @@ export interface CertificateRow {
   issued_at: Date;
   revoked_at: Date | null;
   revoke_reason: string | null;
+  verify_token_hash: Buffer;
 }
 
-const COLUMNS = `id, user_id, serial, holder_name, level, issued_at, revoked_at, revoke_reason`;
+const COLUMNS = `id, user_id, serial, holder_name, level, issued_at, revoked_at, revoke_reason,
+                 verify_token_hash`;
 
 export async function ofUser(
   tx: TransactionSql,

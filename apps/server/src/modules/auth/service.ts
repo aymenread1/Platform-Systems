@@ -22,6 +22,32 @@ export function clientKey(ip: string): string {
   return /^::ffff:(\d{1,3}(\.\d{1,3}){3})$/i.exec(bare)?.[1] ?? bare;
 }
 
+/** The 8 groups of an IPv6 address (`::` expanded), or null when it is not one. O(n). */
+function ipv6Groups(ip: string): string[] | null {
+  if (!ip.includes(':') || ip.includes('.')) return null;
+  const [head = '', tail, extra] = ip.split('::');
+  if (extra !== undefined) return null;
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const missing = 8 - left.length - right.length;
+  if (tail === undefined ? missing !== 0 : missing < 1) return null;
+  const groups = [...left, ...Array<string>(tail === undefined ? 0 : missing).fill('0'), ...right];
+  return groups.every((g) => /^[0-9a-f]{1,4}$/i.test(g)) ? groups : null;
+}
+
+/**
+ * Rate-limit key, as the database limits do (003): clientKey, and an IPv6 client keyed by its
+ * /64 (one subscriber usually holds a whole /64, so per-address limits would be free to dodge).
+ * e.g. 2001:db8:1:2:aa::1 → 2001:db8:1:2::/64. IPv4 stays as is. O(n).
+ */
+export function rateKey(ip: string): string {
+  const bare = clientKey(ip);
+  const g = ipv6Groups(bare);
+  if (!g) return bare;
+  const prefix = g.slice(0, 4).map((x) => Number.parseInt(x, 16).toString(16));
+  return `${prefix.join(':')}::/64`;
+}
+
 export type RequestResult =
   | { kind: 'accepted'; deliver?: string }
   | { kind: 'limited'; retryAfter: number };

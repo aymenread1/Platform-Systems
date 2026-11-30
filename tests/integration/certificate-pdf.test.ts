@@ -183,6 +183,7 @@ test('ADR-0004: queue full → 503 PDF_BUSY with Retry-After; ≤ 2 render; noth
   for (const r of refused) {
     assert.equal(r.headers['retry-after'], '5');
     assert.equal(r.json().type, PDF_BUSY);
+    assert.equal(r.headers['content-disposition'], undefined, 'no attachment on a refusal');
   }
   assert.equal(fake.state.peak, 2);
   assert.equal((await f.auditRows(dbs, 'certificate.download')).length, 22);

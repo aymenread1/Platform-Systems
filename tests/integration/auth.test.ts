@@ -53,7 +53,15 @@ before(async () => {
     assert.match(String(row?.name), /_test$/, 'tests must run against a *_test database');
   }
   await migrate(ownerUrl);
-  server = await buildApp({ sql: db, auth: { hmacKey: KEY, mailer, now: () => new Date(clock) } });
+  server = await buildApp({
+    sql: db,
+    auth: {
+      hmacKey: KEY,
+      certKeys: { current: Buffer.alloc(32, 9) },
+      mailer,
+      now: () => new Date(clock),
+    },
+  });
 });
 beforeEach(async () => {
   await owner`truncate sessions, otp_challenges, otp_verify_hits, branch_managers, users, branches, tenants cascade`;
@@ -389,7 +397,12 @@ test('FR-01: behind a trusted proxy the limit keys on X-Forwarded-For; others ca
   const proxied = await buildApp({
     sql: db,
     trustProxy: ['10.0.0.0/8'],
-    auth: { hmacKey: KEY, mailer, now: () => new Date(clock) },
+    auth: {
+      hmacKey: KEY,
+      certKeys: { current: Buffer.alloc(32, 9) },
+      mailer,
+      now: () => new Date(clock),
+    },
   });
   const send = (email: string, remoteAddress: string, xff: string) =>
     proxied.inject({
@@ -536,6 +549,7 @@ for (const [label, makeError, loggedCode] of mailErrors) {
       logger: { level: 'error', stream },
       auth: {
         hmacKey: KEY,
+        certKeys: { current: Buffer.alloc(32, 9) },
         now: () => new Date(clock),
         mailer: {
           sendOtp: async (to) => {

@@ -17,6 +17,7 @@ import type { TransactionSql } from 'postgres';
 import { sendProblem } from '../../problem.ts';
 import { audit } from '../audit/service.ts';
 import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
+import type { CertKeys } from '../certificates/token.ts';
 import * as service from './service.ts';
 import { type SubmitOutcome, submit } from './submit.ts';
 
@@ -35,9 +36,9 @@ function who(req: FastifyRequest): service.Who {
 async function submitAudited(
   tx: TransactionSql,
   req: FastifyRequest,
-  a: { id: string; body: FinalSubmit; now: Date; secret: Buffer },
+  a: { id: string; body: FinalSubmit; now: Date; keys: CertKeys },
 ): Promise<SubmitOutcome> {
-  const r = await submit(tx, who(req), a.id, a.body, a.now, a.secret);
+  const r = await submit(tx, who(req), a.id, a.body, a.now, a.keys);
   if (r.kind !== 'created') return r;
   const { score, level, passed } = r.result;
   const target = `final_attempt:${r.result.id}`;
@@ -62,7 +63,7 @@ async function submitAudited(
  *   serial if issued) · 200 replay of a submitted attempt · 404 unknown or another's attempt ·
  *   409 FINAL_EXPIRED (after deadline + 60 s) · 422 bad sheet.
  */
-export function registerFinal(app: FastifyInstance, secret: Buffer): void {
+export function registerFinal(app: FastifyInstance, keys: CertKeys): void {
   const guard = { preHandler: requireRole('trainee') };
 
   app.get('/api/v1/learn/final', guard, async (req) => {
@@ -101,7 +102,7 @@ export function registerFinal(app: FastifyInstance, secret: Buffer): void {
       if (!body.success) return sendProblem(reply, 422);
       const now = req.server.sessionDeps.now();
       const out = await inTenant(req, (tx) =>
-        submitAudited(tx, req, { id: id.data, body: body.data, now, secret }),
+        submitAudited(tx, req, { id: id.data, body: body.data, now, keys }),
       );
       if (out.kind === 'created' || out.kind === 'replayed') {
         const res = finalResultSchema.parse(out.result);

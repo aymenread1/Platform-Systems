@@ -43,15 +43,19 @@ async function sendExport(
   audited: () => Promise<void>,
 ) {
   const name = `trainees-${stamp(d.generatedAt).slice(0, 10)}.${q.format}`;
-  reply
-    .header('content-disposition', `attachment; filename="${name}"`)
-    .header('cache-control', 'no-store');
+  // The attachment headers go on only once there is a file: a 503 (renderer busy) carries none.
+  const attach = () =>
+    reply
+      .header('content-disposition', `attachment; filename="${name}"`)
+      .header('cache-control', 'no-store');
   if (q.format === 'pdf') {
     const file = await pdf.render({ html: reportHtml(d), landscape: true, pageNumbers: true });
+    attach();
     await audited();
     return reply.type('application/pdf').send(file);
   }
   await audited();
+  attach();
   const out = new PassThrough();
   writeXlsx(d, out).catch((err: unknown) => out.destroy(err as Error));
   return reply.type(XLSX).send(out);

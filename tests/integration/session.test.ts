@@ -28,7 +28,12 @@ before(async () => {
   server = await buildApp({
     sql: dbs.db,
     allowedOrigins: ['http://localhost:5173'],
-    auth: { hmacKey: Buffer.alloc(32, 7), mailer, now: () => new Date(clock) },
+    auth: {
+      hmacKey: Buffer.alloc(32, 7),
+      certKeys: { current: Buffer.alloc(32, 9) },
+      mailer,
+      now: () => new Date(clock),
+    },
   });
 });
 beforeEach(async () => {

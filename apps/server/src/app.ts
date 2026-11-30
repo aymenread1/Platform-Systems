@@ -1,14 +1,16 @@
-import { PDF_BUSY } from '@beh/shared';
+import { CERTIFICATE_KEY_RETIRED, PDF_BUSY } from '@beh/shared';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Sql } from 'postgres';
 import { conflictType } from './db/conflict.ts';
 import { registerHealth } from './health.ts';
+import { serializeReq } from './log.ts';
 import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { registerBranches } from './modules/branches/routes.ts';
 import { registerCertificates } from './modules/certificates/routes.ts';
+import { CertificateKeyRetiredError, type CertKeys } from './modules/certificates/token.ts';
 import { registerFinal } from './modules/final/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
 import { registerImports } from './modules/imports/routes.ts';
@@ -34,7 +36,10 @@ export interface AppOptions {
   logger?: boolean | { level?: string; stream?: { write(line: string): void } };
   healthTimeoutMs?: number;
   /** Sign-in by email code (FR-01) and sessions (FR-02); only mounted when this is given. */
-  auth?: AuthOptions;
+  auth?: AuthOptions & {
+    /** CERT_VERIFY_KEY (and _PREVIOUS): the certificate verify-token keys (FR-19). */
+    certKeys: CertKeys;
+  };
   /** Which proxies may set X-Forwarded-For (see config.ts parseTrustProxy). Default: none. */
   trustProxy?: false | string[];
   /** Origins allowed to make state-changing API calls (config.ts parseOrigins). Default: none. */
@@ -50,14 +55,20 @@ export interface AppOptions {
 }
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
+  const log = opts.logger ?? false;
   const options: FastifyServerOptions = {
-    logger: opts.logger ?? false,
+    // Request lines show the path only (no query, no verify token): see log.ts.
+    logger: log && { ...(log === true ? {} : log), serializers: { req: serializeReq } },
     trustProxy: opts.trustProxy ?? false,
   };
   const app = Fastify(options);
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof NotFoundError) return sendProblem(reply, 404);
+    // FR-19: no configured key re-derives this certificate's link (it predates both keys).
+    if (err instanceof CertificateKeyRetiredError) {
+      return sendProblem(reply, 409, CERTIFICATE_KEY_RETIRED);
+    }
     // ADR-0004: the PDF queue is full, the render timed out or the app is closing.
     if (err instanceof PdfUnavailableError) {
       return sendProblem(reply.header('retry-after', String(err.retryAfterS)), 503, PDF_BUSY);
@@ -86,7 +97,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   registerHealth(app, opts.sql, opts.healthTimeoutMs ?? 2000);
   if (opts.auth) {
-    const { hmacKey, mailer, now = () => new Date() } = opts.auth;
+    const { hmacKey, mailer, certKeys, now = () => new Date() } = opts.auth;
     registerSessions(app, { sql: opts.sql, now });
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
     registerPrivacy(app, { sql: opts.sql });
@@ -105,9 +116,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const pdf = opts.pdf ?? new PdfRenderer(() => launchChromium(opts.chromiumPath));
     app.addHook('onClose', () => pdf.close());
     registerReports(app, pdf);
-    registerFinal(app, hmacKey);
+    registerFinal(app, certKeys);
     const publicBaseUrl = opts.publicBaseUrl ?? 'http://localhost:3000';
-    registerCertificates(app, { secret: hmacKey, pdf, publicBaseUrl });
+    registerCertificates(app, { keys: certKeys, pdf, publicBaseUrl });
   }
   return app;
 }
