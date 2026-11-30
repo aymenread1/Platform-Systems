@@ -75,6 +75,11 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (err instanceof PdfUnavailableError) {
       return sendProblem(reply.header('retry-after', String(err.retryAfterS)), 503, PDF_BUSY);
     }
+    // A deadlock or serialization failure between concurrent writers: safe to retry at once.
+    const code = (err as { code?: unknown }).code;
+    if (code === '40P01' || code === '40001') {
+      return sendProblem(reply.header('retry-after', '1'), 503);
+    }
     // A refused admin write (FR-04/05/06): the rule broken, never the conflicting row.
     const conflict = conflictType(err);
     if (conflict) return sendProblem(reply, 409, conflict);

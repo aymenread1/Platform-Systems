@@ -43,6 +43,13 @@ export async function publishedScenario(
   return row;
 }
 
+/** Whether the scenario was ever released (published now or archived since). */
+export async function releasedScenario(tx: TransactionSql, scenarioId: string): Promise<boolean> {
+  const rows = await tx`
+    select 1 from content_released where kind = 'scenario' and id = ${scenarioId} limit 1`;
+  return rows.length === 1;
+}
+
 /** The scenario's published steps in order. O(n log n). */
 export function stepsOf(tx: TransactionSql, scenarioId: string): Promise<ContentRow[]> {
   return tx<ContentRow[]>`

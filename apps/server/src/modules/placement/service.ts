@@ -71,18 +71,24 @@ type Sheet = PlacementSubmit['answers'];
 
 /**
  * Checks the answer sheet against the published test: exactly one answer per published question,
- * each index within that question's options. A known question answered at another version means
- * the test changed after it was loaded ('stale'). O(n).
+ * each index within that question's options. A known question answered at another version, or a
+ * question in `retired` (released once, archived since), means the test changed after it was
+ * loaded ('stale', 409: the page reloads the test). Grading against the versions served instead
+ * was rejected: the score and level are defined on the current test (FR-08), and the first
+ * attempt is the official one (A-02), so it must not be graded on a test that no longer exists.
+ * Any other unknown id is 'invalid'. O(n).
  */
 export function checkSheet(
   questions: readonly Question[],
   sheet: Sheet,
+  retired: ReadonlySet<string> = new Set(),
 ): Map<string, number> | 'invalid' | 'stale' {
   const byId = new Map(questions.map((q) => [q.id, q]));
   const answers = new Map<string, number>();
   let stale = false;
   for (const a of sheet) {
     const q = byId.get(a.questionId);
+    if (!q && retired.has(a.questionId)) return 'stale';
     if (!q || answers.has(a.questionId)) return 'invalid';
     if (a.version !== q.version) stale = true;
     else if (a.answerIndex >= q.body.options.length) return 'invalid';
@@ -125,7 +131,10 @@ export async function submit(
   if (wait) return { kind: 'wait', until: wait };
 
   const questions = await loadQuestions(tx);
-  const answers = checkSheet(questions, body.answers);
+  const known = new Set(questions.map((q) => q.id));
+  const unknown = body.answers.map((a) => a.questionId).filter((id) => !known.has(id));
+  const retired = unknown.length ? new Set(await repo.releasedIds(tx, unknown)) : undefined;
+  const answers = checkSheet(questions, body.answers, retired);
   if (typeof answers === 'string') return { kind: answers };
   const { score, level } = gradePlacement(questions, answers);
   const stored = await repo.insertAttempt(tx, {

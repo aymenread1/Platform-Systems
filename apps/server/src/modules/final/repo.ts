@@ -9,12 +9,17 @@ export async function lockUser(tx: TransactionSql, userId: string): Promise<void
   await tx`select pg_advisory_xact_lock(hashtextextended(${`final:${userId}`}, 0))`;
 }
 
-/** Completed units that are still published (the completion FR-14/FR-15 show). O(c) by index. */
+/**
+ * Units the trainee completed, published or archived since (FR-18/FR-19 eligibility): archiving a
+ * unit (T-23) never takes back a completion, so a certificate earned stays earned. The home and
+ * report completion % stay «completed published units ÷ published units» (progress through the
+ * current course). O(c) index probes.
+ */
 export async function completedUnits(tx: TransactionSql, userId: string): Promise<number> {
   const [row] = await tx<Array<{ n: number }>>`
     select count(*)::int as n from unit_completions c
-    join content_published p on p.id = c.unit_id and p.kind = 'unit'
-    where c.user_id = ${userId}`;
+    where c.user_id = ${userId}
+      and exists (select 1 from content_released r where r.id = c.unit_id and r.kind = 'unit')`;
   return (row as { n: number }).n; // count(*) always returns one row
 }
 

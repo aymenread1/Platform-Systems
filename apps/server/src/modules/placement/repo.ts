@@ -16,6 +16,14 @@ export function publishedQuestions(tx: TransactionSql): Promise<QuestionRow[]> {
     where kind = 'placement_q' order by position, id`;
 }
 
+/** Which of `ids` are placement questions released once (published or archived since). */
+export async function releasedIds(tx: TransactionSql, ids: readonly string[]): Promise<string[]> {
+  const rows = await tx<Array<{ id: string }>>`
+    select distinct id from content_released
+    where kind = 'placement_q' and id = any(${ids as string[]}::uuid[])`;
+  return rows.map((r) => r.id);
+}
+
 export interface AttemptRow {
   id: string;
   score: string;

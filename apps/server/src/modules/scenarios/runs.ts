@@ -169,7 +169,9 @@ export async function submit(
   body: ScenarioSubmit,
   now: Date,
 ): Promise<SubmitOutcome> {
-  if (!(await repo.publishedScenario(tx, scenarioId))) return { kind: 'notFound' };
+  // Released, not only published: a run of a scenario archived since it started is still graded
+  // from its pinned step versions (T-23); a new run needs it published (start).
+  if (!(await repo.releasedScenario(tx, scenarioId))) return { kind: 'notFound' };
   await repo.lockUser(tx, who.userId);
   const existing = await repo.findByKey(tx, who.userId, body.idemKey);
   if (existing) {
