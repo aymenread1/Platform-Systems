@@ -1,7 +1,8 @@
 import type { Sql } from 'postgres';
 
 // The app role has no direct access to otp_challenges and cannot insert sessions; both steps go
-// through SECURITY DEFINER functions (db/migrations/002_auth.sql) that hold the rules.
+// through SECURITY DEFINER functions (db/migrations/002_auth.sql) that hold the rules. Since 004
+// verification and logout also write their audit rows inside those functions (FR-22).
 
 export interface IssueResult {
   retryAfter: number;
@@ -20,11 +21,18 @@ export async function issueChallenge(
 /** Returns the signed-in user's role, or null for any failure. */
 export async function verifyChallenge(
   sql: Sql,
-  v: { email: string; hash: Buffer; now: Date; sessionId: Buffer; sessionExpires: Date },
+  v: {
+    email: string;
+    hash: Buffer;
+    now: Date;
+    sessionId: Buffer;
+    sessionExpires: Date;
+    ip: string;
+  },
 ): Promise<string | null> {
   const [r] = await sql<[{ role: string | null }]>`
-    select auth_verify_otp(${v.email}, ${v.hash}, ${v.now}, ${v.sessionId}, ${v.sessionExpires})
-      as role`;
+    select auth_verify_otp(${v.email}, ${v.hash}, ${v.now}, ${v.sessionId}, ${v.sessionExpires},
+                           ${v.ip}) as role`;
   return r.role;
 }
 
@@ -39,6 +47,7 @@ export interface SessionRow {
   tenant_id: string | null;
   role: string;
   branch_id: string | null;
+  privacy_version: number | null;
 }
 
 /** Valid session → its user, and last_seen_at moves to `now`; otherwise null (see 003_sessions). */
@@ -47,6 +56,7 @@ export async function touchSession(sql: Sql, id: Buffer, now: Date): Promise<Ses
   return r ?? null;
 }
 
-export async function endSession(sql: Sql, id: Buffer): Promise<void> {
-  await sql`select auth_session_end(${id})`;
+/** Ends the session and writes its `auth.logout` audit row (FR-22), once. */
+export async function endSession(sql: Sql, id: Buffer, ip: string): Promise<void> {
+  await sql`select auth_session_end(${id}, ${ip})`;
 }

@@ -1,7 +1,9 @@
 // Shared fixtures for the T-03 integration tests: two active banks, one disabled bank, every role,
-// and sessions inserted directly (as the owner) with a chosen age and idle time.
+// and sessions inserted directly (as the owner) with a chosen age and idle time. Since T-05 the
+// seeded users have acknowledged the current privacy notice unless `seed(dbs, { acked: false })`.
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { PRIVACY_VERSION } from '@beh/shared';
 import postgres, { type TransactionSql } from 'postgres';
 import { migrate } from '../../apps/server/src/db/migrate.ts';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
@@ -44,9 +46,22 @@ export async function prepare({ db, owner }: Dbs): Promise<void> {
   await migrate(ownerUrl);
 }
 
-export async function reset({ owner }: Dbs): Promise<void> {
-  await owner`truncate sessions, otp_challenges, otp_verify_hits, branch_managers, users,
-                       branches, tenants cascade`;
+export async function reset(dbs: Dbs): Promise<void> {
+  await dbs.owner`truncate sessions, otp_challenges, otp_verify_hits, privacy_acks,
+                           branch_managers, users, branches, tenants cascade`;
+  await clearAudit(dbs);
+}
+
+/**
+ * Test-only: empties the append-only audit log. Only the table owner can, by switching off the
+ * guard trigger inside one transaction; the app role has no path to this at all.
+ */
+export async function clearAudit({ owner }: Dbs): Promise<void> {
+  await owner.begin(async (tx) => {
+    await tx`alter table audit_log disable trigger audit_log_no_truncate`;
+    await tx`truncate audit_log`;
+    await tx`alter table audit_log enable trigger audit_log_no_truncate`;
+  });
 }
 
 /** Runs `fn` as the table owner with forced RLS lifted on `tables`, restored before commit. */
@@ -64,7 +79,10 @@ export async function unrestricted<T>(
 }
 
 /** Seeds the banks and users; returns user ids by key. */
-export async function seed(dbs: Dbs): Promise<Record<UserKey, string>> {
+export async function seed(
+  dbs: Dbs,
+  opts: { acked?: boolean } = {},
+): Promise<Record<UserKey, string>> {
   const ids = {} as Record<UserKey, string>;
   for (const [bank, slug, active] of [
     [BANK_A, 'bank-a', true],
@@ -92,7 +110,17 @@ export async function seed(dbs: Dbs): Promise<Record<UserKey, string>> {
                values (${USERS.platform.email}, 'Platform', 'platform_admin') returning id`,
   );
   ids.platform = String(p?.id);
+  if (opts.acked ?? true) await ackAll(dbs, ids);
   return ids;
+}
+
+async function ackAll(dbs: Dbs, ids: Record<UserKey, string>): Promise<void> {
+  await unrestricted(dbs, ['privacy_acks'], async (tx) => {
+    for (const [key, id] of Object.entries(ids)) {
+      await tx`insert into privacy_acks (user_id, tenant_id, version)
+               values (${id}, ${USERS[key as UserKey].bank}, ${PRIVACY_VERSION})`;
+    }
+  });
 }
 
 export const sha256 = (token: string) => createHash('sha256').update(token).digest();

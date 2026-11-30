@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import { type Role, roleSchema, sessionTokenSchema, uuidSchema } from '@beh/shared';
+import {
+  PRIVACY_ACK_REQUIRED,
+  PRIVACY_VERSION,
+  type Role,
+  roleSchema,
+  sessionTokenSchema,
+  uuidSchema,
+} from '@beh/shared';
 import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import type { Sql, TransactionSql } from 'postgres';
 import { withTenant } from '../../db/tenant.ts';
@@ -12,6 +19,8 @@ export interface Session {
   tenantId: string | null;
   role: Role;
   branchId: string | null;
+  /** FR-23: the current privacy notice version has been acknowledged. */
+  privacyAcked: boolean;
 }
 
 export interface SessionDeps {
@@ -25,6 +34,10 @@ declare module 'fastify' {
   }
   interface FastifyInstance {
     sessionDeps: SessionDeps;
+  }
+  interface FastifyContextConfig {
+    /** FR-23: reachable before the privacy notice is acknowledged (/me, the ack, logout only). */
+    privacyExempt?: boolean;
   }
 }
 
@@ -63,18 +76,31 @@ async function authenticate(req: FastifyRequest): Promise<Session | null> {
   const { sql, now } = req.server.sessionDeps;
   const row = await repo.touchSession(sql, id, now());
   if (!row) return null;
-  const role = roleSchema.parse(row.role);
-  req.session = { id, userId: row.user_id, tenantId: row.tenant_id, role, branchId: row.branch_id };
+  req.session = {
+    id,
+    userId: row.user_id,
+    tenantId: row.tenant_id,
+    role: roleSchema.parse(row.role),
+    branchId: row.branch_id,
+    privacyAcked: (row.privacy_version ?? 0) >= PRIVACY_VERSION,
+  };
   return req.session;
 }
 
-/** preHandler: no valid session → 401 (and the stale cookie is cleared); other role → 403. */
+/**
+ * preHandler: no valid session → 401 (and the stale cookie is cleared); privacy notice not yet
+ * acknowledged → 403 of type PRIVACY_ACK_REQUIRED, unless the route is `privacyExempt`
+ * (FR-23, checked before the role so every guarded page is closed alike); other role → 403.
+ */
 export function requireRole(...roles: Role[]): preHandlerAsyncHookHandler {
   return async (req, reply) => {
     const session = await authenticate(req);
     if (!session) {
       if (req.headers.cookie?.includes(SESSION_COOKIE)) reply.header('set-cookie', CLEAR_COOKIE);
       return sendProblem(reply, 401);
+    }
+    if (!session.privacyAcked && req.routeOptions.config.privacyExempt !== true) {
+      return sendProblem(reply, 403, PRIVACY_ACK_REQUIRED);
     }
     if (!roles.includes(session.role)) return sendProblem(reply, 403);
   };

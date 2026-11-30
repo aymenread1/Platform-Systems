@@ -23,9 +23,10 @@ export type Role = z.infer<typeof roleSchema>;
 /** FR-02: the session cookie value, 32 random bytes in base64url. */
 export const sessionTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
-/** GET /api/v1/me. tenantId is null for platform_admin. */
+/** GET /api/v1/me. tenantId is null for platform_admin; privacyAcked is FR-23's current notice. */
 export const meResponseSchema = z.strictObject({
   role: roleSchema,
   tenantId: z.uuid().nullable(),
+  privacyAcked: z.boolean(),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;

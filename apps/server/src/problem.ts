@@ -13,10 +13,17 @@ const titles = {
 
 export type ProblemStatus = keyof typeof titles;
 
-/** RFC 9457 problem+json reply. Never include internal error details. */
-export function sendProblem(reply: FastifyReply, status: ProblemStatus): FastifyReply {
+/**
+ * RFC 9457 problem+json reply. Never include internal error details. `type` distinguishes a
+ * problem the client must act on (e.g. the privacy notice gate); the default is about:blank.
+ */
+export function sendProblem(
+  reply: FastifyReply,
+  status: ProblemStatus,
+  type = 'about:blank',
+): FastifyReply {
   return reply
     .code(status)
     .type('application/problem+json')
-    .send({ type: 'about:blank', title: titles[status], status });
+    .send({ type, title: titles[status], status });
 }

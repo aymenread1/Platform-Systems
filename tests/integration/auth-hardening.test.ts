@@ -151,7 +151,8 @@ test('FR-01: the app role has no privilege on otp_verify_hits and only the inten
   assert.equal(t?.n, 0);
   const fns: Array<[string, boolean]> = [
     ['auth_session_touch(bytea, timestamptz)', true],
-    ['auth_session_end(bytea)', true],
+    // T-04: logout now also writes its audit row, so it takes the client IP.
+    ['auth_session_end(bytea, inet)', true],
     ['auth_verify_limit(inet, timestamptz)', true],
     ['auth_session_clear()', false],
     ['auth_purge()', false],

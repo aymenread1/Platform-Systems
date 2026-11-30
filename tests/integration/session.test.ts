@@ -71,7 +71,7 @@ test('FR-02: full flow — sign in, /me, logout, then the same cookie is refused
   const token = /__Host-sid=([^;]+)/.exec(String(res.headers['set-cookie']))?.[1] ?? '';
   const who = await me(token);
   assert.equal(who.statusCode, 200);
-  assert.deepEqual(who.json(), { role: 'bank_admin', tenantId: h.BANK_A });
+  assert.deepEqual(who.json(), { role: 'bank_admin', tenantId: h.BANK_A, privacyAcked: true });
   assert.equal(who.headers['cache-control'], 'no-store');
   const out = await logout(token);
   assert.equal(out.statusCode, 204);
@@ -93,7 +93,7 @@ for (const [key, tenant] of [
   test(`FR-02: /me returns role and bank for ${key}`, async () => {
     const res = await me(await session(key));
     assert.equal(res.statusCode, 200);
-    assert.deepEqual(res.json(), { role: USERS[key].role, tenantId: tenant });
+    assert.deepEqual(res.json(), { role: USERS[key].role, tenantId: tenant, privacyAcked: true });
   });
 }
 

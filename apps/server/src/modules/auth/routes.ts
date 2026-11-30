@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { sendProblem } from '../../problem.ts';
 import type { Mailer } from './mailer.ts';
 import * as repo from './repo.ts';
-import { type AuthDeps, requestOtp, SESSION_MAX_MS, verifyOtp } from './service.ts';
+import { type AuthDeps, clientKey, requestOtp, SESSION_MAX_MS, verifyOtp } from './service.ts';
 import { CLEAR_COOKIE, currentSession, requireSession, sessionCookie } from './session.ts';
 
 export interface AuthOptions {
@@ -42,13 +42,15 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps & { mailer: Ma
       .send({ role: result.role });
   });
 
-  app.post('/api/v1/auth/logout', { preHandler: requireSession }, async (req, reply) => {
-    await repo.endSession(deps.sql, currentSession(req).id);
+  // FR-23: /me and logout stay reachable before the privacy notice is acknowledged.
+  const exempt = { preHandler: requireSession, config: { privacyExempt: true } };
+  app.post('/api/v1/auth/logout', exempt, async (req, reply) => {
+    await repo.endSession(deps.sql, currentSession(req).id, clientKey(req.ip));
     return reply.header('set-cookie', CLEAR_COOKIE).code(204).send();
   });
 
-  app.get('/api/v1/me', { preHandler: requireSession }, async (req) => {
-    const { role, tenantId } = currentSession(req);
-    return meResponseSchema.parse({ role, tenantId });
+  app.get('/api/v1/me', exempt, async (req) => {
+    const { role, tenantId, privacyAcked } = currentSession(req);
+    return meResponseSchema.parse({ role, tenantId, privacyAcked });
   });
 }

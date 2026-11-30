@@ -67,6 +67,7 @@ export async function verifyOtp(
     now,
     sessionId: createHash('sha256').update(token).digest(),
     sessionExpires: new Date(now.getTime() + SESSION_MAX_MS),
+    ip: clientKey(ip),
   });
   return role ? { kind: 'ok', role, token } : { kind: 'rejected' };
 }

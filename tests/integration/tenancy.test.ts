@@ -307,6 +307,22 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
   assert.deepEqual(
     rows.map((r) => ({ ...r })),
     [
+      // T-04: only the owner (inside the reviewed SECURITY DEFINER functions) appends rows without a
+      // bank, and reads only while audit_list() has checked a platform admin session.
+      {
+        tablename: 'audit_log',
+        policyname: 'owner_append',
+        cmd: 'INSERT',
+        qual: null,
+        with_check: 'true',
+      },
+      {
+        tablename: 'audit_log',
+        policyname: 'platform_read',
+        cmd: 'SELECT',
+        qual: "(current_setting('app.audit_reader'::text, true) = 'on'::text)",
+        with_check: null,
+      },
       {
         tablename: 'otp_challenges',
         policyname: 'login_email',
@@ -333,6 +349,23 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
       },
       { ...purge, tablename: 'otp_verify_hits', policyname: 'purge', cmd: 'DELETE' },
       { ...purge, tablename: 'otp_verify_hits', policyname: 'purge_read', cmd: 'SELECT' },
+      // T-05: an acknowledgement is read and written only for the session user, with their bank.
+      {
+        tablename: 'privacy_acks',
+        policyname: 'session_ack',
+        cmd: 'INSERT',
+        qual: null,
+        with_check: `((user_id = current_session_user()) AND (NOT (tenant_id IS DISTINCT FROM ( SELECT u.tenant_id
+   FROM users u
+  WHERE (u.id = current_session_user())))))`,
+      },
+      {
+        tablename: 'privacy_acks',
+        policyname: 'session_lookup',
+        cmd: 'SELECT',
+        qual: '(user_id = current_session_user())',
+        with_check: null,
+      },
       {
         tablename: 'sessions',
         policyname: 'login_insert',

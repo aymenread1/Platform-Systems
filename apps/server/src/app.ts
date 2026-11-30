@@ -2,8 +2,10 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Sql } from 'postgres';
 import { registerHealth } from './health.ts';
+import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
+import { registerPrivacy } from './modules/privacy/routes.ts';
 import { sendProblem } from './problem.ts';
 import { isApi, registerSecurity } from './security.ts';
 
@@ -56,6 +58,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const { hmacKey, mailer, now = () => new Date() } = opts.auth;
     registerSessions(app, { sql: opts.sql, now });
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
+    registerPrivacy(app, { sql: opts.sql });
+    registerAudit(app, { sql: opts.sql });
   }
   return app;
 }
