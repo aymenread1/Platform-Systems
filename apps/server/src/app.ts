@@ -5,6 +5,7 @@ import { registerHealth } from './health.ts';
 import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
+import { registerPlacement } from './modules/placement/routes.ts';
 import { registerPrivacy } from './modules/privacy/routes.ts';
 import { sendProblem } from './problem.ts';
 import { isApi, registerSecurity } from './security.ts';
@@ -60,6 +61,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
     registerPrivacy(app, { sql: opts.sql });
     registerAudit(app, { sql: opts.sql });
+    registerPlacement(app);
   }
   return app;
 }

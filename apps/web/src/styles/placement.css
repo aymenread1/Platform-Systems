@@ -1,0 +1,86 @@
+/* FR-08 placement view (layout of the prototype's placement card). Loaded with the view's chunk. */
+.card.hl {
+  background: var(--lav);
+  border-color: var(--lav-line);
+}
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pl-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pl-progress h3 {
+  margin: 0;
+}
+.pl-progress progress {
+  flex: 1;
+  max-width: 260px;
+  min-width: 120px;
+  height: 8px;
+  accent-color: var(--purple);
+}
+.pl-listen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.pl-options {
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+  min-width: 0;
+}
+.pl-question {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 4px;
+  text-align: left;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.opt {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.opt:hover {
+  border-color: var(--purple);
+}
+.opt[aria-pressed="true"] {
+  border-color: var(--purple);
+  background: var(--lav);
+  font-weight: 700;
+}
+.pl-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pl-line {
+  margin: 6px 0;
+}
+.card .btn.link {
+  margin-top: 10px;
+}
+.card.hl .btn {
+  margin-top: 8px;
+}
+/* Step headings get focus programmatically (like the view h2); no ring on a non-interactive title. */
+.card h3[tabindex="-1"]:focus {
+  outline: none;
+}

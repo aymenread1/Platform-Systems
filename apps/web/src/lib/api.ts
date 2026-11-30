@@ -7,6 +7,8 @@ export type ApiError =
   | { kind: 'forbidden' }
   | { kind: 'notFound' }
   | { kind: 'invalid' }
+  /** 409 with a problem type the caller acts on (e.g. PLACEMENT_STALE); plain 409 is invalid. */
+  | { kind: 'conflict'; type: string }
   | { kind: 'limited'; retryAfter: number }
   | { kind: 'server' }
   | { kind: 'network' };
@@ -28,6 +30,9 @@ export function classify(
   }
   if (status === 404) return { kind: 'notFound' };
   if (status === 429) return { kind: 'limited', retryAfter: parseRetryAfter(retryAfter, nowMs) };
+  if (status === 409 && problemType && problemType !== 'about:blank') {
+    return { kind: 'conflict', type: problemType };
+  }
   if (status >= 400 && status < 500) return { kind: 'invalid' };
   return { kind: 'server' };
 }

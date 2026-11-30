@@ -288,6 +288,31 @@ test('FR-03: every tenant policy filters reads and writes by current_tenant_id()
   }
 });
 
+// T-08 / FR-08: placement attempts carry a bank like every tenant table; the app role may read
+// and insert only (no update or delete, so a stored score never changes).
+test('FR-03/FR-08: placement_attempts — tenant_isolation pinned, RLS forced, select/insert only', async () => {
+  const [pol] = await owner`
+    select cmd, permissive, roles::text[] as roles, qual, with_check from pg_policies
+    where schemaname = 'public' and tablename = 'placement_attempts'
+      and policyname = 'tenant_isolation'`;
+  assert.deepEqual(pol, {
+    cmd: 'ALL',
+    permissive: 'PERMISSIVE',
+    roles: ['public'],
+    qual: '(tenant_id = current_tenant_id())',
+    with_check: '(tenant_id = current_tenant_id())',
+  });
+  const [rls] = await owner`select relrowsecurity, relforcerowsecurity from pg_class
+                            where oid = 'public.placement_attempts'::regclass`;
+  assert.deepEqual(rls, { relrowsecurity: true, relforcerowsecurity: true });
+  const grants = await owner`select privilege_type from information_schema.role_table_grants
+    where table_name = 'placement_attempts' and grantee = 'beh_app' order by privilege_type`;
+  assert.deepEqual(
+    grants.map((g) => g.privilege_type),
+    ['INSERT', 'SELECT'],
+  );
+});
+
 // Every extra policy widens what the app role can see, so the full set is pinned here and any new
 // one fails this test until it is reviewed. Login policies only ever match one email or one IP,
 // and apply only to the owner role that runs the SECURITY DEFINER auth functions, never beh_app.

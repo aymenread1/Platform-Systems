@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { fetchMe } from '../lib/auth.ts';
 import { hrefFor, ROLE_TABS, resolveTab } from '../lib/router.ts';
@@ -28,6 +29,56 @@ function Soon() {
       <p class="soon-text">هذا القسم قيد الإعداد وسيتوفر قريبًا.</p>
     </div>
   );
+}
+
+/** Built sections, each its own chunk, fetched the first time its tab opens. */
+const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
+  placement: () => import('./placement.tsx').then((m) => m.Placement),
+};
+const loaded = new Map<string, ComponentType>();
+
+function useSection(key: string): ComponentType | 'loading' | 'failed' | null {
+  const [, setTick] = useState(0);
+  const [failed, setFailed] = useState('');
+  const loader = VIEWS[key];
+  useEffect(() => {
+    if (!loader || loaded.has(key)) return;
+    loader().then(
+      (view) => {
+        loaded.set(key, view);
+        setTick((n) => n + 1);
+      },
+      () => setFailed(key),
+    );
+  }, [key, loader]);
+  if (!loader) return null;
+  if (failed === key) return 'failed';
+  return loaded.get(key) ?? 'loading';
+}
+
+function Section({ tabKey }: { tabKey: string }) {
+  const View = useSection(tabKey);
+  if (View === null) return <Soon />;
+  if (View === 'loading') {
+    return (
+      <p class="status" role="status" aria-live="polite">
+        جارٍ التحميل…
+      </p>
+    );
+  }
+  if (View === 'failed') {
+    return (
+      <div class="card">
+        <p class="status error" role="alert">
+          تعذّر تحميل هذا القسم.
+        </p>
+        <button type="button" class="btn" onClick={() => location.reload()}>
+          إعادة تحميل الصفحة
+        </button>
+      </div>
+    );
+  }
+  return <View />;
 }
 
 /** App shell after sign-in: top bar, the role's tabs, one view at a time. */
@@ -73,7 +124,7 @@ export function Shell({ session }: { session: SessionControls }) {
           <h2 ref={heading} tabIndex={-1}>
             {tab.label}
           </h2>
-          <Soon />
+          <Section key={tab.key} tabKey={tab.key} />
         </div>
       </main>
     </>

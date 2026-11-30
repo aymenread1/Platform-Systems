@@ -46,6 +46,31 @@ export {
 } from './content.ts';
 export { type HealthResponse, healthResponseSchema } from './health.ts';
 export {
+  type GradedQuestion,
+  gradePlacement,
+  type Level,
+  levelFor,
+  PLACEMENT_MAX_QUESTIONS,
+  PLACEMENT_RETAKE_DAYS,
+  PLACEMENT_RETAKE_MS,
+  PLACEMENT_RETAKE_WAIT,
+  PLACEMENT_STALE,
+  type PlacementPublicQuestion,
+  type PlacementResult,
+  type PlacementStatus,
+  type PlacementSubmit,
+  type PlacementSubmitResponse,
+  type PlacementView,
+  placementAnswerSchema,
+  placementPublicQuestionSchema,
+  placementResultSchema,
+  placementScore,
+  placementStatusSchema,
+  placementSubmitResponseSchema,
+  placementSubmitSchema,
+  placementViewSchema,
+} from './placement.ts';
+export {
   PRIVACY_ACK_REQUIRED,
   PRIVACY_NOTICE,
   PRIVACY_VERSION,
