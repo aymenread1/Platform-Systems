@@ -2,7 +2,7 @@
 // insert-only for the app role and only into its own bank, platform rows and reads only through
 // the SECURITY DEFINER functions, which check the session.
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
 import postgres, { type TransactionSql } from 'postgres';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
@@ -40,18 +40,19 @@ async function forge(tx: TransactionSql, token: string) {
                   set_config('app.session_user', ${ids.platform}, true)`;
 }
 
-test('FR-22: the app role holds only INSERT, on the six writable columns, of audit_log', async () => {
-  const table = await owner`select privilege_type from information_schema.role_table_grants
+test('FR-22: the app role holds no privilege at all on audit_log (005, T-04 review)', async () => {
+  const [t] = await owner`select count(*)::int as n from information_schema.role_table_grants
     where grantee = 'beh_app' and table_name = 'audit_log'`;
-  assert.equal(table.length, 0);
-  const cols =
-    await owner`select column_name, privilege_type from information_schema.column_privileges
-    where grantee = 'beh_app' and table_name = 'audit_log' order by column_name`;
-  assert.deepEqual(
-    cols.map((c) => `${c.column_name}:${c.privilege_type}`),
-    ['action', 'actor_id', 'ip', 'meta', 'target', 'tenant_id'].map((c) => `${c}:INSERT`),
-  );
+  const [c] = await owner`select count(*)::int as n from information_schema.column_privileges
+    where grantee = 'beh_app' and table_name = 'audit_log'`;
+  assert.deepEqual([t?.n, c?.n], [0, 0]);
 });
+
+const now = new Date(clock);
+/** A bank row through audit_bank() (005), the app's only way to write one. */
+const bankCall = async (action: string, target: string | null = null, meta = '{}') =>
+  db`select audit_bank(${h.sha256(await session('admin'))}, ${now}, ${action}, ${target},
+                       '10.0.0.1', ${meta}::text::jsonb)`;
 
 // An explicit id is refused by the identity column before the privilege check, either is a denial.
 const DENIED: Array<[string, (tx: TransactionSql) => Promise<unknown>]> = [
@@ -86,28 +87,22 @@ for (const [label, run] of DENIED) {
   }
 }
 
-test('FR-22: the app role appends only for the bank of its transaction', async () => {
-  await withTenant(db, BANK_A, (tx) => insertA(tx));
+test('FR-22: since 005 the app role cannot insert directly for any bank, or none (T-04 review)', async () => {
   for (const [scope, tenant] of [
+    [BANK_A, BANK_A],
     [BANK_A, BANK_B],
     [BANK_A, null],
   ] as const) {
     await assert.rejects(
       withTenant(db, scope, (tx) => insertA(tx, tenant)),
-      /row-level security/,
+      /permission denied/,
     );
   }
   await assert.rejects(
-    db`insert into audit_log (tenant_id, action) values (${BANK_A}, 'user.create')`,
-    /row-level security/,
-  );
-  await assert.rejects(
     db`insert into audit_log (tenant_id, action) values (null, 'user.create')`,
-    /row-level security/,
+    /permission denied/,
   );
-  const rows = await auditRows();
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0]?.tenant_id, BANK_A);
+  assert.equal((await auditRows()).length, 0);
 });
 
 test('FR-22: append-only even for the table owner — UPDATE, DELETE and TRUNCATE raise', async () => {
@@ -133,27 +128,14 @@ const BAD: Array<[string, string, string | null, string]> = [
 ];
 for (const [label, action, target, meta] of BAD) {
   test(`FR-22: the database refuses ${label}`, async () => {
-    await assert.rejects(
-      withTenant(
-        db,
-        BANK_A,
-        (tx) => tx`insert into audit_log (tenant_id, action, target, meta)
-        values (${BANK_A}, ${action}, ${target}, ${meta}::text::jsonb)`,
-      ),
-      /check constraint/,
-    );
+    await assert.rejects(bankCall(action, target, meta), /check constraint/);
   });
 }
 
 test('FR-22: target of 100 chars and meta of 1024 bytes are the accepted maxima', async () => {
   // jsonb prints {"k": "…"}: 9 bytes around the value.
   const meta = JSON.stringify({ k: 'x'.repeat(1024 - 9) });
-  await withTenant(
-    db,
-    BANK_A,
-    (tx) => tx`insert into audit_log (tenant_id, action, target, meta)
-    values (${BANK_A}, 'user.create', ${'x'.repeat(100)}, ${meta}::text::jsonb)`,
-  );
+  await bankCall('user.create', 'x'.repeat(100), meta);
   const [row] = await h.unrestricted(
     dbs,
     ['audit_log'],
@@ -164,7 +146,7 @@ test('FR-22: target of 100 chars and meta of 1024 bytes are the accepted maxima'
 });
 
 const platformCall = (token: string | Buffer) =>
-  db`select audit_platform(${typeof token === 'string' ? h.sha256(token) : token},
+  db`select audit_platform(${typeof token === 'string' ? h.sha256(token) : token}, ${now},
                            'tenant.create', ${`tenant:${BANK_B}`}, '10.0.0.9', '{}'::jsonb)`;
 
 test('FR-22: audit_platform writes a no-bank row whose actor is the platform admin session user', async () => {
@@ -183,7 +165,7 @@ test('FR-22: audit_platform refuses bank sessions and unknown sessions (no row w
 });
 
 const listCall = (token: string | Buffer) =>
-  db`select * from audit_list(${typeof token === 'string' ? h.sha256(token) : token}, null, 10, null, null)`;
+  db`select * from audit_list(${typeof token === 'string' ? h.sha256(token) : token}, null, 10, null, null, ${now})`;
 
 test('FR-22: audit_list serves a platform admin and refuses bank, unknown and disabled sessions', async () => {
   await withTenant(owner, BANK_A, (tx) => insertA(tx));
@@ -205,7 +187,7 @@ test('FR-22: audit_list settings do not outlive the call on a pooled connection'
   const token = await session('platform');
   const single = postgres(h.appUrl, { max: 1 });
   try {
-    await single`select * from audit_list(${h.sha256(token)}, null, 5, null, null)`;
+    await single`select * from audit_list(${h.sha256(token)}, null, 5, null, null, ${now})`;
     const [s] = await single`select current_setting('app.audit_reader', true) as r,
       current_setting('app.session_id', true) as s, current_setting('app.session_user', true) as u`;
     assert.ok(!s?.r && !s?.s && !s?.u, JSON.stringify(s));
@@ -227,16 +209,13 @@ test('FR-22/FR-23: audit_log and privacy_acks have RLS forced and the standard t
 });
 
 test('FR-22: stress — 200 concurrent appends from two banks land in their own bank only', async () => {
+  const sids = [h.sha256(await session('admin')), h.sha256(await session('adminB'))];
   await Promise.all(
-    Array.from({ length: 200 }, (_, i) => {
-      const bank = i % 2 ? BANK_B : BANK_A;
-      return withTenant(
-        db,
-        bank,
-        (tx) => tx`insert into audit_log (tenant_id, actor_id, action, target)
-        values (${bank}, ${randomUUID()}, 'report.export', ${`n:${i}`})`,
-      );
-    }),
+    Array.from(
+      { length: 200 },
+      (_, i) => db`select audit_bank(${sids[i % 2] ?? null}, ${now}, 'report.export', ${`n:${i}`},
+                                     null, '{}'::jsonb)`,
+    ),
   );
   const rows = await auditRows();
   assert.equal(rows.length, 200);

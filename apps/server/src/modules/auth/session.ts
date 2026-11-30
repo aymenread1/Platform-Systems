@@ -82,7 +82,7 @@ async function authenticate(req: FastifyRequest): Promise<Session | null> {
     tenantId: row.tenant_id,
     role: roleSchema.parse(row.role),
     branchId: row.branch_id,
-    privacyAcked: (row.privacy_version ?? 0) >= PRIVACY_VERSION,
+    privacyAcked: row.privacy_version === PRIVACY_VERSION,
   };
   return req.session;
 }

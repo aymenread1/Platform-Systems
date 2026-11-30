@@ -19,6 +19,7 @@ export function registerPrivacy(app: FastifyInstance, deps: { sql: Sql }): void 
         currentSession(req).id,
         body.data.version,
         clientKey(req.ip),
+        req.server.sessionDeps.now(),
       );
       if (done === null) return sendProblem(reply, 401);
       return reply.code(204).send();

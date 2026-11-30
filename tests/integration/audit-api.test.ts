@@ -288,17 +288,19 @@ test('FR-22: audit() refuses personal data in meta and malformed targets before 
   assert.equal((await rows()).length, 0);
 });
 
-test('FR-22: audit() for a bank user outside a bank transaction fails closed (RLS)', async () => {
+// 005 (T-04 review): the bank comes from the session, not from the caller's transaction.
+test('FR-22: audit() outside a bank transaction still records the session bank and actor', async () => {
   const res = await server.inject({
     method: 'POST',
     url: '/api/v1/probe/audit-outside-tx',
     headers: cookie(await session('admin')),
   });
-  assert.equal(res.statusCode, 500);
-  assert.equal((await rows()).length, 0);
+  assert.equal(res.statusCode, 204);
+  const [r] = await rows();
+  assert.deepEqual([r?.tenant_id, r?.actor_id, r?.action], [BANK_A, ids.admin, 'user.update']);
 });
 
-test('FR-22: a bank transaction cannot write a row for another bank via audit() (RLS)', async () => {
+test('FR-22: a bank transaction cannot write a row for another bank directly (no privilege)', async () => {
   await assert.rejects(
     withTenant(
       dbs.db,
@@ -306,7 +308,7 @@ test('FR-22: a bank transaction cannot write a row for another bank via audit() 
       (tx) =>
         tx`insert into audit_log (tenant_id, actor_id, action) values (${BANK_A}, ${ids.admin}, 'user.create')`,
     ),
-    /row-level security/,
+    /permission denied/,
   );
 });
 

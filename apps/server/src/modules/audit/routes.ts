@@ -14,7 +14,7 @@ export function registerAudit(app: FastifyInstance, deps: { sql: Sql }): void {
       const q = auditQuerySchema.safeParse(req.query);
       if (!q.success) return sendProblem(reply, 422);
       const { before, limit, tenant, action } = q.data;
-      const rows = await repo.list(deps.sql, currentSession(req).id, {
+      const rows = await repo.list(deps.sql, currentSession(req).id, req.server.sessionDeps.now(), {
         before: before ?? null,
         limit,
         tenant: tenant ?? null,
