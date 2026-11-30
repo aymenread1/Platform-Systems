@@ -11,6 +11,7 @@ import type { TransactionSql } from 'postgres';
 import { sendProblem } from '../../problem.ts';
 import { audit } from '../audit/service.ts';
 import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
+import * as users from '../users/repo.ts';
 import * as repo from './repo.ts';
 
 function idOf(req: FastifyRequest): string {
@@ -89,6 +90,9 @@ function registerManagers(app: FastifyInstance, guard: RouteShorthandOptions): v
     const ids = body.data.userIds;
     const tenantId = currentSession(req).tenantId as string;
     const out = await inTenant(req, async (tx) => {
+      // Locked like every user write of the bank, so a concurrent demotion or disable either runs
+      // first (and the id is refused here) or after (and removes the new row).
+      await users.lockBank(tx);
       if (!(await repo.isActive(tx, id))) throw new NotFoundError();
       if ((await repo.countManagers(tx, ids)) !== ids.length) return null;
       await repo.setManagers(tx, tenantId, id, ids);

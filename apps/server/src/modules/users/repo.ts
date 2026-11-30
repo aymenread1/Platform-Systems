@@ -97,3 +97,8 @@ export async function update(tx: TransactionSql, id: string, u: UserInput): Prom
 export async function setActive(tx: TransactionSql, id: string, active: boolean): Promise<void> {
   await tx`update users set active = ${active} where id = ${id}`;
 }
+
+/** Removes the user's branch assignments (no longer an active manager). O(k log n). */
+export async function dropManagerships(tx: TransactionSql, id: string): Promise<void> {
+  await tx`delete from branch_managers where user_id = ${id}`;
+}

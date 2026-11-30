@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { LAST_ADMIN, type User, type UserInput, userSchema } from '@beh/shared';
 import type { FastifyRequest } from 'fastify';
 import type { TransactionSql } from 'postgres';
@@ -14,6 +15,8 @@ import * as repo from './repo.ts';
 //   counted, so two admins disabling each other at once cannot both succeed (409 LAST_ADMIN);
 // - a new branch must be an active branch of this bank (422 otherwise); an unchanged branch may
 //   stay archived, so editing a trainee of an archived branch keeps working;
+// - a user who stops being an active manager (demotion, disable) loses their branch assignments
+//   (branch_managers), which the manager scope (T-17) reads;
 // - platform_admin and another bank are not expressible: the schema allows three roles and no
 //   tenant field, and the bank always comes from the session.
 
@@ -63,6 +66,28 @@ export async function create(
   return toUser(await load(tx, id));
 }
 
+/**
+ * FR-22 meta of an edit: the changed fields (dot-joined), the role change as {from, to}, and for a
+ * new email only its sha256 (the address itself never enters the log). O(1).
+ */
+export function changeMeta(cur: repo.UserRow, next: UserInput): Record<string, string> {
+  const changed: Array<[string, boolean]> = [
+    ['fullName', cur.full_name !== next.fullName],
+    ['email', cur.email.toLowerCase() !== next.email.toLowerCase()],
+    ['role', cur.role !== next.role],
+    ['branchId', cur.branch_id !== next.branchId],
+    ['employeeNo', cur.employee_no !== next.employeeNo],
+  ];
+  const meta: Record<string, string> = {};
+  if (cur.role !== next.role) Object.assign(meta, { from: cur.role, to: next.role });
+  meta.fields = changed
+    .filter(([, c]) => c)
+    .map(([f]) => f)
+    .join('.');
+  if (changed[1]?.[1]) meta.mailSha256 = createHash('sha256').update(next.email).digest('hex');
+  return meta;
+}
+
 /** Replaces the editable fields; null when the new branch is not active. 404 unknown or foreign. */
 export async function update(
   tx: TransactionSql,
@@ -74,8 +99,10 @@ export async function update(
   const cur = await load(tx, id);
   if (!(await branchOk(tx, input.branchId, cur.branch_id))) return null;
   await keepOneAdmin(tx, cur, input.role === 'bank_admin');
+  // Audited first: an email change ends the user's sessions (013), possibly the actor's own.
+  await audit(tx, req, { action: 'user.update', target: target(id), meta: changeMeta(cur, input) });
   await repo.update(tx, id, input);
-  await audit(tx, req, { action: 'user.update', target: target(id), meta: { role: input.role } });
+  if (input.role !== 'manager') await repo.dropManagerships(tx, id);
   return toUser(await load(tx, id));
 }
 
@@ -93,5 +120,6 @@ export async function setActive(
   // Audited first: disabling oneself ends one's own session, which audit_bank must still find.
   await audit(tx, req, { action: active ? 'user.enable' : 'user.disable', target: target(id) });
   await repo.setActive(tx, id, active);
+  if (!active) await repo.dropManagerships(tx, id);
   return toUser(await load(tx, id));
 }

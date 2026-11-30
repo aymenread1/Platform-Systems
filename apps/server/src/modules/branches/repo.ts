@@ -18,7 +18,7 @@ interface ManagerRow {
   full_name: string;
 }
 
-/** Active branches by name, each with its active trainees and managers. O(b log b + n + m). */
+/** Active branches by name, each with its active trainees and active managers. O(b log b + n + m). */
 export async function listActive(tx: TransactionSql): Promise<Branch[]> {
   const rows = await tx<BranchRow[]>`
     select b.id, b.name, b.code,
@@ -27,6 +27,7 @@ export async function listActive(tx: TransactionSql): Promise<Branch[]> {
     from branches b where b.archived_at is null order by b.name, b.id`;
   const managers = await tx<ManagerRow[]>`
     select m.branch_id, u.id, u.full_name from branch_managers m join users u on u.id = m.user_id
+    where u.active and u.role = 'manager'
     order by u.full_name, u.id`;
   const byBranch = new Map<string, Branch['managers']>();
   for (const m of managers) {
