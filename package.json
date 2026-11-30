@@ -14,12 +14,13 @@
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w @beh/web",
     "test": "node --env-file-if-exists=.env --test --test-concurrency=1 \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
-    "test:cov": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage --test-coverage-branches=80 --test-coverage-lines=80 --test-coverage-include=\"apps/server/src/**\" --test-coverage-include=\"packages/shared/src/**\" --test-coverage-exclude=\"apps/server/src/server.ts\" --test-coverage-exclude=\"apps/server/src/db/migrate-cli.ts\" \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:cov": "node --env-file-if-exists=.env --test --test-concurrency=1 --experimental-test-coverage --test-coverage-branches=80 --test-coverage-lines=80 --test-coverage-include=\"apps/server/src/**\" --test-coverage-include=\"packages/shared/src/**\" --test-coverage-include=\"apps/web/src/lib/**\" --test-coverage-exclude=\"apps/server/src/server.ts\" --test-coverage-exclude=\"apps/server/src/db/migrate-cli.ts\" \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "lint": "biome check . && npm run typecheck --workspaces --if-present && tsc -p tests",
     "db:migrate": "node --env-file-if-exists=.env apps/server/src/db/migrate-cli.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@preact/preset-vite": "^2.10.6",

@@ -1,0 +1,92 @@
+import { PRIVACY_ACK_REQUIRED } from '@beh/shared';
+import { parseRetryAfter } from './countdown.ts';
+
+export type ApiError =
+  | { kind: 'unauthorized' }
+  | { kind: 'privacy' }
+  | { kind: 'forbidden' }
+  | { kind: 'notFound' }
+  | { kind: 'invalid' }
+  | { kind: 'limited'; retryAfter: number }
+  | { kind: 'server' }
+  | { kind: 'network' };
+
+export type ApiResult =
+  | { ok: true; status: number; data: unknown }
+  | { ok: false; error: ApiError };
+
+/** Maps a non-2xx answer to what the UI must do. O(1). */
+export function classify(
+  status: number,
+  retryAfter: string | null,
+  problemType: string | undefined,
+  nowMs: number,
+): ApiError {
+  if (status === 401) return { kind: 'unauthorized' };
+  if (status === 403) {
+    return problemType === PRIVACY_ACK_REQUIRED ? { kind: 'privacy' } : { kind: 'forbidden' };
+  }
+  if (status === 404) return { kind: 'notFound' };
+  if (status === 429) return { kind: 'limited', retryAfter: parseRetryAfter(retryAfter, nowMs) };
+  if (status >= 400 && status < 500) return { kind: 'invalid' };
+  return { kind: 'server' };
+}
+
+export interface RequestOptions {
+  method?: 'GET' | 'POST';
+  body?: unknown;
+  /**
+   * A 401 here means the session ended (default). Sign-in calls set false: their 401 is a wrong
+   * code, not a lost session.
+   */
+  session?: boolean;
+}
+
+export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
+
+let onUnauthorized: () => void = () => undefined;
+/** The app's single "session ended → back to sign-in" handler (FR-02). */
+export function setUnauthorizedHandler(fn: () => void): void {
+  onUnauthorized = fn;
+}
+
+async function readJson(res: Response): Promise<unknown> {
+  const type = res.headers.get('content-type') ?? '';
+  if (res.status === 204 || !/json/.test(type)) return undefined;
+  return res.json();
+}
+
+/** Calls the API under /api/v1. Never throws: network and parse failures become errors. */
+export async function request(
+  path: string,
+  opts: RequestOptions = {},
+  fetchImpl: FetchLike = fetch,
+): Promise<ApiResult> {
+  const init: RequestInit = { method: opts.method ?? 'GET', credentials: 'same-origin' };
+  if (opts.body !== undefined) {
+    init.headers = { 'content-type': 'application/json' };
+    init.body = JSON.stringify(opts.body);
+  }
+  let res: Response;
+  try {
+    res = await fetchImpl(`/api/v1${path}`, init);
+  } catch {
+    return { ok: false, error: { kind: 'network' } };
+  }
+  let data: unknown;
+  try {
+    data = await readJson(res);
+  } catch {
+    return { ok: false, error: { kind: 'server' } };
+  }
+  if (res.ok) return { ok: true, status: res.status, data };
+  const type = (data as { type?: unknown } | undefined)?.type;
+  const error = classify(
+    res.status,
+    res.headers.get('retry-after'),
+    typeof type === 'string' ? type : undefined,
+    Date.now(),
+  );
+  if (error.kind === 'unauthorized' && opts.session !== false) onUnauthorized();
+  return { ok: false, error };
+}

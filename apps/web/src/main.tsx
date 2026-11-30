@@ -1,5 +1,7 @@
 import { render } from 'preact';
-import './styles.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/shell.css';
 import { App } from './app.tsx';
 
 const root = document.getElementById('app');

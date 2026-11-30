@@ -18,6 +18,8 @@ export default defineConfig({
       NODE_ENV: 'production',
       PORT: String(port),
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+      // The browser's own origin, so the CSRF check lets its sign-in POSTs through.
+      APP_ORIGIN: `http://localhost:${port}`,
     },
     reuseExistingServer: false,
   },

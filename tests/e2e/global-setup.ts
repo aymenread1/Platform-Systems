@@ -1,7 +1,15 @@
-import { migrate } from '../../apps/server/src/db/migrate.ts';
+// Migrates the *_test database and seeds the integration fixtures (two banks, every role), none of
+// whom has acknowledged the privacy notice yet, so the e2e run sees the FR-23 gate first.
+import { openDbs, prepare, reset, seed } from '../integration/helpers.ts';
 
 export default async function globalSetup(): Promise<void> {
-  const url = process.env.TEST_MIGRATION_DATABASE_URL;
-  if (!url) throw new Error('TEST_MIGRATION_DATABASE_URL is required');
-  await migrate(url);
+  const dbs = openDbs();
+  try {
+    await prepare(dbs);
+    await reset(dbs);
+    await seed(dbs, { acked: false });
+  } finally {
+    await dbs.db.end();
+    await dbs.owner.end();
+  }
 }
