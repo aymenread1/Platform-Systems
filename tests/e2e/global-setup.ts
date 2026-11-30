@@ -36,6 +36,10 @@ export const FINAL_ADMIN = 'final-admin@bank-a.sa';
 export const CONTENT_ADMIN = 'content-admin@platform.sa';
 export const CONTENT_USER = 'content@bank-a.sa';
 
+/** T-24: a bank admin and a trainee of bank A used only by the data-requests spec. */
+export const PDPL_ADMIN = 'pdpl-admin@bank-a.sa';
+export const PDPL_USER = 'pdpl@bank-a.sa';
+
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
@@ -86,6 +90,16 @@ export default async function globalSetup(): Promise<void> {
       (tx) => tx`insert into users (tenant_id, email, full_name, role)
                  values (${BANK_A}, ${FINAL_ADMIN}, 'مسؤولة التدريب', 'bank_admin')`,
     );
+    // T-24: a trainee with some learning data, and the admin who exports and erases them.
+    const [pd] = await withTenant(dbs.owner, BANK_A, async (tx) => {
+      const [b] = await tx`select id from branches limit 1`;
+      await tx`insert into users (tenant_id, email, full_name, role)
+               values (${BANK_A}, ${PDPL_ADMIN}, 'مسؤول الخصوصية', 'bank_admin')`;
+      return tx`insert into users (tenant_id, email, full_name, role, branch_id, employee_no)
+                values (${BANK_A}, ${PDPL_USER}, 'ريم للحذف', 'trainee', ${b?.id}, 'PD-7')
+                returning id`;
+    });
+    await completeUnits(dbs, { id: String(pd?.id), bank: BANK_A }, 2);
     // T-17 / T-18: the report specs' bank (needs the content above).
     await seedReports(dbs);
   } finally {

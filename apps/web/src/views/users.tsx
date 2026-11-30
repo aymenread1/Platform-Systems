@@ -17,6 +17,7 @@ import { ListState, SelectField, TextField } from '../ui/form.tsx';
 import { useLoad } from '../ui/use-admin.ts';
 import { UserFinal } from './user-final.tsx';
 import { UserForm } from './user-form.tsx';
+import { UserPrivacy } from './user-privacy.tsx';
 import '../styles/admin.css';
 
 const SEARCH_DELAY_MS = 300;
@@ -66,7 +67,12 @@ function Filters(p: {
   );
 }
 
-function UserCard(p: { user: User; onEdit: () => void; onToggle: () => void }) {
+function UserCard(p: {
+  user: User;
+  onEdit: () => void;
+  onToggle: () => void;
+  onErased: (text: string) => void;
+}) {
   const u = p.user;
   const verb = u.active ? 'تعطيل' : 'تفعيل';
   const [final, setFinal] = useState(false);
@@ -110,6 +116,7 @@ function UserCard(p: { user: User; onEdit: () => void; onToggle: () => void }) {
             التقييم والشهادة
           </button>
         )}
+        <UserPrivacy user={u} onErased={p.onErased} />
       </div>
       {final && <UserFinal userId={u.id} userName={u.fullName} />}
     </li>
@@ -181,7 +188,10 @@ function Notices(p: { seats: UserList['seats'] | undefined; notice: string }) {
   );
 }
 
-/** FR-06 (bank_admin): search, filter and page the bank's users; add, edit, disable, enable. */
+/**
+ * FR-06 (bank_admin): search, filter and page the bank's users; add, edit, disable, enable.
+ * FR-23: export a user's data, erase a trainee.
+ */
 export function Users() {
   const [filter, setFilter] = useState(NO_FILTER);
   const branches = useLoad(useCallback(loadBranches, []));
@@ -212,6 +222,10 @@ export function Users() {
         user={u}
         onEdit={() => setEditing(u.id)}
         onToggle={() => void toggle(u)}
+        onErased={(text) => {
+          setNotice(text);
+          reload();
+        }}
       />
     );
   return (

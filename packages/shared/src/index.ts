@@ -70,6 +70,17 @@ export {
   contentVersionInfoSchema,
 } from './content-admin.ts';
 export {
+  ANONYMIZE_CONFIRM,
+  ANONYMIZE_ROLE,
+  ANONYMIZED_NAME,
+  type AnonymizeInput,
+  anonymizeSchema,
+  DATA_EXPORT_CAP,
+  DATA_EXPORT_FORMAT,
+  type DataExport,
+  dataExportSchema,
+} from './data-requests.ts';
+export {
   type AdminFinal,
   adminFinalSchema,
   CERTIFICATE_KEY_RETIRED,

@@ -20,6 +20,8 @@ interface Props {
   /** Name used if the answer carries none. */
   fallbackName: string;
   ghost?: boolean;
+  /** Accessible name when the visible label repeats on the page (e.g. one per user). */
+  ariaLabel?: string;
 }
 
 /**
@@ -45,6 +47,7 @@ export function DownloadButton(p: Props) {
         class={p.ghost ? 'btn ghost' : 'btn'}
         aria-busy={busy}
         aria-disabled={busy}
+        aria-label={p.ariaLabel}
         onClick={onClick}
       >
         {busy ? 'جارٍ التجهيز…' : p.label}

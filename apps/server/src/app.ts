@@ -12,6 +12,7 @@ import { registerBranches } from './modules/branches/routes.ts';
 import { registerCertificates } from './modules/certificates/routes.ts';
 import { CertificateKeyRetiredError, type CertKeys } from './modules/certificates/token.ts';
 import { registerContent } from './modules/content/routes.ts';
+import { registerDataRequests } from './modules/data-requests/routes.ts';
 import { registerFinal } from './modules/final/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
 import { registerImports } from './modules/imports/routes.ts';
@@ -107,6 +108,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerContent(app);
     registerBranches(app);
     registerUsers(app);
+    registerDataRequests(app);
     await registerImports(app);
     registerPlacement(app);
     registerUnits(app);

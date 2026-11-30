@@ -4,6 +4,8 @@ import type { TransactionSql } from 'postgres';
 // FR-06. Every function runs inside the caller's tenant transaction (inTenant): RLS limits each
 // query to the session's bank, so another bank's id matches no row. The seat limit is enforced by
 // the users_seat_guard trigger (011) on every write; the last-admin rule by lockBank + count here.
+// An anonymised trainee (FR-23, 018) is no longer a user of the bank: list and get skip the row,
+// so editing, enabling or disabling it answers 404.
 
 export interface UserRow {
   id: string;
@@ -26,7 +28,7 @@ export const likePattern = (s: string) => `%${s.replace(/[\\%_]/g, (c) => `\\${c
 function where(tx: TransactionSql, q: UserQuery) {
   const pat = q.q ? likePattern(q.q) : null;
   return tx`
-    where true
+    where u.anonymized_at is null
     ${pat ? tx`and (u.full_name ilike ${pat} or u.email::text ilike ${pat} or u.employee_no ilike ${pat})` : tx``}
     ${q.branch ? tx`and u.branch_id = ${q.branch}` : tx``}
     ${q.role ? tx`and u.role = ${q.role}::user_role` : tx``}
@@ -49,7 +51,7 @@ export async function list(
 export async function get(tx: TransactionSql, id: string): Promise<UserRow | undefined> {
   const [row] = await tx<UserRow[]>`
     select ${COLUMNS(tx)} from users u left join branches b on b.id = u.branch_id
-    where u.id = ${id}`;
+    where u.id = ${id} and u.anonymized_at is null`;
   return row;
 }
 
