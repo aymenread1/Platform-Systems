@@ -157,15 +157,15 @@ test('FR-06/FR-22: a role change is logged as {from, to}; no change of role logs
   assert.deepEqual(await lastUpdate(), { fields: 'fullName' });
 });
 
-test('FR-06/FR-22: an email change logs the fields and a sha256 of the new email, never the email', async () => {
+test('FR-06/FR-22/FR-23: an email change logs the fields and mailChanged only — no address, no hash', async () => {
   const email = `new-${randomUUID()}@bank-a.sa`;
   const res = await a.call(server, 'PUT', `${URL}/${ids.manager}`, admin, managerBody({ email }));
   assert.equal(res.statusCode, 200);
   const meta = await lastUpdate();
-  assert.deepEqual(meta, {
-    fields: 'email',
-    mailSha256: createHash('sha256').update(email).digest('hex'),
-  });
+  // A hash of a corporate address could be dictionary-matched after an erasure (FR-23).
+  assert.deepEqual(meta, { fields: 'email', mailChanged: true });
+  const all0 = JSON.stringify(await a.auditRows(dbs, 'user.update'));
+  assert.ok(!all0.includes(createHash('sha256').update(email).digest('hex')), 'no hash of it');
   const all = JSON.stringify(await a.auditRows(dbs, 'user.update'));
   assert.ok(!all.includes(email) && !all.includes('@'), 'the email itself is never logged');
 });

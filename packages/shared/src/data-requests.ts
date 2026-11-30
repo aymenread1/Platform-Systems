@@ -152,6 +152,13 @@ export const dataExportSchema = z.strictObject({
       meta: json,
     }),
   ),
+  /**
+   * Audit events about the person (target `user:<id>` or their certificate), done by someone
+   * else: action, target, time and meta only — never the actor or their IP.
+   */
+  auditAbout: listOf(
+    z.strictObject({ action: z.string(), target: z.string(), at: iso, meta: json }),
+  ),
   /** Lists cut to DATA_EXPORT_CAP rows (newest kept). Empty when the export is complete. */
   truncated: z.array(z.string()),
 });

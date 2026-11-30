@@ -86,13 +86,17 @@ export async function revoke(
   return rows[0] as CertificateRow;
 }
 
-/** The trainee (active or not) of the session's bank, or undefined for any other user. */
+/**
+ * The trainee (active or not, never an anonymised one, FR-23) of the session's bank, or undefined
+ * for any other user.
+ */
 export async function trainee(
   tx: TransactionSql,
   userId: string,
 ): Promise<{ id: string; full_name: string } | undefined> {
   const [row] = await tx<Array<{ id: string; full_name: string }>>`
-    select id, full_name from users where id = ${userId} and role = 'trainee'`;
+    select id, full_name from users
+    where id = ${userId} and role = 'trainee' and anonymized_at is null`;
   return row;
 }
 

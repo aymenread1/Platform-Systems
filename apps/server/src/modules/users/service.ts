@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { LAST_ADMIN, type User, type UserInput, userSchema } from '@beh/shared';
 import type { FastifyRequest } from 'fastify';
 import type { TransactionSql } from 'postgres';
@@ -68,9 +67,11 @@ export async function create(
 
 /**
  * FR-22 meta of an edit: the changed fields (dot-joined), the role change as {from, to}, and for a
- * new email only its sha256 (the address itself never enters the log). O(1).
+ * new email only `mailChanged: true` (meta keys may not name «email»). Neither the address nor a
+ * hash of it is logged: a hash of a corporate address can be dictionary-matched, which would undo
+ * an erasure (FR-23). O(1).
  */
-export function changeMeta(cur: repo.UserRow, next: UserInput): Record<string, string> {
+export function changeMeta(cur: repo.UserRow, next: UserInput): Record<string, string | boolean> {
   const changed: Array<[string, boolean]> = [
     ['fullName', cur.full_name !== next.fullName],
     ['email', cur.email.toLowerCase() !== next.email.toLowerCase()],
@@ -78,13 +79,13 @@ export function changeMeta(cur: repo.UserRow, next: UserInput): Record<string, s
     ['branchId', cur.branch_id !== next.branchId],
     ['employeeNo', cur.employee_no !== next.employeeNo],
   ];
-  const meta: Record<string, string> = {};
+  const meta: Record<string, string | boolean> = {};
   if (cur.role !== next.role) Object.assign(meta, { from: cur.role, to: next.role });
   meta.fields = changed
     .filter(([, c]) => c)
     .map(([f]) => f)
     .join('.');
-  if (changed[1]?.[1]) meta.mailSha256 = createHash('sha256').update(next.email).digest('hex');
+  if (changed[1]?.[1]) meta.mailChanged = true;
   return meta;
 }
 

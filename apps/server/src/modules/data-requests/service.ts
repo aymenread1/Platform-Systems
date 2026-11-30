@@ -57,6 +57,7 @@ export async function exportUser(
   const { lists, truncated } = capLists(fetched, cap);
   const priv = await repo.privateParts(tx, currentSession(req).id, now, id, cap);
   if (priv.auditTruncated === true) truncated.push('auditEvents');
+  if (priv.auditAboutTruncated === true) truncated.push('auditAbout');
   await audit(tx, req, { action: 'data.export', target: `user:${id}` });
   return dataExportSchema.parse({
     format: DATA_EXPORT_FORMAT,
@@ -68,6 +69,7 @@ export async function exportUser(
     sessions: priv.sessions,
     signInCodes: priv.signInCodes,
     auditEvents: priv.auditEvents,
+    auditAbout: priv.auditAbout,
     truncated,
   });
 }

@@ -166,11 +166,29 @@ test('FR-23 / FR-06: anonymising a trainee frees their seat; the user is gone fr
     ['PUT', d.urlUser(p.id), a.userBody({ branchId: bank.branch })],
     ['POST', `${d.urlUser(p.id)}/enable`, undefined],
     ['POST', `${d.urlUser(p.id)}/disable`, undefined],
+    ['GET', `${d.urlUser(p.id)}/final`, undefined],
+    ['POST', `${d.urlUser(p.id)}/final-reset`, undefined],
+    ['GET', d.urlExport(p.id), undefined],
   ] as const) {
     const res = await d.call(server, method, url, bank.adminToken, body);
     assert.equal(res.statusCode, 404, `${method} ${url}`);
   }
   assert.equal((await add()).statusCode, 201, 'the freed seat is usable');
+});
+
+test('FR-23 / FR-19: the retained certificate can still be revoked after erasure (e.g. fraud found later)', async () => {
+  const p = await d.fullTrainee(dbs, h.BANK_A, ids.admin);
+  const [cert] = await h.unrestricted(
+    dbs,
+    ['certificates'],
+    (tx) => tx`select id from certificates where user_id = ${p.id}`,
+  );
+  assert.equal((await d.erase(server, p.id, adminToken, p.email)).statusCode, 204);
+  const url = `/api/v1/admin/certificates/${cert?.id}/revoke`;
+  const res = await d.call(server, 'POST', url, adminToken, { reason: 'صدرت بالخطأ' });
+  assert.equal(res.statusCode, 200, res.body);
+  const page = await server.inject({ method: 'GET', url: `/verify/${p.verifyToken}` });
+  assert.ok(page.body.includes('ملغاة'));
 });
 
 test('FR-23: property — anonymising one person never changes another person’s rows (fast-check)', async () => {

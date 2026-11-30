@@ -69,6 +69,7 @@ test('FR-23: export — every category of a fully seeded trainee is present with
     sessions: 1,
     signInCodes: 1,
     auditEvents: 1,
+    auditAbout: 0,
     truncated: 0,
   });
   assert.equal(x.placementAttempts[0]?.level, 'B1');
@@ -131,6 +132,38 @@ test('FR-23: export — headers (attachment, JSON, no-store) and one data.export
   assert.equal(/verify|token|code_hash|codeHash/i.test(res.body), false);
 });
 
+test('FR-23: export — audit events about the person: action, target, time, meta; never the actor or IP', async () => {
+  const p = await d.fullTrainee(dbs, h.BANK_A, ids.admin);
+  const other = await d.fullTrainee(dbs, h.BANK_A, ids.admin);
+  const [cert] = await h.unrestricted(
+    dbs,
+    ['certificates'],
+    (tx) => tx`select id from certificates where user_id = ${p.id}`,
+  );
+  await h.unrestricted(dbs, ['audit_log'], async (tx) => {
+    for (const [target, action, meta] of [
+      [`user:${p.id}`, 'user.update', { fields: 'fullName' }],
+      [`certificate:${cert?.id}`, 'certificate.revoke', {}],
+      [`user:${other.id}`, 'user.disable', {}],
+    ] as const) {
+      await tx`insert into audit_log (tenant_id, actor_id, action, target, ip, meta)
+               values (${h.BANK_A}, ${ids.admin}, ${action}, ${target}, '203.0.113.250', ${tx.json(meta)})`;
+    }
+  });
+  const res = await d.call(server, 'GET', d.urlExport(p.id), adminToken);
+  const x = dataExportSchema.parse(JSON.parse(res.body));
+  assert.deepEqual(
+    x.auditAbout.map((e) => [e.action, e.target, e.meta]),
+    [
+      ['user.update', `user:${p.id}`, { fields: 'fullName' }],
+      ['certificate.revoke', `certificate:${cert?.id}`, {}],
+    ],
+  );
+  for (const secret of [ids.admin, '203.0.113.250', other.id]) {
+    assert.equal(res.body.includes(secret), false, secret);
+  }
+});
+
 test('FR-23: export — a manager and a bank admin can be exported too (their branches, their audit)', async () => {
   const [b] = await withTenant(dbs.owner, h.BANK_A, (tx) => tx`select id from branches limit 1`);
   await withTenant(
@@ -185,6 +218,9 @@ test('FR-23: cap — a list longer than the cap keeps its newest rows and is nam
     for (const ip of ['192.0.2.1', '192.0.2.2']) {
       await tx`insert into audit_log (tenant_id, actor_id, action, ip)
                values (${h.BANK_A}, ${p.id}, 'auth.logout', ${ip})`;
+      // two events about p by the admin (each export below adds one more: data.export)
+      await tx`insert into audit_log (tenant_id, actor_id, action, target)
+               values (${h.BANK_A}, ${ids.admin}, 'user.update', ${`user:${p.id}`})`;
     }
   });
   const session = h.sha256(adminToken);
@@ -194,14 +230,16 @@ test('FR-23: cap — a list longer than the cap keeps its newest rows and is nam
     ip: '203.0.113.1',
   } as unknown as FastifyRequest;
   for (const [cap, cut, newestIp] of [
-    [1, ['scenarioRuns', 'reportResults', 'auditEvents'], '192.0.2.2'],
-    [2, ['auditEvents'], '192.0.2.2'],
-    [3, [], '192.0.2.2'],
+    [1, ['scenarioRuns', 'reportResults', 'auditEvents', 'auditAbout'], '192.0.2.2'],
+    [2, ['auditEvents', 'auditAbout'], '192.0.2.2'],
+    [3, ['auditAbout'], '192.0.2.2'],
   ] as const) {
     const x = await withTenant(dbs.db, h.BANK_A, (tx) => exportUser(tx, req, p.id, cap));
     assert.deepEqual(x.truncated, cut, `cap ${cap}`);
     assert.equal(x.auditEvents.length, Math.min(cap, 3));
     assert.equal(x.auditEvents.at(-1)?.ip, newestIp, 'the newest rows are kept');
+    assert.equal(x.auditAbout.length, cap);
+    assert.equal(x.auditAbout.at(-1)?.action, cap === 1 ? 'user.update' : 'data.export');
   }
 });
 
