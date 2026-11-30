@@ -69,7 +69,7 @@ export const EXPECTED: Record<ContentKind, number> = {
   phrase: 50,
   quiz_q: 30,
   placement_q: 12,
-  final_q: 0,
+  final_q: 72,
   scenario: 4,
   step: 16,
   term: 30,

@@ -1,6 +1,7 @@
 import {
   BRANCH_NAME_TAKEN,
   EMAIL_TAKEN,
+  FINAL_CERTIFIED,
   SEATS_BELOW_USAGE,
   SEATS_FULL,
   SLUG_TAKEN,
@@ -23,6 +24,8 @@ const BY_CONSTRAINT: ReadonlyMap<string, string> = new Map([
   ['branches_tenant_id_name_key', BRANCH_NAME_TAKEN],
   ['users_seat_limit', SEATS_FULL],
   ['tenants_seat_usage', SEATS_BELOW_USAGE],
+  // T-20: a second certificate of a trainee for the programme (FR-19 backstop of the lock)
+  ['certificates_user_id_program_key', FINAL_CERTIFIED],
 ]);
 
 /**

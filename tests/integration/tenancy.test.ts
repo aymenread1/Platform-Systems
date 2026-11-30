@@ -425,6 +425,14 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: "(current_setting('app.audit_reader'::text, true) = 'on'::text)",
         with_check: null,
       },
+      // T-20: only certificate_verify() (016) reads one certificate, by the token hash it sets.
+      {
+        tablename: 'certificates',
+        policyname: 'verify_lookup',
+        cmd: 'SELECT',
+        qual: "(verify_token_hash = decode(NULLIF(current_setting('app.verify_hash'::text, true), ''::text), 'hex'::text))",
+        with_check: null,
+      },
       // T-15/T-16 review: only imports_sweep() (014) lists lapsed previews across banks.
       {
         tablename: 'imports',

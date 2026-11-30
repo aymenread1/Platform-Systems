@@ -21,6 +21,8 @@ export const auditActionSchema = z.enum([
   'import.upload',
   'import.commit',
   'report.export',
+  'final.start',
+  'final.submit',
   'certificate.issue',
   'certificate.revoke',
   'final.reset',

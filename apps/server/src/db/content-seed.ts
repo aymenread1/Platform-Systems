@@ -8,6 +8,10 @@ import type { Sql } from 'postgres';
 export const defaultSeedFile = fileURLToPath(
   new URL('../../../../db/seed/content.json', import.meta.url),
 );
+/** T-19: the final-assessment question bank (A-03), kept apart from the prototype extraction. */
+export const defaultFinalFile = fileURLToPath(
+  new URL('../../../../db/seed/final-questions.json', import.meta.url),
+);
 
 /** Fixed namespace of every content id; changing it would re-key all imported content. */
 export const CONTENT_NAMESPACE = '3f6c2a8e-5b1d-4c7a-9e42-0d8b6f1a7c35';
@@ -39,8 +43,33 @@ export function parseSeed(raw: unknown): ContentSeedItem[] {
   });
 }
 
-export async function readSeed(file = defaultSeedFile): Promise<ContentSeedItem[]> {
-  return parseSeed(JSON.parse(await readFile(file, 'utf8')));
+/**
+ * T-19: final questions are stored as {key, body}; each becomes a top-level final_q item keyed
+ * `final_q:<key>` (so its id is stable), positioned in file order. O(n).
+ */
+export function finalSeedItems(raw: unknown): unknown[] {
+  if (!Array.isArray(raw)) throw new Error('final question seed must be an array');
+  return raw.map((entry: unknown, i) => {
+    const e = (entry ?? {}) as { key?: unknown; body?: unknown };
+    if (typeof e.key !== 'string') throw new Error(`final question ${i} has no key`);
+    return {
+      key: `final_q:${e.key}`,
+      kind: 'final_q',
+      parent: null,
+      position: i + 1,
+      body: e.body,
+    };
+  });
+}
+
+/** The prototype content followed by the final questions (pass null to leave those out). */
+export async function readSeed(
+  file = defaultSeedFile,
+  finalFile: string | null = defaultFinalFile,
+): Promise<ContentSeedItem[]> {
+  const items = JSON.parse(await readFile(file, 'utf8')) as unknown[];
+  const finals = finalFile ? finalSeedItems(JSON.parse(await readFile(finalFile, 'utf8'))) : [];
+  return parseSeed([...items, ...finals]);
 }
 
 /**

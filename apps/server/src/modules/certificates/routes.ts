@@ -1,0 +1,116 @@
+import { CERTIFICATE_REVOKED, revokeResultSchema, revokeSchema, uuidSchema } from '@beh/shared';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { sendProblem } from '../../problem.ts';
+import { audit } from '../audit/service.ts';
+import { clientKey } from '../auth/service.ts';
+import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
+import { WindowLimiter } from './rate-limit.ts';
+import * as repo from './repo.ts';
+import * as service from './service.ts';
+import { tokenHash } from './token.ts';
+import { limitedPage, unknownPage, VERIFY_CSS, verifiedPage } from './verify-page.ts';
+
+/** FR-20: 30 verifications per minute per client address. */
+export const VERIFY_LIMIT = 30;
+export const VERIFY_WINDOW_MS = 60_000;
+
+function idOf(req: FastifyRequest): string {
+  const id = uuidSchema.safeParse((req.params as { id?: unknown }).id);
+  if (!id.success) throw new NotFoundError();
+  return id.data;
+}
+
+const html = (reply: FastifyReply, status: number, body: string) =>
+  reply
+    .code(status)
+    .type('text/html; charset=utf-8')
+    .header('cache-control', 'no-store')
+    .send(body);
+
+/**
+ * GET /verify/* (FR-20), public, outside /api. The token is whatever follows /verify/ (a
+ * wildcard, so no length or slash makes the router fall back to the SPA): it is always hashed and
+ * looked up once, so an unknown, malformed or well-formed token takes the same path and time and
+ * gets the same 404 page. 30 per minute per IP, then 429 with Retry-After.
+ */
+function registerVerify(app: FastifyInstance): void {
+  const limiter = new WindowLimiter(VERIFY_LIMIT, VERIFY_WINDOW_MS);
+  app.get('/verify.css', async (_req, reply) =>
+    reply
+      .type('text/css; charset=utf-8')
+      .header('cache-control', 'public, max-age=3600')
+      .send(VERIFY_CSS),
+  );
+  app.get('/verify/*', async (req, reply) => {
+    const now = req.server.sessionDeps.now().getTime();
+    const wait = limiter.hit(clientKey(req.ip), now);
+    if (wait > 0) return html(reply.header('retry-after', String(wait)), 429, limitedPage());
+    const token = String((req.params as Record<string, string>)['*']).slice(0, 512);
+    const row = await repo.verify(req.server.sessionDeps.sql, tokenHash(token));
+    return row ? html(reply, 200, verifiedPage(row)) : html(reply, 404, unknownPage());
+  });
+}
+
+/**
+ * FR-19 / FR-18 admin side:
+ * GET  /api/v1/learn/certificate (trainee) — the own certificate and verify path, or 404.
+ * GET  /api/v1/admin/users/:id/final (bank_admin) — attempts used/left and the certificate.
+ * POST /api/v1/admin/users/:id/final-reset (bank_admin) — attempts count again from 0 (audited).
+ * POST /api/v1/admin/certificates/:id/revoke {reason} (bank_admin) — 200 · 409 already revoked ·
+ *   422 bad reason (audited). Another bank's or a non-trainee's id → 404.
+ */
+export function registerCertificates(app: FastifyInstance, secret: Buffer): void {
+  registerVerify(app);
+  const admin = { preHandler: requireRole('bank_admin') };
+
+  app.get('/api/v1/learn/certificate', { preHandler: requireRole('trainee') }, async (req) => {
+    const { userId } = currentSession(req);
+    const out = await inTenant(req, (tx) => service.forHolder(tx, userId, secret));
+    if (!out) throw new NotFoundError();
+    return out;
+  });
+
+  app.get('/api/v1/admin/users/:id/final', admin, async (req) => {
+    const id = idOf(req);
+    const now = req.server.sessionDeps.now();
+    const out = await inTenant(req, (tx) => service.adminFinal(tx, id, now));
+    if (!out) throw new NotFoundError();
+    return out;
+  });
+
+  app.post('/api/v1/admin/users/:id/final-reset', { ...admin, bodyLimit: 1024 }, async (req) => {
+    const id = idOf(req);
+    const { userId, tenantId } = currentSession(req);
+    const now = req.server.sessionDeps.now();
+    const out = await inTenant(req, async (tx) => {
+      const who = { tenantId: tenantId as string, actorId: userId };
+      const r = await service.reset(tx, who, id, now);
+      if (r) await audit(tx, req, { action: 'final.reset', target: `user:${id}` });
+      return r;
+    });
+    if (!out) throw new NotFoundError();
+    return out;
+  });
+
+  app.post(
+    '/api/v1/admin/certificates/:id/revoke',
+    { ...admin, bodyLimit: 4096 },
+    async (req, reply) => {
+      const id = idOf(req);
+      const body = revokeSchema.safeParse(req.body);
+      if (!body.success) return sendProblem(reply, 422);
+      const now = req.server.sessionDeps.now();
+      const out = await inTenant(req, async (tx) => {
+        const r = await service.revoke(tx, id, body.data.reason, now);
+        if (typeof r !== 'string') {
+          const meta = { serial: r.serial };
+          await audit(tx, req, { action: 'certificate.revoke', target: `certificate:${id}`, meta });
+        }
+        return r;
+      });
+      if (out === 'notFound') throw new NotFoundError();
+      if (out === 'revoked') return sendProblem(reply, 409, CERTIFICATE_REVOKED);
+      return revokeResultSchema.parse({ id: out.id, serial: out.serial, revoked: true });
+    },
+  );
+}

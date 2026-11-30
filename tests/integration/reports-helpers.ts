@@ -158,9 +158,9 @@ export async function final(dbs: h.Dbs, bank: string, user: string, level: strin
     dbs,
     bank,
     (tx) => tx`
-    insert into final_attempts (tenant_id, user_id, question_ids, started_at, deadline_at,
-                                submitted_at, score, level)
-    values (${bank}, ${user}, ${[randomUUID()]}::uuid[], ${new Date(at.getTime() - 60_000)},
+    insert into final_attempts (tenant_id, user_id, question_ids, question_versions, started_at,
+                                deadline_at, submitted_at, score, level)
+    values (${bank}, ${user}, ${[randomUUID()]}::uuid[], '{1}', ${new Date(at.getTime() - 60_000)},
             ${deadline}, ${level ? at : null}, ${level ? 80 : null}, ${level})`,
   );
 }

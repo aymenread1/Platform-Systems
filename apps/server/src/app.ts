@@ -7,6 +7,8 @@ import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { registerBranches } from './modules/branches/routes.ts';
+import { registerCertificates } from './modules/certificates/routes.ts';
+import { registerFinal } from './modules/final/routes.ts';
 import { registerHome } from './modules/home/routes.ts';
 import { registerImports } from './modules/imports/routes.ts';
 import { registerPhrases } from './modules/phrases/routes.ts';
@@ -88,6 +90,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerPhrases(app, phrases);
     registerHome(app, phrases);
     registerReports(app);
+    registerFinal(app, hmacKey);
+    registerCertificates(app, hmacKey);
   }
   return app;
 }

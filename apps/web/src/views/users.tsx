@@ -15,6 +15,7 @@ import {
 import { adminErrorText } from '../lib/form.ts';
 import { ListState, SelectField, TextField } from '../ui/form.tsx';
 import { useLoad } from '../ui/use-admin.ts';
+import { UserFinal } from './user-final.tsx';
 import { UserForm } from './user-form.tsx';
 import '../styles/admin.css';
 
@@ -68,6 +69,7 @@ function Filters(p: {
 function UserCard(p: { user: User; onEdit: () => void; onToggle: () => void }) {
   const u = p.user;
   const verb = u.active ? 'تعطيل' : 'تفعيل';
+  const [final, setFinal] = useState(false);
   return (
     <li class="card item">
       <div class="item-main">
@@ -97,7 +99,19 @@ function UserCard(p: { user: User; onEdit: () => void; onToggle: () => void }) {
         >
           {verb}
         </button>
+        {u.role === 'trainee' && (
+          <button
+            type="button"
+            class="btn ghost"
+            aria-expanded={final}
+            aria-label={`التقييم الختامي والشهادة: ${u.fullName}`}
+            onClick={() => setFinal(!final)}
+          >
+            التقييم والشهادة
+          </button>
+        )}
       </div>
+      {final && <UserFinal userId={u.id} userName={u.fullName} />}
     </li>
   );
 }

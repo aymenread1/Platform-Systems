@@ -7,6 +7,7 @@ import { CONTENT_KINDS, type ContentKind } from '@beh/shared';
 import {
   CONTENT_NAMESPACE,
   contentId,
+  finalSeedItems,
   parseSeed,
   readSeed,
   uuidV5,
@@ -20,10 +21,11 @@ const legacy = await readFile(legacyFile, 'utf8');
 test('FR-24: the committed db/seed/content.json equals a fresh extraction of the prototype', async () => {
   const committed = JSON.parse(await readFile(seedFile, 'utf8'));
   assert.deepEqual(committed, extract(legacy));
-  assert.equal((await readSeed()).length, committed.length);
+  assert.equal((await readSeed(seedFile, null)).length, committed.length);
+  assert.equal((await readSeed()).length, committed.length + 72);
 });
 
-test('FR-24: counts — 10 units, 4 scenarios, 30 terms, 12 placement questions, no final questions', async () => {
+test('FR-24: counts — 10 units, 4 scenarios, 30 terms, 12 placement questions, 72 final questions', async () => {
   const items = await readSeed();
   const counts = Object.fromEntries(CONTENT_KINDS.map((k) => [k, 0])) as Record<
     ContentKind,
@@ -116,5 +118,53 @@ test('FR-24: literal reader refuses anything executable or malformed', () => {
     ['const Y=[1];', /const X not found/],
   ] as const) {
     assert.throws(() => readConst(src, 'X'), msg, src);
+  }
+});
+
+test('FR-18/A-03: the final bank — 72 final_q items, 18 per level, ids derived from their key', async () => {
+  const finals = (await readSeed()).filter((i) => i.kind === 'final_q');
+  assert.equal(finals.length, 72);
+  const perLevel: Record<string, number> = {};
+  for (const f of finals) {
+    const level = (f.body as { level: string }).level;
+    perLevel[level] = (perLevel[level] ?? 0) + 1;
+    assert.equal(f.parent, null);
+    assert.match(f.key, /^final_q:final-(a2|b1|b2|c1)-[0-9]{2}$/);
+  }
+  assert.deepEqual(perLevel, { A2: 18, B1: 18, B2: 18, C1: 18 });
+  assert.deepEqual(
+    finals.map((f) => f.position),
+    finals.map((_, i) => i + 1),
+  );
+  assert.equal(contentId('final_q:final-a2-01'), contentId(finals[0]?.key as string));
+});
+
+test('FR-18: finalSeedItems refuses a non-array and an entry without a key', () => {
+  assert.throws(() => finalSeedItems({}), /must be an array/);
+  assert.throws(() => finalSeedItems([{ body: {} }]), /final question 0 has no key/);
+  assert.throws(() => finalSeedItems([null]), /final question 0 has no key/);
+  assert.deepEqual(finalSeedItems([{ key: 'final-x-01', body: 1 }]), [
+    { key: 'final_q:final-x-01', kind: 'final_q', parent: null, position: 1, body: 1 },
+  ]);
+});
+
+test('FR-18: the final bank never reaches the browser — no web source imports a seed file, no built asset holds a question', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const { existsSync } = await import('node:fs');
+  const files = async (dir: string): Promise<string[]> =>
+    (await readdir(dir, { recursive: true, withFileTypes: true }))
+      .filter((d) => d.isFile())
+      .map((d) => `${d.parentPath}/${d.name}`);
+  for (const f of await files('apps/web/src')) {
+    const text = await readFile(f, 'utf8');
+    assert.ok(!/db\/seed|final-questions|content\.json/.test(text), f);
+  }
+  if (!existsSync('apps/web/dist')) return; // the build is checked when present
+  const texts = (await readSeed())
+    .filter((i) => i.kind === 'final_q')
+    .map((i) => (i.body as { text: string }).text);
+  for (const f of await files('apps/web/dist')) {
+    const text = await readFile(f, 'utf8');
+    for (const q of texts) assert.ok(!text.includes(q), `${f} holds "${q.slice(0, 30)}"`);
   }
 });

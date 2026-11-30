@@ -3,6 +3,7 @@
 // global training content (FR-24 seed, a no-op once present). T-08 adds two trainees of bank A
 // used only by the placement specs (T-09: and two for the units specs), so their attempts never affect another spec.
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
+import { completeUnits } from '../integration/final-helpers.ts';
 import {
   BANK_A,
   BANK_B,
@@ -24,6 +25,11 @@ export const SIM_USERS = ['sim@bank-a.sa', 'sim2@bank-a.sa'] as const;
 /** T-12: trainees used only by the phrase-bank and home specs. */
 export const PHRASE_USERS = ['phrases@bank-a.sa', 'phrases2@bank-a.sa'] as const;
 export const HOME_USERS = ['home@bank-a.sa', 'home2@bank-a.sa'] as const;
+
+/** T-19 / T-20: a trainee with 7 completed units, used only by the final-assessment spec. */
+export const FINAL_USER = 'final@bank-a.sa';
+/** T-20: a bank admin of bank A used only by the final-assessment spec (revocation). */
+export const FINAL_ADMIN = 'final-admin@bank-a.sa';
 
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
@@ -56,6 +62,18 @@ export default async function globalSetup(): Promise<void> {
       values (${BANK_B}, ${IMPORT_ADMIN}, 'مسؤول الاستيراد', 'bank_admin')`,
     );
     await ensureContent(dbs);
+    const [fin] = await withTenant(dbs.owner, BANK_A, async (tx) => {
+      const [b] = await tx`select id from branches limit 1`;
+      return tx`insert into users (tenant_id, email, full_name, role, branch_id)
+                values (${BANK_A}, ${FINAL_USER}, 'سارة الأحمد', 'trainee', ${b?.id}) returning id`;
+    });
+    await completeUnits(dbs, { id: String(fin?.id), bank: BANK_A }, 7);
+    await withTenant(
+      dbs.owner,
+      BANK_A,
+      (tx) => tx`insert into users (tenant_id, email, full_name, role)
+                 values (${BANK_A}, ${FINAL_ADMIN}, 'مسؤولة التدريب', 'bank_admin')`,
+    );
     // T-17 / T-18: the report specs' bank (needs the content above).
     await seedReports(dbs);
   } finally {

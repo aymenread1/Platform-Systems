@@ -128,9 +128,9 @@ test('FR-18/A-09: a final attempt is open (no score, no level) or submitted with
         dbs.owner,
         w.bank,
         (tx) => tx`
-        insert into final_attempts (tenant_id, user_id, question_ids, deadline_at, submitted_at,
-                                    score, level)
-        values (${w.bank}, ${t}, ${[t]}::uuid[], now() + interval '40 minutes',
+        insert into final_attempts (tenant_id, user_id, question_ids, question_versions,
+                                    deadline_at, submitted_at, score, level)
+        values (${w.bank}, ${t}, ${[t]}::uuid[], '{1}', now() + interval '40 minutes',
                 ${submitted ? new Date() : null}, ${score}, ${level})`,
       ),
       /check constraint/,

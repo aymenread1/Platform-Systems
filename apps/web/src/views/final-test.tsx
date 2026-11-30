@@ -1,0 +1,161 @@
+import type { FinalAttempt, FinalResult } from '@beh/shared';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { formatClock, remainingSeconds } from '../lib/countdown.ts';
+import { finalErrorText, localDeadline, sendFinal, toFinalPayload } from '../lib/final.ts';
+
+/** Seconds left until the server's deadline (device clock offset applied), ticking each second. */
+function useTimeLeft(attempt: FinalAttempt): number {
+  const deadline = useRef(localDeadline(attempt, Date.now()));
+  const [left, setLeft] = useState(() => remainingSeconds(deadline.current, Date.now()));
+  useEffect(() => {
+    const id = setInterval(() => setLeft(remainingSeconds(deadline.current, Date.now())), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return left;
+}
+
+function Timer({ left }: { left: number }) {
+  const low = left <= 300;
+  return (
+    <p class={low ? 'fx-timer low' : 'fx-timer'}>
+      الوقت المتبقي:{' '}
+      <span class="en" dir="ltr">
+        {formatClock(left)}
+      </span>
+      {low && (
+        <span class="sr-only" role="status">
+          بقيت أقل من 5 دقائق.
+        </span>
+      )}
+    </p>
+  );
+}
+
+interface QuestionProps {
+  attempt: FinalAttempt;
+  index: number;
+  chosen: number | null;
+  onChoose: (option: number) => void;
+}
+
+function Question({ attempt, index, chosen, onChoose }: QuestionProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), [index]);
+  const q = attempt.questions[index] as FinalAttempt['questions'][number];
+  const total = attempt.questions.length;
+  return (
+    <>
+      <div class="pl-progress">
+        <h3 ref={heading} tabIndex={-1} id="fx-q-title">
+          سؤال {index + 1} من {total}
+        </h3>
+        <progress max={total} value={index + 1} aria-label="التقدّم في التقييم" />
+      </div>
+      <fieldset class="pl-options" aria-describedby="fx-q-title">
+        <legend class="en pl-question" lang="en">
+          {q.text}
+        </legend>
+        {q.options.map((o, j) => (
+          <button
+            type="button"
+            key={o}
+            class="opt en"
+            lang="en"
+            aria-pressed={chosen === j}
+            onClick={() => onChoose(j)}
+          >
+            {o}
+          </button>
+        ))}
+      </fieldset>
+    </>
+  );
+}
+
+function Nav(p: { index: number; total: number; onGo: (i: number) => void }) {
+  return (
+    <div class="pl-actions fx-nav">
+      <button
+        type="button"
+        class="btn ghost"
+        disabled={p.index === 0}
+        onClick={() => p.onGo(p.index - 1)}
+      >
+        السابق
+      </button>
+      <button
+        type="button"
+        class="btn ghost"
+        disabled={p.index === p.total - 1}
+        onClick={() => p.onGo(p.index + 1)}
+      >
+        التالي
+      </button>
+    </div>
+  );
+}
+
+interface TestProps {
+  attempt: FinalAttempt;
+  onDone: (r: FinalResult) => void;
+  onClosed: (text: string) => void;
+}
+
+/** FR-18: one attempt — 20 questions, free navigation, the server's 40-minute timer. */
+export function FinalTest({ attempt, onDone, onClosed }: TestProps) {
+  const [answers, setAnswers] = useState<Array<number | null>>(() =>
+    attempt.questions.map(() => null),
+  );
+  const [index, setIndex] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const left = useTimeLeft(attempt);
+  const sent = useRef(false);
+  const auto = useRef(false);
+  const total = attempt.questions.length;
+  const answered = answers.filter((a) => a !== null).length;
+
+  const submit = async () => {
+    if (sent.current) return;
+    sent.current = true;
+    setSending(true);
+    setError('');
+    const res = await sendFinal(attempt.id, toFinalPayload(attempt, answers));
+    setSending(false);
+    if (res.ok) return onDone(res.value);
+    sent.current = false;
+    if (res.error.kind === 'unauthorized') return;
+    if (res.error.kind === 'conflict') return onClosed(finalErrorText(res.error));
+    setError(finalErrorText(res.error));
+  };
+  // At 0:00 the answers so far are sent (the server still accepts them for 60 s).
+  useEffect(() => {
+    if (left > 0 || auto.current) return;
+    auto.current = true;
+    void submit();
+  });
+
+  const choose = (o: number) => setAnswers(answers.map((a, i) => (i === index ? o : a)));
+  return (
+    <div class="card">
+      <Timer left={left} />
+      <Question attempt={attempt} index={index} chosen={answers[index] ?? null} onChoose={choose} />
+      <Nav index={index} total={total} onGo={setIndex} />
+      <p>
+        أجبت عن {answered} من {total}. الأسئلة بلا إجابة تُحتسب خاطئة.
+      </p>
+      <p class="msg err" role="alert">
+        {error}
+      </p>
+      <button
+        type="button"
+        class="btn"
+        aria-busy={sending}
+        disabled={sending}
+        onClick={() => void submit()}
+      >
+        {sending ? 'جارٍ الإرسال…' : 'إرسال التقييم'}
+      </button>
+    </div>
+  );
+}

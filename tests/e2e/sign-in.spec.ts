@@ -88,11 +88,12 @@ test('FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the train
   await expect(page.getByText('متدرّب', { exact: true })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'الوحدات' })).toHaveAttribute('aria-current', 'page');
 
-  // A section a later task builds (the final exam) still shows the placeholder.
+  // The last trainee section (the final exam, T-19) is built: its view replaces the placeholder.
   await nav.getByRole('link', { name: 'الاختبار الختامي' }).click();
   await expect(page).toHaveURL(/#\/final$/);
   await expect(page.getByRole('heading', { level: 2, name: 'الاختبار الختامي' })).toBeFocused();
-  await expect(page.getByText('قريبًا', { exact: true })).toBeVisible();
+  await expect(page.getByText('الوحدات المكتملة:')).toBeVisible();
+  await expect(page.getByText('قريبًا', { exact: true })).toHaveCount(0);
   // Another role's page falls back to the trainee's home.
   await page.goto('/#/users');
   await expect(page.getByRole('heading', { level: 2, name: 'الرئيسية' })).toBeVisible();
