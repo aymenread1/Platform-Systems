@@ -34,6 +34,7 @@ function Soon() {
 /** Built sections, each its own chunk, fetched the first time its tab opens. */
 const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
   placement: () => import('./placement.tsx').then((m) => m.Placement),
+  units: () => import('./units.tsx').then((m) => m.Units),
 };
 const loaded = new Map<string, ComponentType>();
 

@@ -79,3 +79,24 @@ export {
   privacyAckSchema,
 } from './privacy.ts';
 export { tenantIdSchema, uuidSchema } from './tenant.ts';
+export {
+  type Correction,
+  completionThreshold,
+  gradeQuiz,
+  passesQuiz,
+  QUIZ_STALE,
+  type QuizKeyQuestion,
+  type QuizPublicQuestion,
+  type QuizResult,
+  type QuizSubmit,
+  quizPublicQuestionSchema,
+  quizResultSchema,
+  quizSubmitSchema,
+  UNIT_QUIZ_MAX,
+  type UnitDetail,
+  type UnitList,
+  type UnitSummary,
+  unitDetailSchema,
+  unitListSchema,
+  unitSummarySchema,
+} from './units.ts';

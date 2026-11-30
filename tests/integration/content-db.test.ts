@@ -24,7 +24,8 @@ const dump = async (sql: Sql) => ({
 });
 
 test('FR-24: seeding twice gives identical rows (full table dumps) and adds nothing the 2nd time', async () => {
-  await owner`truncate content_versions, content_items`;
+  // Attempts and completions (T-09) reference content items, so they go too (test database only).
+  await owner`truncate content_versions, content_items, quiz_attempts, unit_completions`;
   const items = await readSeed();
   assert.equal(await seedContent(owner, items), items.length);
   const first = await dump(owner);

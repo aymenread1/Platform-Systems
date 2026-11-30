@@ -1,0 +1,179 @@
+/* FR-09 units view (layout of the prototype's unit cards and unit page). Loaded with the view's
+   chunk; reuses .opt, .note and .pl-* from placement.css. */
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.p-good {
+  background: var(--good-bg);
+  color: var(--good);
+}
+.p-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.p-lav {
+  background: var(--lav);
+  color: var(--purple);
+  border: 1px solid var(--lav-line);
+}
+.un-total {
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+.un-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+.un-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.un-num {
+  font-weight: 700;
+  color: var(--teal-text);
+  font-size: 22px;
+  min-width: 34px;
+}
+.un-body {
+  min-width: 0;
+  flex: 1;
+}
+.un-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap-reverse;
+}
+.un-head h3 {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.un-ar {
+  margin: 2px 0 6px;
+  font-weight: 600;
+}
+.un-body .note {
+  margin: 0 0 10px;
+}
+.un-title {
+  margin: 16px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.un-title:focus {
+  outline: none;
+}
+.un-title .un-num {
+  font-size: inherit;
+  min-width: 0;
+}
+.un-sub {
+  text-align: right;
+}
+.un-obj {
+  margin: 0 0 16px;
+}
+.un-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.un-phrases {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.phrase {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.phrase:last-child {
+  border-bottom: 0;
+}
+.phrase .t {
+  min-width: 0;
+  flex: 1;
+}
+.phrase .en {
+  display: block;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.phrase .ar {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.say {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--lav-line);
+  background: var(--lav);
+  color: var(--purple);
+  flex: none;
+}
+.un-q + .un-q {
+  margin-top: 18px;
+}
+.opt:disabled {
+  cursor: default;
+  color: var(--ink);
+}
+.opt.right {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.opt.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.un-mark {
+  display: block;
+  font-family: var(--ar);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+.opt.right .un-mark {
+  color: var(--good);
+}
+.opt.wrong .un-mark {
+  color: var(--bad);
+}
+.fb {
+  margin: 16px 0 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  /* Focused after grading: keep it clear of the sticky tab bar (WCAG 2.4.11). */
+  scroll-margin-block: 80px;
+}
+.fb:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.un-result .btn {
+  margin-top: 4px;
+}

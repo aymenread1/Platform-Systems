@@ -313,6 +313,38 @@ test('FR-03/FR-08: placement_attempts — tenant_isolation pinned, RLS forced, s
   );
 });
 
+// T-09 / FR-09: quiz attempts and unit completions carry a bank; the app role may read and insert
+// only, so a stored attempt never changes and a completion is never removed.
+for (const table of ['quiz_attempts', 'unit_completions']) {
+  test(`FR-03/FR-09: ${table} — tenant_isolation pinned, RLS forced, select/insert only`, async () => {
+    const pols = await owner`
+      select policyname, cmd, permissive, roles::text[] as roles, qual, with_check from pg_policies
+      where schemaname = 'public' and tablename = ${table}`;
+    assert.deepEqual(
+      [...pols],
+      [
+        {
+          policyname: 'tenant_isolation',
+          cmd: 'ALL',
+          permissive: 'PERMISSIVE',
+          roles: ['public'],
+          qual: '(tenant_id = current_tenant_id())',
+          with_check: '(tenant_id = current_tenant_id())',
+        },
+      ],
+    );
+    const [rls] = await owner`select relrowsecurity, relforcerowsecurity from pg_class
+                              where oid = ${`public.${table}`}::regclass`;
+    assert.deepEqual(rls, { relrowsecurity: true, relforcerowsecurity: true });
+    const grants = await owner`select privilege_type from information_schema.role_table_grants
+      where table_name = ${table} and grantee = 'beh_app' order by privilege_type`;
+    assert.deepEqual(
+      grants.map((g) => g.privilege_type),
+      ['INSERT', 'SELECT'],
+    );
+  });
+}
+
 // Every extra policy widens what the app role can see, so the full set is pinned here and any new
 // one fails this test until it is reviewed. Login policies only ever match one email or one IP,
 // and apply only to the owner role that runs the SECURITY DEFINER auth functions, never beh_app.
