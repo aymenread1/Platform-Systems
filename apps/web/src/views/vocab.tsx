@@ -1,7 +1,7 @@
 import type { VocabCard, VocabView } from '@beh/shared';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { errorText } from '../lib/auth.ts';
-import { canSpeak, speak } from '../lib/placement.ts';
+import { canSpeak, speak } from '../lib/speech.ts';
 import {
   applyRating,
   BOX_LABELS,

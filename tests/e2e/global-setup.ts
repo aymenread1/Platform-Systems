@@ -12,6 +12,10 @@ export const UNITS_USERS = ['units@bank-a.sa', 'units2@bank-a.sa', 'units3@bank-
 export const VOCAB_USERS = ['vocab@bank-a.sa', 'vocab2@bank-a.sa'] as const;
 export const SIM_USERS = ['sim@bank-a.sa', 'sim2@bank-a.sa'] as const;
 
+/** T-12: trainees used only by the phrase-bank and home specs. */
+export const PHRASE_USERS = ['phrases@bank-a.sa', 'phrases2@bank-a.sa'] as const;
+export const HOME_USERS = ['home@bank-a.sa', 'home2@bank-a.sa'] as const;
+
 export default async function globalSetup(): Promise<void> {
   const dbs = openDbs();
   try {
@@ -20,7 +24,14 @@ export default async function globalSetup(): Promise<void> {
     await seed(dbs, { acked: false });
     await withTenant(dbs.owner, BANK_A, async (tx) => {
       const [b] = await tx`select id from branches limit 1`;
-      for (const email of [...PLACEMENT_USERS, ...UNITS_USERS, ...VOCAB_USERS, ...SIM_USERS]) {
+      for (const email of [
+        ...PLACEMENT_USERS,
+        ...UNITS_USERS,
+        ...VOCAB_USERS,
+        ...SIM_USERS,
+        ...PHRASE_USERS,
+        ...HOME_USERS,
+      ]) {
         await tx`insert into users (tenant_id, email, full_name, role, branch_id)
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;
       }

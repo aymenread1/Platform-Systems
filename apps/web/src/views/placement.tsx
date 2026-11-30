@@ -9,18 +9,17 @@ import { errorText } from '../lib/auth.ts';
 import {
   answeredCount,
   back,
-  canSpeak,
   choose,
   formatDate,
   LEVEL_TEXT,
   loadPlacement,
   type Sheet,
   sendPlacement,
-  speak,
   startSheet,
   submitError,
   toPayload,
 } from '../lib/placement.ts';
+import { canSpeak, speak } from '../lib/speech.ts';
 import '../styles/placement.css';
 
 type State =

@@ -9,17 +9,16 @@ import { classify, type FetchLike } from '../../apps/web/src/lib/api.ts';
 import {
   answeredCount,
   back,
-  canSpeak,
   choose,
   formatDate,
   LEVEL_TEXT,
   loadPlacement,
   sendPlacement,
-  speak,
   startSheet,
   submitError,
   toPayload,
 } from '../../apps/web/src/lib/placement.ts';
+import { canSpeak, speak } from '../../apps/web/src/lib/speech.ts';
 
 const KEY = '0b7e3c1a-5d2f-4a6b-8c9d-1e2f3a4b5c6d';
 const Q = (i: number): PlacementPublicQuestion => ({

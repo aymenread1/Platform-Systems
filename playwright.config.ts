@@ -20,6 +20,10 @@ export default defineConfig({
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       // The browser's own origin, so the CSRF check lets its sign-in POSTs through.
       APP_ORIGIN: `http://localhost:${port}`,
+      // The browser connects from loopback; trusting it lets each test present its own client
+      // address (x-forwarded-for, see support.ts), so the 20-per-IP sign-in limit (FR-01) is not
+      // shared by the whole suite as it grows.
+      TRUST_PROXY: '127.0.0.1,::1',
     },
     reuseExistingServer: false,
   },

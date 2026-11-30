@@ -111,27 +111,3 @@ export function submitError(error: ApiError): { text: string; reload: boolean } 
       return { text: 'حدث خطأ غير متوقع. أعد الإرسال بعد قليل.', reload: false };
   }
 }
-
-// ---- Listening (speechSynthesis; the button is hidden where it is missing) ----------------------
-
-interface SpeechWindow {
-  speechSynthesis?: { cancel(): void; speak(u: unknown): void };
-  SpeechSynthesisUtterance?: new (text: string) => { lang: string; rate: number };
-}
-
-export function canSpeak(win: SpeechWindow): boolean {
-  return Boolean(win.speechSynthesis && win.SpeechSynthesisUtterance);
-}
-
-/** Reads `text` aloud in British English, as the prototype did. False when unavailable. */
-export function speak(win: SpeechWindow, text: string): boolean {
-  const synth = win.speechSynthesis;
-  const Utterance = win.SpeechSynthesisUtterance;
-  if (!synth || !Utterance) return false;
-  synth.cancel();
-  const u = new Utterance(text);
-  u.lang = 'en-GB';
-  u.rate = 0.92;
-  synth.speak(u);
-  return true;
-}

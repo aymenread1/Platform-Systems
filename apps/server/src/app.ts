@@ -5,6 +5,9 @@ import { registerHealth } from './health.ts';
 import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
+import { registerHome } from './modules/home/routes.ts';
+import { registerPhrases } from './modules/phrases/routes.ts';
+import { PhraseIndex } from './modules/phrases/service.ts';
 import { registerPlacement } from './modules/placement/routes.ts';
 import { registerPrivacy } from './modules/privacy/routes.ts';
 import { registerScenarios } from './modules/scenarios/routes.ts';
@@ -68,6 +71,9 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerUnits(app);
     registerVocab(app);
     registerScenarios(app);
+    const phrases = new PhraseIndex();
+    registerPhrases(app, phrases);
+    registerHome(app, phrases);
   }
   return app;
 }

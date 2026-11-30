@@ -46,6 +46,28 @@ export {
 } from './content.ts';
 export { type HealthResponse, healthResponseSchema } from './health.ts';
 export {
+  completionPercent,
+  type Home,
+  type HomeUnit,
+  homeSchema,
+  type NextStep,
+  nextStep,
+  phraseOfDayIndex,
+  riyadhDay,
+} from './home.ts';
+export {
+  normalizeSearch,
+  PHRASE_QUERY_MAX,
+  type PhraseHit,
+  type PhraseList,
+  type PhraseQuery,
+  phraseHitSchema,
+  phraseListSchema,
+  phraseQuerySchema,
+  phraseUnitSchema,
+  truncateQuery,
+} from './phrases.ts';
+export {
   type GradedQuestion,
   gradePlacement,
   type Level,

@@ -1,7 +1,7 @@
 import type { QuizPublicQuestion, QuizResult, UnitDetail } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { errorText } from '../lib/auth.ts';
-import { canSpeak, speak } from '../lib/placement.ts';
+import { canSpeak, speak } from '../lib/speech.ts';
 import {
   type Answers,
   emptyAnswers,

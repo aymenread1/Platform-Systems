@@ -38,6 +38,12 @@ export const codeField = (page: Page) => page.getByLabel('رمز الدخول');
 /** Step 1 of sign-in: submits the email and waits for the code step. */
 export async function askForCode(page: Page, email: string): Promise<void> {
   await clearMail(email);
+  // A client address of its own for this browser context (the server trusts loopback proxies in
+  // the e2e run), so sign-ins of different tests never share the per-IP limit.
+  const n = Math.floor(Math.random() * 0xffffff);
+  await page
+    .context()
+    .setExtraHTTPHeaders({ 'x-forwarded-for': `10.${n >> 16}.${(n >> 8) & 255}.${n & 255}` });
   await emailField(page).fill(email);
   await page.getByRole('button', { name: 'إرسال رمز الدخول' }).click();
   await expect(codeField(page)).toBeFocused();

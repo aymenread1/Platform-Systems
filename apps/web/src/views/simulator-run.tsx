@@ -1,7 +1,6 @@
 import type { ScenarioDetail, ScenarioResult, ScenarioSubmit, StepResult } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { errorText } from '../lib/auth.ts';
-import { canSpeak, speak } from '../lib/placement.ts';
 import {
   checkStep,
   finalPayload,
@@ -14,6 +13,7 @@ import {
   simError,
   startRun,
 } from '../lib/scenarios.ts';
+import { canSpeak, speak } from '../lib/speech.ts';
 import { Score } from './simulator-score.tsx';
 
 type Step = ScenarioDetail['steps'][number];
