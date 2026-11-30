@@ -12,6 +12,7 @@ export const auditActionSchema = z.enum([
   'privacy.ack',
   'placement.submit',
   'quiz.submit',
+  'scenario.submit',
   'user.create',
   'user.update',
   'user.disable',

@@ -19,6 +19,7 @@ test('FR-22: the action list is fixed — sign-in, logout and privacy plus the l
     'auth.logout',
     'privacy.ack',
     'certificate.revoke',
+    'scenario.submit',
   ]) {
     assert.ok(auditActionSchema.safeParse(a).success, a);
   }

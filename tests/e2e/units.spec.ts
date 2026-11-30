@@ -87,6 +87,8 @@ test('FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-cle
   await expect(page.locator('.opt.right')).toHaveCount(0);
   await answer(page, 3);
   await expect(fb).toHaveText('3 من 3 إجابات صحيحة. أُضيفت الوحدة إلى المكتملة.');
+  // Focus (and its scroll) lands after the render; wait for it so axe runs at the top.
+  await expect(fb).toBeFocused();
   await expect(page.getByRole('button', { name: 'أعد المحاولة' })).toHaveCount(0);
   await accessibleAtTop(page);
   await shoot(page, 'units-passed');

@@ -7,7 +7,9 @@ import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
 import { registerPlacement } from './modules/placement/routes.ts';
 import { registerPrivacy } from './modules/privacy/routes.ts';
+import { registerScenarios } from './modules/scenarios/routes.ts';
 import { registerUnits } from './modules/units/routes.ts';
+import { registerVocab } from './modules/vocab/routes.ts';
 import { sendProblem } from './problem.ts';
 import { isApi, registerSecurity } from './security.ts';
 
@@ -64,6 +66,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     registerAudit(app, { sql: opts.sql });
     registerPlacement(app);
     registerUnits(app);
+    registerVocab(app);
+    registerScenarios(app);
   }
   return app;
 }

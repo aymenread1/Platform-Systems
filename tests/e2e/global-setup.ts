@@ -8,6 +8,9 @@ import { BANK_A, ensureContent, openDbs, prepare, reset, seed } from '../integra
 export const PLACEMENT_USERS = ['placement@bank-a.sa', 'placement2@bank-a.sa'] as const;
 /** T-09: trainees used only by the units specs. */
 export const UNITS_USERS = ['units@bank-a.sa', 'units2@bank-a.sa', 'units3@bank-a.sa'] as const;
+/** T-10 / T-11: trainees used only by the vocabulary and simulator specs. */
+export const VOCAB_USERS = ['vocab@bank-a.sa', 'vocab2@bank-a.sa'] as const;
+export const SIM_USERS = ['sim@bank-a.sa', 'sim2@bank-a.sa'] as const;
 
 export default async function globalSetup(): Promise<void> {
   const dbs = openDbs();
@@ -17,7 +20,7 @@ export default async function globalSetup(): Promise<void> {
     await seed(dbs, { acked: false });
     await withTenant(dbs.owner, BANK_A, async (tx) => {
       const [b] = await tx`select id from branches limit 1`;
-      for (const email of [...PLACEMENT_USERS, ...UNITS_USERS]) {
+      for (const email of [...PLACEMENT_USERS, ...UNITS_USERS, ...VOCAB_USERS, ...SIM_USERS]) {
         await tx`insert into users (tenant_id, email, full_name, role, branch_id)
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;
       }

@@ -12,7 +12,8 @@
   --teal-text: #167c7e;
   --lav: #f4effb;
   --lav-line: #dccff2;
-  --good: #1e8e5a;
+  /* darker than the prototype (#1e8e5a, 3.7:1) so text on --good-bg meets AA 4.5:1 */
+  --good: #17734a;
   --good-bg: #e6f5ec;
   /* darker than the prototype (#a86a00) so small text on --warn-bg meets AA 4.5:1 */
   --warn: #8a5700;

@@ -88,9 +88,10 @@ test('FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the train
   await expect(page.getByText('متدرّب', { exact: true })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'الوحدات' })).toHaveAttribute('aria-current', 'page');
 
-  await nav.getByRole('link', { name: 'المفردات' }).click();
-  await expect(page).toHaveURL(/#\/vocab$/);
-  await expect(page.getByRole('heading', { level: 2, name: 'المفردات' })).toBeFocused();
+  // A section a later task builds (T-12) still shows the placeholder.
+  await nav.getByRole('link', { name: 'العبارات' }).click();
+  await expect(page).toHaveURL(/#\/phrases$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'العبارات' })).toBeFocused();
   await expect(page.getByText('قريبًا', { exact: true })).toBeVisible();
   // Another role's page falls back to the trainee's home.
   await page.goto('/#/users');

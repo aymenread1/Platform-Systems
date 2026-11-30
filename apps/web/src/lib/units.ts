@@ -9,26 +9,8 @@ import {
   unitDetailSchema,
   unitListSchema,
 } from '@beh/shared';
-import { type ApiError, type FetchLike, type RequestOptions, request } from './api.ts';
+import { type ApiError, call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
-
-/** A shared Zod schema, seen only through its safeParse. */
-interface Parser<T> {
-  safeParse(data: unknown): { success: true; data: T } | { success: false };
-}
-
-/** Calls the API and validates the answer; a malformed answer counts as a server error. */
-async function call<T>(
-  path: string,
-  schema: Parser<T>,
-  opts: RequestOptions,
-  fetchImpl?: FetchLike,
-): Promise<Outcome<T>> {
-  const res = await request(path, opts, fetchImpl);
-  if (!res.ok) return res;
-  const out = schema.safeParse(res.data);
-  return out.success ? { ok: true, value: out.data } : { ok: false, error: { kind: 'server' } };
-}
 
 /** GET /learn/units: the units with the trainee's progress. */
 export const loadUnits = (fetchImpl?: FetchLike): Promise<Outcome<UnitList>> =>

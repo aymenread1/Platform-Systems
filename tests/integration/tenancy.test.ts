@@ -345,6 +345,49 @@ for (const table of ['quiz_attempts', 'unit_completions']) {
   });
 }
 
+// T-10 / FR-10 and T-11 / FR-11: vocabulary boxes and simulator attempts carry a bank. Attempts
+// are select/insert only (never changed or removed); a box may be updated, but only its `box` and
+// `reviewed_at` columns, so a row can never move to another user or bank.
+for (const [table, fr, columns] of [
+  ['vocab_boxes', 'FR-10', ['box', 'reviewed_at']],
+  ['scenario_attempts', 'FR-11', []],
+] as const) {
+  test(`FR-03/${fr}: ${table} — tenant_isolation pinned, RLS forced, minimal grants`, async () => {
+    const pols = await owner`
+      select policyname, cmd, permissive, roles::text[] as roles, qual, with_check from pg_policies
+      where schemaname = 'public' and tablename = ${table}`;
+    assert.deepEqual(
+      [...pols],
+      [
+        {
+          policyname: 'tenant_isolation',
+          cmd: 'ALL',
+          permissive: 'PERMISSIVE',
+          roles: ['public'],
+          qual: '(tenant_id = current_tenant_id())',
+          with_check: '(tenant_id = current_tenant_id())',
+        },
+      ],
+    );
+    const [rls] = await owner`select relrowsecurity, relforcerowsecurity from pg_class
+                              where oid = ${`public.${table}`}::regclass`;
+    assert.deepEqual(rls, { relrowsecurity: true, relforcerowsecurity: true });
+    const grants = await owner`select privilege_type from information_schema.role_table_grants
+      where table_name = ${table} and grantee = 'beh_app' order by privilege_type`;
+    assert.deepEqual(
+      grants.map((g) => g.privilege_type),
+      ['INSERT', 'SELECT'],
+    );
+    const updatable = await owner`select column_name from information_schema.column_privileges
+      where table_name = ${table} and grantee = 'beh_app' and privilege_type = 'UPDATE'
+      order by column_name`;
+    assert.deepEqual(
+      updatable.map((c) => c.column_name),
+      [...columns],
+    );
+  });
+}
+
 // Every extra policy widens what the app role can see, so the full set is pinned here and any new
 // one fails this test until it is reviewed. Login policies only ever match one email or one IP,
 // and apply only to the owner role that runs the SECURITY DEFINER auth functions, never beh_app.

@@ -38,7 +38,7 @@ export function classify(
 }
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
   body?: unknown;
   /**
    * A 401 here means the session ended (default). Sign-in calls set false: their 401 is a wrong
@@ -94,4 +94,22 @@ export async function request(
   );
   if (error.kind === 'unauthorized' && opts.session !== false) onUnauthorized();
   return { ok: false, error };
+}
+
+/** A shared Zod schema, seen only through its safeParse. */
+export interface Parser<T> {
+  safeParse(data: unknown): { success: true; data: T } | { success: false };
+}
+
+/** Calls the API and validates the answer; a malformed answer counts as a server error. */
+export async function call<T>(
+  path: string,
+  schema: Parser<T>,
+  opts: RequestOptions,
+  fetchImpl?: FetchLike,
+): Promise<{ ok: true; value: T } | { ok: false; error: ApiError }> {
+  const res = await request(path, opts, fetchImpl);
+  if (!res.ok) return res;
+  const out = schema.safeParse(res.data);
+  return out.success ? { ok: true, value: out.data } : { ok: false, error: { kind: 'server' } };
 }

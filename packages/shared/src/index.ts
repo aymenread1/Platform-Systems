@@ -78,6 +78,31 @@ export {
   type PrivacySection,
   privacyAckSchema,
 } from './privacy.ts';
+export {
+  type Grade,
+  gradeRun,
+  type KeyStep,
+  SCENARIO_MAX_STEPS,
+  SCENARIO_STALE,
+  type ScenarioDetail,
+  type ScenarioList,
+  type ScenarioPublicStep,
+  type ScenarioResult,
+  type ScenarioSubmit,
+  type ScenarioSummary,
+  type StepCheck,
+  type StepResult,
+  scenarioDetailSchema,
+  scenarioListSchema,
+  scenarioPercent,
+  scenarioPickSchema,
+  scenarioPublicStepSchema,
+  scenarioResultSchema,
+  scenarioSubmitSchema,
+  scenarioSummarySchema,
+  stepCheckSchema,
+  stepResultSchema,
+} from './scenarios.ts';
 export { tenantIdSchema, uuidSchema } from './tenant.ts';
 export {
   type Correction,
@@ -100,3 +125,17 @@ export {
   unitListSchema,
   unitSummarySchema,
 } from './units.ts';
+export {
+  type CardState,
+  nextBox,
+  pickNext,
+  VOCAB_MAX_BOX,
+  type VocabCard,
+  type VocabRate,
+  type VocabRateResult,
+  type VocabView,
+  vocabCardSchema,
+  vocabRateResultSchema,
+  vocabRateSchema,
+  vocabViewSchema,
+} from './vocab.ts';

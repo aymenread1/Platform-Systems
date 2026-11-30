@@ -35,6 +35,8 @@ function Soon() {
 const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
   placement: () => import('./placement.tsx').then((m) => m.Placement),
   units: () => import('./units.tsx').then((m) => m.Units),
+  vocab: () => import('./vocab.tsx').then((m) => m.Vocab),
+  sim: () => import('./simulator.tsx').then((m) => m.Simulator),
 };
 const loaded = new Map<string, ComponentType>();
 
