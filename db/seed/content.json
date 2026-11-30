@@ -1,0 +1,1994 @@
+[
+  {
+    "key": "unit:1",
+    "kind": "unit",
+    "parent": null,
+    "position": 1,
+    "body": {
+      "title_en": "First Impressions at the Counter",
+      "title_ar": "الانطباع الأول على الكاونتر",
+      "objectives_ar": "الاستقبال والتوديع، الطلب المهذب، مراعاة الفروق الثقافية"
+    }
+  },
+  {
+    "key": "unit:1/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:1",
+    "position": 1,
+    "body": {
+      "en": "Good morning. How can I help you today?",
+      "ar": "صباح الخير، كيف أستطيع مساعدتك اليوم؟"
+    }
+  },
+  {
+    "key": "unit:1/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:1",
+    "position": 2,
+    "body": {
+      "en": "Please take a seat. I'll be with you in a moment.",
+      "ar": "تفضل بالجلوس، سأكون معك خلال لحظة."
+    }
+  },
+  {
+    "key": "unit:1/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:1",
+    "position": 3,
+    "body": {
+      "en": "Could you spell your name for me, please?",
+      "ar": "هل يمكنك تهجئة اسمك من فضلك؟"
+    }
+  },
+  {
+    "key": "unit:1/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:1",
+    "position": 4,
+    "body": {
+      "en": "Is there anything else I can help you with?",
+      "ar": "هل هناك شيء آخر يمكنني مساعدتك فيه؟"
+    }
+  },
+  {
+    "key": "unit:1/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:1",
+    "position": 5,
+    "body": {
+      "en": "Thank you for banking with us. Have a nice day.",
+      "ar": "شكرًا لتعاملك معنا، يومك سعيد."
+    }
+  },
+  {
+    "key": "unit:1/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:1",
+    "position": 1,
+    "body": {
+      "text": "Which greeting is the most professional?",
+      "options": [
+        "Hey, what do you want?",
+        "Good morning. How can I help you today?",
+        "Yes? Next!"
+      ],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:1/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:1",
+    "position": 2,
+    "body": {
+      "text": "\"I'll be with you in a ___.\"",
+      "options": ["moment", "minute ago", "time"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:1/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:1",
+    "position": 3,
+    "body": {
+      "text": "Best way to close the conversation:",
+      "options": ["Bye.", "Is there anything else I can help you with?", "Finished?"],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:2",
+    "kind": "unit",
+    "parent": null,
+    "position": 2,
+    "body": {
+      "title_en": "Numbers, Money & Spelling",
+      "title_ar": "الأرقام والمبالغ والتهجئة",
+      "objectives_ar": "نطق المبالغ والتواريخ والأسعار، الأبجدية الصوتية، قراءة الآيبان"
+    }
+  },
+  {
+    "key": "unit:2/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:2",
+    "position": 1,
+    "body": {
+      "en": "That comes to two thousand, four hundred and fifty riyals.",
+      "ar": "المجموع ألفان وأربعمئة وخمسون ريالًا."
+    }
+  },
+  {
+    "key": "unit:2/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:2",
+    "position": 2,
+    "body": {
+      "en": "The rate is three point seven five.",
+      "ar": "السعر ثلاثة فاصلة سبعة خمسة."
+    }
+  },
+  {
+    "key": "unit:2/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:2",
+    "position": 3,
+    "body": {
+      "en": "Is that B for Bravo or D for Delta?",
+      "ar": "هل هو B كما في Bravo أم D كما في Delta؟"
+    }
+  },
+  {
+    "key": "unit:2/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:2",
+    "position": 4,
+    "body": {
+      "en": "Let me read your IBAN back to you.",
+      "ar": "دعني أقرأ لك رقم الآيبان للتأكيد."
+    }
+  },
+  {
+    "key": "unit:2/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:2",
+    "position": 5,
+    "body": {
+      "en": "The transfer will arrive on the fifteenth of March.",
+      "ar": "ستصل الحوالة في الخامس عشر من مارس."
+    }
+  },
+  {
+    "key": "unit:2/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:2",
+    "position": 1,
+    "body": {
+      "text": "How do we say 1,250 SAR?",
+      "options": [
+        "one thousand two hundred fifty",
+        "one thousand, two hundred and fifty riyals",
+        "twelve fifty thousand"
+      ],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:2/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:2",
+    "position": 2,
+    "body": {
+      "text": "\"3.75\" is read as:",
+      "options": ["three point seven five", "three comma seventy-five", "three and seventy five"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:2/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:2",
+    "position": 3,
+    "body": {
+      "text": "NATO alphabet for \"M\":",
+      "options": ["Mike", "Mary", "Mother"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:3",
+    "kind": "unit",
+    "parent": null,
+    "position": 3,
+    "body": {
+      "title_en": "Accounts & Onboarding",
+      "title_ar": "فتح الحساب ووثائق العميل",
+      "objectives_ar": "أنواع الحسابات، الوثائق المطلوبة، الحد الأدنى للرصيد"
+    }
+  },
+  {
+    "key": "unit:3/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:3",
+    "position": 1,
+    "body": {
+      "en": "May I see your passport and iqama, please?",
+      "ar": "هل يمكنني رؤية جوازك وإقامتك من فضلك؟"
+    }
+  },
+  {
+    "key": "unit:3/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:3",
+    "position": 2,
+    "body": {
+      "en": "A current account is for everyday spending.",
+      "ar": "الحساب الجاري للمصروفات اليومية."
+    }
+  },
+  {
+    "key": "unit:3/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:3",
+    "position": 3,
+    "body": {
+      "en": "Please fill in this form and sign here.",
+      "ar": "يرجى تعبئة هذا النموذج والتوقيع هنا."
+    }
+  },
+  {
+    "key": "unit:3/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:3",
+    "position": 4,
+    "body": {
+      "en": "There is no minimum balance on this account.",
+      "ar": "لا يوجد حد أدنى للرصيد في هذا الحساب."
+    }
+  },
+  {
+    "key": "unit:3/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:3",
+    "position": 5,
+    "body": {
+      "en": "Your account will be active within one working day.",
+      "ar": "سيُفعّل حسابك خلال يوم عمل واحد."
+    }
+  },
+  {
+    "key": "unit:3/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:3",
+    "position": 1,
+    "body": {
+      "text": "A savings account is NOT for:",
+      "options": ["everyday spending", "saving money", "earning profit"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:3/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:3",
+    "position": 2,
+    "body": {
+      "text": "\"Please ___ in this form.\"",
+      "options": ["fill", "full", "feel"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:3/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:3",
+    "position": 3,
+    "body": {
+      "text": "Which document proves residence for expats in KSA?",
+      "options": ["Iqama", "Boarding pass", "Business card"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:4",
+    "kind": "unit",
+    "parent": null,
+    "position": 4,
+    "body": {
+      "title_en": "Cash, FX & Remittances",
+      "title_ar": "النقد والصرف الأجنبي والحوالات",
+      "objectives_ar": "الإيداع والسحب، البيع والشراء والعمولة، الحوالات الدولية"
+    }
+  },
+  {
+    "key": "unit:4/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:4",
+    "position": 1,
+    "body": {
+      "en": "How much would you like to exchange today?",
+      "ar": "كم تود أن تصرف اليوم؟"
+    }
+  },
+  {
+    "key": "unit:4/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:4",
+    "position": 2,
+    "body": {
+      "en": "We buy US dollars at 3.74 riyals.",
+      "ar": "نشتري الدولار الأمريكي بسعر 3.74 ريال."
+    }
+  },
+  {
+    "key": "unit:4/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:4",
+    "position": 3,
+    "body": {
+      "en": "There's a fee of 15 riyals for this transfer.",
+      "ar": "هناك رسوم 15 ريالًا على هذه الحوالة."
+    }
+  },
+  {
+    "key": "unit:4/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:4",
+    "position": 4,
+    "body": {
+      "en": "Could you confirm the beneficiary's name and bank?",
+      "ar": "هل يمكنك تأكيد اسم المستفيد وبنكه؟"
+    }
+  },
+  {
+    "key": "unit:4/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:4",
+    "position": 5,
+    "body": {
+      "en": "International transfers usually take one to three working days.",
+      "ar": "تستغرق الحوالات الدولية عادةً من يوم إلى ثلاثة أيام عمل."
+    }
+  },
+  {
+    "key": "unit:4/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:4",
+    "position": 1,
+    "body": {
+      "text": "The person who receives a transfer is the:",
+      "options": ["beneficiary", "sender", "teller"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:4/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:4",
+    "position": 2,
+    "body": {
+      "text": "\"We ___ dollars at 3.74.\"",
+      "options": ["buy", "bought", "buys"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:4/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:4",
+    "position": 3,
+    "body": {
+      "text": "A SWIFT code identifies:",
+      "options": ["a bank", "a customer", "a currency"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:5",
+    "kind": "unit",
+    "parent": null,
+    "position": 5,
+    "body": {
+      "title_en": "Cards & Digital Banking",
+      "title_ar": "البطاقات والخدمات الرقمية",
+      "objectives_ar": "بطاقة مدى والبطاقات الائتمانية، التطبيق ورمز التحقق، إيقاف البطاقة"
+    }
+  },
+  {
+    "key": "unit:5/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:5",
+    "position": 1,
+    "body": {
+      "en": "I'll block your card right away.",
+      "ar": "سأوقف بطاقتك فورًا."
+    }
+  },
+  {
+    "key": "unit:5/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:5",
+    "position": 2,
+    "body": {
+      "en": "Never share your OTP with anyone.",
+      "ar": "لا تشارك رمز التحقق مع أي شخص."
+    }
+  },
+  {
+    "key": "unit:5/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:5",
+    "position": 3,
+    "body": {
+      "en": "You can reset your PIN in the mobile app.",
+      "ar": "يمكنك إعادة تعيين الرقم السري من التطبيق."
+    }
+  },
+  {
+    "key": "unit:5/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:5",
+    "position": 4,
+    "body": {
+      "en": "Your new card will be ready in five working days.",
+      "ar": "ستكون بطاقتك الجديدة جاهزة خلال خمسة أيام عمل."
+    }
+  },
+  {
+    "key": "unit:5/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:5",
+    "position": 5,
+    "body": {
+      "en": "Did the ATM keep your card?",
+      "ar": "هل احتفظ الصراف الآلي ببطاقتك؟"
+    }
+  },
+  {
+    "key": "unit:5/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:5",
+    "position": 1,
+    "body": {
+      "text": "A debit card takes money:",
+      "options": ["directly from your account", "from the bank's credit", "from another customer"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:5/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:5",
+    "position": 2,
+    "body": {
+      "text": "OTP stands for:",
+      "options": ["One-Time Password", "Online Transfer Process", "Open Teller Point"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:5/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:5",
+    "position": 3,
+    "body": {
+      "text": "Lost card? The teller should first:",
+      "options": ["block the card", "open a new account", "ask for a fee"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:6",
+    "kind": "unit",
+    "parent": null,
+    "position": 6,
+    "body": {
+      "title_en": "Financing & Islamic Banking",
+      "title_ar": "منتجات التمويل والمصرفية الإسلامية",
+      "objectives_ar": "المرابحة والإجارة والتورق والتكافل، شرح المنتج ببساطة"
+    }
+  },
+  {
+    "key": "unit:6/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:6",
+    "position": 1,
+    "body": {
+      "en": "Murabaha is a cost-plus sale: the bank buys the item and sells it to you at an agreed profit.",
+      "ar": "المرابحة بيع بالتكلفة مع ربح متفق عليه."
+    }
+  },
+  {
+    "key": "unit:6/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:6",
+    "position": 2,
+    "body": {
+      "en": "With Ijara, the bank owns the asset and leases it to you.",
+      "ar": "في الإجارة يملك البنك الأصل ويؤجره لك."
+    }
+  },
+  {
+    "key": "unit:6/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:6",
+    "position": 3,
+    "body": {
+      "en": "The profit rate is fixed for the whole term.",
+      "ar": "نسبة الربح ثابتة طوال المدة."
+    }
+  },
+  {
+    "key": "unit:6/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:6",
+    "position": 4,
+    "body": {
+      "en": "Your monthly instalment would be 1,850 riyals.",
+      "ar": "سيكون قسطك الشهري 1,850 ريالًا."
+    }
+  },
+  {
+    "key": "unit:6/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:6",
+    "position": 5,
+    "body": {
+      "en": "Takaful is cooperative insurance based on shared contributions.",
+      "ar": "التكافل تأمين تعاوني قائم على المساهمات المشتركة."
+    }
+  },
+  {
+    "key": "unit:6/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:6",
+    "position": 1,
+    "body": {
+      "text": "In Islamic banking we usually say \"profit rate\" instead of:",
+      "options": ["interest rate", "exchange rate", "tax rate"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:6/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:6",
+    "position": 2,
+    "body": {
+      "text": "\"p.a.\" means:",
+      "options": ["per annum", "per account", "payment advice"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:6/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:6",
+    "position": 3,
+    "body": {
+      "text": "Ijara is closest to:",
+      "options": ["leasing", "gambling", "a current account"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:7",
+    "kind": "unit",
+    "parent": null,
+    "position": 7,
+    "body": {
+      "title_en": "Compliance & Fraud Awareness",
+      "title_ar": "لغة الامتثال والتوعية بالاحتيال",
+      "objectives_ar": "أسئلة «اعرف عميلك»، مصدر الأموال، التحذير من الاحتيال، الرفض المهذب"
+    }
+  },
+  {
+    "key": "unit:7/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:7",
+    "position": 1,
+    "body": {
+      "en": "Could you tell me the source of these funds?",
+      "ar": "هل يمكنك إخباري بمصدر هذه الأموال؟"
+    }
+  },
+  {
+    "key": "unit:7/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:7",
+    "position": 2,
+    "body": {
+      "en": "For your security, we need to verify your identity.",
+      "ar": "لحمايتك، نحتاج إلى التحقق من هويتك."
+    }
+  },
+  {
+    "key": "unit:7/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:7",
+    "position": 3,
+    "body": {
+      "en": "The bank will never ask you to move money to a \"safe account\".",
+      "ar": "لن يطلب منك البنك أبدًا نقل أموالك إلى «حساب آمن»."
+    }
+  },
+  {
+    "key": "unit:7/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:7",
+    "position": 4,
+    "body": {
+      "en": "I'm afraid I can't process this without valid ID.",
+      "ar": "أعتذر، لا أستطيع تنفيذ ذلك دون هوية سارية."
+    }
+  },
+  {
+    "key": "unit:7/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:7",
+    "position": 5,
+    "body": {
+      "en": "I'd like to ask a few questions before we continue.",
+      "ar": "أود طرح بعض الأسئلة قبل أن نكمل."
+    }
+  },
+  {
+    "key": "unit:7/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:7",
+    "position": 1,
+    "body": {
+      "text": "KYC stands for:",
+      "options": ["Know Your Customer", "Keep Your Cash", "Key Yearly Check"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:7/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:7",
+    "position": 2,
+    "body": {
+      "text": "Most polite refusal:",
+      "options": [
+        "No ID, no service.",
+        "I'm afraid I can't process this without valid ID.",
+        "Go away."
+      ],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:7/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:7",
+    "position": 3,
+    "body": {
+      "text": "A caller asks for the customer's OTP. This is most likely:",
+      "options": ["a scam", "a normal check", "a promotion"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:8",
+    "kind": "unit",
+    "parent": null,
+    "position": 8,
+    "body": {
+      "title_en": "Complaints & Difficult Conversations",
+      "title_ar": "الشكاوى والمحادثات الصعبة",
+      "objectives_ar": "استمع – اعتذر – عالج – اشكر، التهدئة، الوعد الواقعي"
+    }
+  },
+  {
+    "key": "unit:8/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:8",
+    "position": 1,
+    "body": {
+      "en": "I'm really sorry about this. Let me look into it right now.",
+      "ar": "أعتذر حقًا عن ذلك، دعني أتحقق منه الآن."
+    }
+  },
+  {
+    "key": "unit:8/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:8",
+    "position": 2,
+    "body": {
+      "en": "I understand how frustrating this must be.",
+      "ar": "أتفهم مدى إزعاج هذا الأمر."
+    }
+  },
+  {
+    "key": "unit:8/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:8",
+    "position": 3,
+    "body": {
+      "en": "I'll raise a trace request and call you within 48 hours.",
+      "ar": "سأرفع طلب تتبع وأتصل بك خلال 48 ساعة."
+    }
+  },
+  {
+    "key": "unit:8/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:8",
+    "position": 4,
+    "body": {
+      "en": "Here is your complaint reference number.",
+      "ar": "هذا رقم مرجع شكواك."
+    }
+  },
+  {
+    "key": "unit:8/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:8",
+    "position": 5,
+    "body": {
+      "en": "Thank you for your patience.",
+      "ar": "شكرًا لصبرك."
+    }
+  },
+  {
+    "key": "unit:8/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:8",
+    "position": 1,
+    "body": {
+      "text": "First step with an angry customer:",
+      "options": ["Listen", "Argue", "Ignore"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:8/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:8",
+    "position": 2,
+    "body": {
+      "text": "Which promise is realistic?",
+      "options": [
+        "It will arrive in 5 minutes, I promise.",
+        "I'll call you within 48 hours with an update.",
+        "Don't worry about it."
+      ],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:8/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:8",
+    "position": 3,
+    "body": {
+      "text": "\"I understand how ___ this must be.\"",
+      "options": ["frustrating", "frustrated", "frustration"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:9",
+    "kind": "unit",
+    "parent": null,
+    "position": 9,
+    "body": {
+      "title_en": "Phone, Email & Writing",
+      "title_ar": "الهاتف والبريد الإلكتروني والمراسلات",
+      "objectives_ar": "إدارة المكالمة، بريد إلكتروني مهني، الرد على استفسار مكتوب"
+    }
+  },
+  {
+    "key": "unit:9/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:9",
+    "position": 1,
+    "body": {
+      "en": "Thank you for calling. You're speaking with Noura.",
+      "ar": "شكرًا لاتصالك، معك نورة."
+    }
+  },
+  {
+    "key": "unit:9/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:9",
+    "position": 2,
+    "body": {
+      "en": "Could you hold for a moment while I check?",
+      "ar": "هل يمكنك الانتظار لحظة بينما أتحقق؟"
+    }
+  },
+  {
+    "key": "unit:9/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:9",
+    "position": 3,
+    "body": {
+      "en": "Dear Mr Smith, thank you for your enquiry.",
+      "ar": "السيد سميث المحترم، شكرًا لاستفسارك."
+    }
+  },
+  {
+    "key": "unit:9/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:9",
+    "position": 4,
+    "body": {
+      "en": "Please find the requested statement attached.",
+      "ar": "تجد مرفقًا كشف الحساب المطلوب."
+    }
+  },
+  {
+    "key": "unit:9/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:9",
+    "position": 5,
+    "body": {
+      "en": "Kind regards,",
+      "ar": "مع أطيب التحيات،"
+    }
+  },
+  {
+    "key": "unit:9/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:9",
+    "position": 1,
+    "body": {
+      "text": "Professional email opening:",
+      "options": ["Hi buddy", "Dear Mr Smith,", "Yo"],
+      "correct": 1,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:9/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:9",
+    "position": 2,
+    "body": {
+      "text": "\"Please find the statement ___.\"",
+      "options": ["attached", "attach", "attaching"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:9/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:9",
+    "position": 3,
+    "body": {
+      "text": "On the phone, before checking information say:",
+      "options": ["Could you hold for a moment?", "Wait.", "Bye."],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:10",
+    "kind": "unit",
+    "parent": null,
+    "position": 10,
+    "body": {
+      "title_en": "Relationship & Product Conversations",
+      "title_ar": "العلاقة مع العميل وعرض المنتجات",
+      "objectives_ar": "اكتشاف الاحتياج، العرض المسؤول، الاجتماعات مع عملاء الشركات"
+    }
+  },
+  {
+    "key": "unit:10/phrase:1",
+    "kind": "phrase",
+    "parent": "unit:10",
+    "position": 1,
+    "body": {
+      "en": "What are you hoping to achieve with your savings?",
+      "ar": "ما الذي تأمل تحقيقه بمدخراتك؟"
+    }
+  },
+  {
+    "key": "unit:10/phrase:2",
+    "kind": "phrase",
+    "parent": "unit:10",
+    "position": 2,
+    "body": {
+      "en": "Based on what you've told me, this account may suit you.",
+      "ar": "بناءً على ما ذكرته، قد يناسبك هذا الحساب."
+    }
+  },
+  {
+    "key": "unit:10/phrase:3",
+    "kind": "phrase",
+    "parent": "unit:10",
+    "position": 3,
+    "body": {
+      "en": "Let me explain the fees and conditions clearly.",
+      "ar": "دعني أوضح لك الرسوم والشروط بوضوح."
+    }
+  },
+  {
+    "key": "unit:10/phrase:4",
+    "kind": "phrase",
+    "parent": "unit:10",
+    "position": 4,
+    "body": {
+      "en": "Would you like some time to think about it?",
+      "ar": "هل تود بعض الوقت للتفكير؟"
+    }
+  },
+  {
+    "key": "unit:10/phrase:5",
+    "kind": "phrase",
+    "parent": "unit:10",
+    "position": 5,
+    "body": {
+      "en": "I'll send you a summary by email.",
+      "ar": "سأرسل لك ملخصًا عبر البريد الإلكتروني."
+    }
+  },
+  {
+    "key": "unit:10/quiz:1",
+    "kind": "quiz_q",
+    "parent": "unit:10",
+    "position": 1,
+    "body": {
+      "text": "Responsible selling means:",
+      "options": [
+        "explaining fees and conditions clearly",
+        "pushing the most expensive product",
+        "hiding the conditions"
+      ],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:10/quiz:2",
+    "kind": "quiz_q",
+    "parent": "unit:10",
+    "position": 2,
+    "body": {
+      "text": "A good discovery question:",
+      "options": ["What are you hoping to achieve?", "Sign here now.", "Do you want it or not?"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "unit:10/quiz:3",
+    "kind": "quiz_q",
+    "parent": "unit:10",
+    "position": 3,
+    "body": {
+      "text": "\"Based on what you've told me, this may ___ you.\"",
+      "options": ["suit", "suite", "sweet"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "term:1",
+    "kind": "term",
+    "parent": null,
+    "position": 1,
+    "body": {
+      "term": "account holder",
+      "ar": "صاحب الحساب",
+      "definition": "The person who owns the account."
+    }
+  },
+  {
+    "key": "term:2",
+    "kind": "term",
+    "parent": null,
+    "position": 2,
+    "body": {
+      "term": "balance",
+      "ar": "الرصيد",
+      "definition": "The amount of money in an account."
+    }
+  },
+  {
+    "key": "term:3",
+    "kind": "term",
+    "parent": null,
+    "position": 3,
+    "body": {
+      "term": "deposit",
+      "ar": "إيداع",
+      "definition": "Money put into an account."
+    }
+  },
+  {
+    "key": "term:4",
+    "kind": "term",
+    "parent": null,
+    "position": 4,
+    "body": {
+      "term": "withdrawal",
+      "ar": "سحب",
+      "definition": "Money taken out of an account."
+    }
+  },
+  {
+    "key": "term:5",
+    "kind": "term",
+    "parent": null,
+    "position": 5,
+    "body": {
+      "term": "overdraft",
+      "ar": "سحب على المكشوف",
+      "definition": "Spending more than the account balance."
+    }
+  },
+  {
+    "key": "term:6",
+    "kind": "term",
+    "parent": null,
+    "position": 6,
+    "body": {
+      "term": "IBAN",
+      "ar": "رقم الحساب المصرفي الدولي",
+      "definition": "International Bank Account Number."
+    }
+  },
+  {
+    "key": "term:7",
+    "kind": "term",
+    "parent": null,
+    "position": 7,
+    "body": {
+      "term": "SWIFT code",
+      "ar": "رمز سويفت",
+      "definition": "A code that identifies a bank internationally."
+    }
+  },
+  {
+    "key": "term:8",
+    "kind": "term",
+    "parent": null,
+    "position": 8,
+    "body": {
+      "term": "exchange rate",
+      "ar": "سعر الصرف",
+      "definition": "The price of one currency in another."
+    }
+  },
+  {
+    "key": "term:9",
+    "kind": "term",
+    "parent": null,
+    "position": 9,
+    "body": {
+      "term": "remittance",
+      "ar": "حوالة مالية",
+      "definition": "Money sent to another person, often abroad."
+    }
+  },
+  {
+    "key": "term:10",
+    "kind": "term",
+    "parent": null,
+    "position": 10,
+    "body": {
+      "term": "beneficiary",
+      "ar": "المستفيد",
+      "definition": "The person who receives the money."
+    }
+  },
+  {
+    "key": "term:11",
+    "kind": "term",
+    "parent": null,
+    "position": 11,
+    "body": {
+      "term": "statement",
+      "ar": "كشف حساب",
+      "definition": "A record of account transactions."
+    }
+  },
+  {
+    "key": "term:12",
+    "kind": "term",
+    "parent": null,
+    "position": 12,
+    "body": {
+      "term": "standing order",
+      "ar": "أمر مستديم",
+      "definition": "A regular fixed payment set by the customer."
+    }
+  },
+  {
+    "key": "term:13",
+    "kind": "term",
+    "parent": null,
+    "position": 13,
+    "body": {
+      "term": "debit card",
+      "ar": "بطاقة خصم",
+      "definition": "A card that takes money directly from the account."
+    }
+  },
+  {
+    "key": "term:14",
+    "kind": "term",
+    "parent": null,
+    "position": 14,
+    "body": {
+      "term": "credit limit",
+      "ar": "الحد الائتماني",
+      "definition": "The maximum amount you can borrow on a card."
+    }
+  },
+  {
+    "key": "term:15",
+    "kind": "term",
+    "parent": null,
+    "position": 15,
+    "body": {
+      "term": "PIN",
+      "ar": "الرقم السري",
+      "definition": "Personal Identification Number."
+    }
+  },
+  {
+    "key": "term:16",
+    "kind": "term",
+    "parent": null,
+    "position": 16,
+    "body": {
+      "term": "OTP",
+      "ar": "رمز التحقق لمرة واحدة",
+      "definition": "One-Time Password sent to confirm a transaction."
+    }
+  },
+  {
+    "key": "term:17",
+    "kind": "term",
+    "parent": null,
+    "position": 17,
+    "body": {
+      "term": "KYC",
+      "ar": "اعرف عميلك",
+      "definition": "Know Your Customer: checking who the customer is."
+    }
+  },
+  {
+    "key": "term:18",
+    "kind": "term",
+    "parent": null,
+    "position": 18,
+    "body": {
+      "term": "AML",
+      "ar": "مكافحة غسل الأموال",
+      "definition": "Anti-Money Laundering."
+    }
+  },
+  {
+    "key": "term:19",
+    "kind": "term",
+    "parent": null,
+    "position": 19,
+    "body": {
+      "term": "source of funds",
+      "ar": "مصدر الأموال",
+      "definition": "Where the customer's money came from."
+    }
+  },
+  {
+    "key": "term:20",
+    "kind": "term",
+    "parent": null,
+    "position": 20,
+    "body": {
+      "term": "Murabaha",
+      "ar": "المرابحة",
+      "definition": "A cost-plus sale with an agreed profit."
+    }
+  },
+  {
+    "key": "term:21",
+    "kind": "term",
+    "parent": null,
+    "position": 21,
+    "body": {
+      "term": "Ijara",
+      "ar": "الإجارة",
+      "definition": "A lease: the bank owns the asset and rents it out."
+    }
+  },
+  {
+    "key": "term:22",
+    "kind": "term",
+    "parent": null,
+    "position": 22,
+    "body": {
+      "term": "Tawarruq",
+      "ar": "التورق",
+      "definition": "Buying a commodity on credit and selling it for cash."
+    }
+  },
+  {
+    "key": "term:23",
+    "kind": "term",
+    "parent": null,
+    "position": 23,
+    "body": {
+      "term": "Takaful",
+      "ar": "التكافل",
+      "definition": "Cooperative insurance based on shared contributions."
+    }
+  },
+  {
+    "key": "term:24",
+    "kind": "term",
+    "parent": null,
+    "position": 24,
+    "body": {
+      "term": "profit rate",
+      "ar": "نسبة الربح",
+      "definition": "The return in Islamic financing products."
+    }
+  },
+  {
+    "key": "term:25",
+    "kind": "term",
+    "parent": null,
+    "position": 25,
+    "body": {
+      "term": "instalment",
+      "ar": "قسط",
+      "definition": "A regular part-payment of a loan or financing."
+    }
+  },
+  {
+    "key": "term:26",
+    "kind": "term",
+    "parent": null,
+    "position": 26,
+    "body": {
+      "term": "p.a.",
+      "ar": "سنويًا",
+      "definition": "Per annum: for each year."
+    }
+  },
+  {
+    "key": "term:27",
+    "kind": "term",
+    "parent": null,
+    "position": 27,
+    "body": {
+      "term": "dormant account",
+      "ar": "حساب خامل",
+      "definition": "An account with no activity for a long time."
+    }
+  },
+  {
+    "key": "term:28",
+    "kind": "term",
+    "parent": null,
+    "position": 28,
+    "body": {
+      "term": "chargeback",
+      "ar": "استرداد مبلغ العملية",
+      "definition": "Reversing a card payment after a dispute."
+    }
+  },
+  {
+    "key": "term:29",
+    "kind": "term",
+    "parent": null,
+    "position": 29,
+    "body": {
+      "term": "escalate",
+      "ar": "تصعيد",
+      "definition": "Pass a problem to a more senior person."
+    }
+  },
+  {
+    "key": "term:30",
+    "kind": "term",
+    "parent": null,
+    "position": 30,
+    "body": {
+      "term": "verify",
+      "ar": "يتحقق",
+      "definition": "To check that something is true or correct."
+    }
+  },
+  {
+    "key": "placement:1",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 1,
+    "body": {
+      "text": "Could you ___ me your passport, please?",
+      "options": ["show", "showing", "shows", "to show"],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "placement:2",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 2,
+    "body": {
+      "text": "\"Deposit\" means to:",
+      "options": [
+        "put money into an account",
+        "take money out",
+        "borrow money",
+        "close an account"
+      ],
+      "correct": 0,
+      "weight": 1
+    }
+  },
+  {
+    "key": "placement:3",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 3,
+    "body": {
+      "text": "The customer ___ waiting for twenty minutes.",
+      "options": ["has been", "have been", "is been", "was be"],
+      "correct": 0,
+      "weight": 2
+    }
+  },
+  {
+    "key": "placement:4",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 4,
+    "body": {
+      "text": "If you ___ your card, call us immediately.",
+      "options": ["lose", "will lose", "lost", "losing"],
+      "correct": 0,
+      "weight": 2
+    }
+  },
+  {
+    "key": "placement:5",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 5,
+    "body": {
+      "text": "\"p.a.\" on an offer means:",
+      "options": ["per annum", "per account", "payment advice", "personal allowance"],
+      "correct": 0,
+      "weight": 2
+    }
+  },
+  {
+    "key": "placement:6",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 6,
+    "body": {
+      "text": "Which reply is the most polite?",
+      "options": [
+        "No ID, no transaction.",
+        "You must give ID.",
+        "I'm afraid I can't process this without a valid ID.",
+        "Give me your ID."
+      ],
+      "correct": 2,
+      "weight": 2
+    }
+  },
+  {
+    "key": "placement:7",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 7,
+    "body": {
+      "text": "LISTEN: What is the minimum balance?",
+      "options": ["1,500 riyals", "15,000 riyals", "1,050 riyals", "5,000 riyals"],
+      "correct": 0,
+      "weight": 2,
+      "listen": "The minimum balance for this account is one thousand five hundred riyals."
+    }
+  },
+  {
+    "key": "placement:8",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 8,
+    "body": {
+      "text": "An \"overdraft\" is when you:",
+      "options": [
+        "spend more than your balance",
+        "save every month",
+        "change currency",
+        "close your card"
+      ],
+      "correct": 0,
+      "weight": 2
+    }
+  },
+  {
+    "key": "placement:9",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 9,
+    "body": {
+      "text": "Your transfer ___ within two working days.",
+      "options": ["will be processed", "will process", "is processing", "processed"],
+      "correct": 0,
+      "weight": 3
+    }
+  },
+  {
+    "key": "placement:10",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 10,
+    "body": {
+      "text": "The bank must verify the ___ of funds.",
+      "options": ["source", "sauce", "resource", "course"],
+      "correct": 0,
+      "weight": 3
+    }
+  },
+  {
+    "key": "placement:11",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 11,
+    "body": {
+      "text": "We regret to inform you that your application has been ___.",
+      "options": ["declined", "declining", "decline", "declines"],
+      "correct": 0,
+      "weight": 3
+    }
+  },
+  {
+    "key": "placement:12",
+    "kind": "placement_q",
+    "parent": null,
+    "position": 12,
+    "body": {
+      "text": "Had I known about the fee, I ___ a different account.",
+      "options": ["would have chosen", "would choose", "will choose", "chose"],
+      "correct": 0,
+      "weight": 3
+    }
+  },
+  {
+    "key": "scenario:fx",
+    "kind": "scenario",
+    "parent": null,
+    "position": 1,
+    "body": {
+      "slug": "fx",
+      "title_en": "Currency exchange",
+      "title_ar": "سائح يصرف عملة",
+      "level": "B1"
+    }
+  },
+  {
+    "key": "scenario:fx/step:1",
+    "kind": "step",
+    "parent": "scenario:fx",
+    "position": 1,
+    "body": {
+      "prompt": "Hi, I'd like to change some US dollars into riyals.",
+      "options": [
+        {
+          "id": "023f97c1-0fd4-5065-9879-7482ded36326",
+          "text": "Certainly. How much would you like to exchange today?",
+          "grade": 2,
+          "feedback_ar": "ترحيب مهذب وسؤال واضح."
+        },
+        {
+          "id": "eea8ff92-a354-5e60-aac9-27866468df54",
+          "text": "OK. How much?",
+          "grade": 1,
+          "feedback_ar": "صحيح لكنه مقتضب؛ أضف عبارة ترحيب."
+        },
+        {
+          "id": "f1f122e8-2d08-5f2a-b554-60e9a8e15e35",
+          "text": "We don't do that here.",
+          "grade": 0,
+          "feedback_ar": "رفض دون مساعدة أو توجيه."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fx/step:2",
+    "kind": "step",
+    "parent": "scenario:fx",
+    "position": 2,
+    "body": {
+      "prompt": "About five hundred dollars. What's your rate?",
+      "options": [
+        {
+          "id": "3680775b-37bc-55a1-8bfe-405d5a17d151",
+          "text": "It's around three point seven.",
+          "grade": 1,
+          "feedback_ar": "غير دقيق؛ اذكر السعر والمبلغ النهائي."
+        },
+        {
+          "id": "58dc7807-8c45-5315-8f8d-5b2d93fbcd22",
+          "text": "Today we buy dollars at 3.74, so you'll receive 1,870 riyals.",
+          "grade": 2,
+          "feedback_ar": "دقيق: السعر والمبلغ المحسوب (500 × 3.74)."
+        },
+        {
+          "id": "0d7b603e-a6ce-5e52-99df-db06181f0242",
+          "text": "The rate is good, don't worry.",
+          "grade": 0,
+          "feedback_ar": "لا يعطي معلومة؛ العميل يحتاج رقمًا."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fx/step:3",
+    "kind": "step",
+    "parent": "scenario:fx",
+    "position": 3,
+    "body": {
+      "prompt": "Is there a commission?",
+      "options": [
+        {
+          "id": "695a3bcd-656b-50f7-afa7-3e54589ebcb2",
+          "text": "Maybe, I'm not sure.",
+          "grade": 0,
+          "feedback_ar": "لا تخمّن؛ تحقق ثم أجب."
+        },
+        {
+          "id": "7057fec4-3083-5e1d-9512-9c075648ceea",
+          "text": "Yes, small.",
+          "grade": 1,
+          "feedback_ar": "اذكر المبلغ بوضوح."
+        },
+        {
+          "id": "351f5ae8-09a5-596b-8c68-7b21884bc233",
+          "text": "There's a flat fee of 15 riyals, shown on your receipt.",
+          "grade": 2,
+          "feedback_ar": "شفافية في الرسوم بلغة واضحة."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fx/step:4",
+    "kind": "step",
+    "parent": "scenario:fx",
+    "position": 4,
+    "body": {
+      "prompt": "Great. Do you need anything from me?",
+      "options": [
+        {
+          "id": "b91facef-11b2-5da2-b05c-031a5b078c0a",
+          "text": "Yes, may I see your passport, please? It's required for currency exchange.",
+          "grade": 2,
+          "feedback_ar": "طلب الهوية بأدب مع ذكر السبب."
+        },
+        {
+          "id": "a8f4b6d3-9e5e-5667-b1cd-0c232bfbbad7",
+          "text": "Passport.",
+          "grade": 1,
+          "feedback_ar": "صحيح لكنه جاف."
+        },
+        {
+          "id": "513ce9d7-47ba-5504-88f1-0eaba5dd98d2",
+          "text": "No, nothing.",
+          "grade": 0,
+          "feedback_ar": "إغفال متطلب التحقق من الهوية."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:acct",
+    "kind": "scenario",
+    "parent": null,
+    "position": 2,
+    "body": {
+      "slug": "acct",
+      "title_en": "Opening an account",
+      "title_ar": "مقيم يفتح حسابًا",
+      "level": "B1"
+    }
+  },
+  {
+    "key": "scenario:acct/step:1",
+    "kind": "step",
+    "parent": "scenario:acct",
+    "position": 1,
+    "body": {
+      "prompt": "Good morning. I've just moved to Riyadh and I want to open an account.",
+      "options": [
+        {
+          "id": "516d4bd2-4c12-5720-9cb7-42d8c4a36814",
+          "text": "Come back later.",
+          "grade": 0,
+          "feedback_ar": "لا يقدم خدمة."
+        },
+        {
+          "id": "4dcbf658-dbb1-5adc-97ee-e6a26b159a75",
+          "text": "Welcome to Riyadh! I'd be happy to help. Do you have your iqama with you?",
+          "grade": 2,
+          "feedback_ar": "ترحيب شخصي وطلب الوثيقة المطلوبة."
+        },
+        {
+          "id": "495ae391-7819-5683-8d46-91ba3942f51c",
+          "text": "You need iqama.",
+          "grade": 1,
+          "feedback_ar": "صحيح لكنه مقتضب."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:acct/step:2",
+    "kind": "step",
+    "parent": "scenario:acct",
+    "position": 2,
+    "body": {
+      "prompt": "Yes, here it is. What types of accounts do you have?",
+      "options": [
+        {
+          "id": "4ce2b5c1-0996-5012-bbaa-f1c2ffc211b3",
+          "text": "Many types, just choose.",
+          "grade": 0,
+          "feedback_ar": "لا يساعد العميل على الاختيار."
+        },
+        {
+          "id": "06e55092-1d35-5b4e-80af-6a85b893ca3c",
+          "text": "Current and savings.",
+          "grade": 1,
+          "feedback_ar": "ناقص؛ اشرح الفرق."
+        },
+        {
+          "id": "30ea09e9-f871-5e00-b7e8-58867dd3055a",
+          "text": "We have a current account for everyday spending and a savings account that earns profit. Which suits you better?",
+          "grade": 2,
+          "feedback_ar": "شرح بسيط وسؤال لاكتشاف الاحتياج."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:acct/step:3",
+    "kind": "step",
+    "parent": "scenario:acct",
+    "position": 3,
+    "body": {
+      "prompt": "Is there a minimum balance?",
+      "options": [
+        {
+          "id": "5a208dd5-3648-5197-9dee-256627da53d1",
+          "text": "There's no minimum balance on the current account; the savings account needs 3,000 riyals to earn profit.",
+          "grade": 2,
+          "feedback_ar": "إجابة دقيقة لكل نوع (مثال تدريبي)."
+        },
+        {
+          "id": "0eba55e0-dc3b-5787-8e16-6d249a797769",
+          "text": "I think no.",
+          "grade": 0,
+          "feedback_ar": "لا تخمّن."
+        },
+        {
+          "id": "e96d0ae7-b1e8-5277-bbbe-01d037273c5b",
+          "text": "No minimum for current account.",
+          "grade": 1,
+          "feedback_ar": "صحيح جزئيًا."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:acct/step:4",
+    "kind": "step",
+    "parent": "scenario:acct",
+    "position": 4,
+    "body": {
+      "prompt": "Can I get a debit card today?",
+      "options": [
+        {
+          "id": "87818853-d29e-5c57-b7b9-5d7d614eab3f",
+          "text": "No.",
+          "grade": 0,
+          "feedback_ar": "رفض دون بديل."
+        },
+        {
+          "id": "13d9c124-8beb-5106-b3ee-2f87922b7e12",
+          "text": "Your mada card will be ready in about five working days, and you can use the app as soon as the account is active.",
+          "grade": 2,
+          "feedback_ar": "مدة واقعية وبديل فوري."
+        },
+        {
+          "id": "21a615f1-96cc-5a05-8e37-8cace7df356c",
+          "text": "Card comes later.",
+          "grade": 1,
+          "feedback_ar": "غير محدد."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:cmp",
+    "kind": "scenario",
+    "parent": null,
+    "position": 3,
+    "body": {
+      "slug": "cmp",
+      "title_en": "Angry customer",
+      "title_ar": "عميل غاضب من تأخر حوالة",
+      "level": "B2"
+    }
+  },
+  {
+    "key": "scenario:cmp/step:1",
+    "kind": "step",
+    "parent": "scenario:cmp",
+    "position": 1,
+    "body": {
+      "prompt": "This is the third time I've come here! My transfer still hasn't arrived!",
+      "options": [
+        {
+          "id": "731db965-e1bc-571f-9ad2-5b8e4d59be14",
+          "text": "Calm down, please.",
+          "grade": 0,
+          "feedback_ar": "يزيد التوتر غالبًا."
+        },
+        {
+          "id": "d1232732-9b0f-5dc8-9b2d-43881d50f37e",
+          "text": "I'm really sorry about this. Let me check the status of your transfer right now.",
+          "grade": 2,
+          "feedback_ar": "اعتذار وإجراء فوري."
+        },
+        {
+          "id": "d6315b74-5523-58ce-a04f-95475f88a7d6",
+          "text": "What's your reference number?",
+          "grade": 1,
+          "feedback_ar": "إجراء صحيح دون تعاطف."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:cmp/step:2",
+    "kind": "step",
+    "parent": "scenario:cmp",
+    "position": 2,
+    "body": {
+      "prompt": "Nobody told me anything last time.",
+      "options": [
+        {
+          "id": "5a0678bd-b057-549e-9710-b33b4ee3fd9c",
+          "text": "I understand how frustrating that is. Could you give me the transfer reference so I can track it?",
+          "grade": 2,
+          "feedback_ar": "تعاطف ثم طلب محدد."
+        },
+        {
+          "id": "fc9ddbd1-03cc-5957-8fe2-5c4f2da03efd",
+          "text": "The other staff made a mistake.",
+          "grade": 0,
+          "feedback_ar": "لا تلُم الزملاء أمام العميل."
+        },
+        {
+          "id": "38bc43f7-a370-598a-9dd8-ab535fd21193",
+          "text": "Give me the reference.",
+          "grade": 1,
+          "feedback_ar": "مباشر أكثر من اللازم."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:cmp/step:3",
+    "kind": "step",
+    "parent": "scenario:cmp",
+    "position": 3,
+    "body": {
+      "prompt": "So where is my money?",
+      "options": [
+        {
+          "id": "3633eabe-78c7-5fd5-a56d-7f390f65c58e",
+          "text": "It will arrive soon, I promise.",
+          "grade": 0,
+          "feedback_ar": "وعد غير واقعي."
+        },
+        {
+          "id": "74cd76e2-596d-57d7-8940-0c794a5dc6db",
+          "text": "It's still pending.",
+          "grade": 1,
+          "feedback_ar": "معلومة دون خطوة تالية."
+        },
+        {
+          "id": "4f8088e7-f756-57fa-a54e-4dbf0777a52e",
+          "text": "It's with the intermediary bank. I'll raise a trace request today and call you within 48 hours.",
+          "grade": 2,
+          "feedback_ar": "معلومة وخطوة ووعد واقعي."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:cmp/step:4",
+    "kind": "step",
+    "parent": "scenario:cmp",
+    "position": 4,
+    "body": {
+      "prompt": "Fine. But I want to make a formal complaint.",
+      "options": [
+        {
+          "id": "43ed3241-694f-562f-84bd-e4482ad2cbc2",
+          "text": "Of course. I'll register it now and give you a complaint reference number.",
+          "grade": 2,
+          "feedback_ar": "احترام حق العميل في الشكوى."
+        },
+        {
+          "id": "e142daa4-5512-5b96-bcbd-52960c808b1a",
+          "text": "You don't need to complain.",
+          "grade": 0,
+          "feedback_ar": "لا تمنع العميل من الشكوى."
+        },
+        {
+          "id": "8503c99a-be9b-51c8-a93b-30c3acf5535d",
+          "text": "OK, fill this form.",
+          "grade": 1,
+          "feedback_ar": "صحيح لكن دون توضيح."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fraud",
+    "kind": "scenario",
+    "parent": null,
+    "position": 4,
+    "body": {
+      "slug": "fraud",
+      "title_en": "Possible scam",
+      "title_ar": "عميل قد يكون ضحية احتيال",
+      "level": "B2"
+    }
+  },
+  {
+    "key": "scenario:fraud/step:1",
+    "kind": "step",
+    "parent": "scenario:fraud",
+    "position": 1,
+    "body": {
+      "prompt": "I need to transfer 40,000 riyals urgently. Someone from the bank called me.",
+      "options": [
+        {
+          "id": "58f2827c-1e83-5f95-9b65-fc6b60fc328e",
+          "text": "Sure, I'll do it now.",
+          "grade": 0,
+          "feedback_ar": "تجاهل مؤشر احتيال واضح."
+        },
+        {
+          "id": "c0768e56-dff8-50aa-a430-59a79b3d4ea6",
+          "text": "I'll help you, but first, may I ask who called you and what they asked you to do?",
+          "grade": 2,
+          "feedback_ar": "هدوء وأسئلة استيضاح."
+        },
+        {
+          "id": "2f646e7b-0701-5627-a770-75e270c82d33",
+          "text": "Why so much money?",
+          "grade": 1,
+          "feedback_ar": "سؤال مشروع بصيغة غير مهذبة."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fraud/step:2",
+    "kind": "step",
+    "parent": "scenario:fraud",
+    "position": 2,
+    "body": {
+      "prompt": "He said my account will be frozen unless I move the money to a \"safe account\".",
+      "options": [
+        {
+          "id": "d85c0554-e6a4-51da-9f1d-ad8b62f9b01f",
+          "text": "That sounds strange.",
+          "grade": 1,
+          "feedback_ar": "صحيح لكن وضّح الخطر."
+        },
+        {
+          "id": "2b47c4e7-fc46-5788-82e4-8a06f90c555e",
+          "text": "Then hurry up.",
+          "grade": 0,
+          "feedback_ar": "يعرّض العميل للخسارة."
+        },
+        {
+          "id": "422def26-8cb3-5aff-a244-e4b07fd703fe",
+          "text": "I'm concerned this may be a scam. The bank never asks customers to move money to a safe account.",
+          "grade": 2,
+          "feedback_ar": "تحذير واضح ومعلومة صحيحة."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fraud/step:3",
+    "kind": "step",
+    "parent": "scenario:fraud",
+    "position": 3,
+    "body": {
+      "prompt": "But he knew my name and my card number!",
+      "options": [
+        {
+          "id": "f8c435c7-440b-512b-9268-071a3de4ce50",
+          "text": "Fraudsters often have some personal details. Please never share your OTP or PIN with anyone.",
+          "grade": 2,
+          "feedback_ar": "شرح وتوعية عملية."
+        },
+        {
+          "id": "2b1df695-9d21-5c30-9f4b-3583e331dd04",
+          "text": "Then he's probably real.",
+          "grade": 0,
+          "feedback_ar": "يعزز الاحتيال."
+        },
+        {
+          "id": "0d2effdf-ce7d-5851-93cd-3f4572be385e",
+          "text": "Maybe your data leaked.",
+          "grade": 1,
+          "feedback_ar": "لا يقدم نصيحة."
+        }
+      ]
+    }
+  },
+  {
+    "key": "scenario:fraud/step:4",
+    "kind": "step",
+    "parent": "scenario:fraud",
+    "position": 4,
+    "body": {
+      "prompt": "What should I do now?",
+      "options": [
+        {
+          "id": "5a8b34b6-d26c-59b3-b93c-9e60718e45c1",
+          "text": "Call the police.",
+          "grade": 1,
+          "feedback_ar": "ناقص؛ ابدأ بحماية الحساب."
+        },
+        {
+          "id": "9c5b5f9f-07c0-5599-b3af-2d985561ad4c",
+          "text": "Let's not make the transfer. I'll block your card, issue a new one and report this to our fraud team now.",
+          "grade": 2,
+          "feedback_ar": "إجراءات حماية فورية."
+        },
+        {
+          "id": "14a97d89-c44b-5b80-8815-104a86685089",
+          "text": "Do what you want.",
+          "grade": 0,
+          "feedback_ar": "تخلٍّ عن مسؤولية حماية العميل."
+        }
+      ]
+    }
+  }
+]

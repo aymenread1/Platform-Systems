@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { PRIVACY_VERSION } from '@beh/shared';
 import postgres, { type TransactionSql } from 'postgres';
+import { readSeed, seedContent } from '../../apps/server/src/db/content-seed.ts';
 import { migrate } from '../../apps/server/src/db/migrate.ts';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
 
@@ -161,4 +162,12 @@ export async function countRows(dbs: Dbs, table: string): Promise<number> {
     (tx) => tx`select count(*)::int as n from ${tx(table)}`,
   );
   return Number(r?.n);
+}
+
+/**
+ * T-07: makes sure the global content (FR-24 seed) is in the test database. `reset` never touches
+ * content, so this is cheap after the first call (every item already exists: O(n) no-op inserts).
+ */
+export async function ensureContent({ owner }: Dbs): Promise<number> {
+  return seedContent(owner, await readSeed());
 }
