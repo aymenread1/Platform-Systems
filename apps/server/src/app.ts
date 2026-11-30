@@ -13,6 +13,7 @@ import { registerPhrases } from './modules/phrases/routes.ts';
 import { PhraseIndex } from './modules/phrases/service.ts';
 import { registerPlacement } from './modules/placement/routes.ts';
 import { registerPrivacy } from './modules/privacy/routes.ts';
+import { registerReports } from './modules/reports/routes.ts';
 import { registerScenarios } from './modules/scenarios/routes.ts';
 import { registerTenants } from './modules/tenants/routes.ts';
 import { registerUnits } from './modules/units/routes.ts';
@@ -86,6 +87,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     const phrases = new PhraseIndex();
     registerPhrases(app, phrases);
     registerHome(app, phrases);
+    registerReports(app);
   }
   return app;
 }

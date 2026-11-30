@@ -1,0 +1,127 @@
+/* FR-15 / FR-16 dashboard and reports. Loaded with the views' chunk; reuses .card, .kpi, .items,
+   .pill and .filters from admin.css and home.css. */
+.reports h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.report-filters {
+  margin: 0;
+  border: 1px solid var(--line);
+}
+.report-filters legend {
+  font-weight: 700;
+  padding-inline: 4px;
+}
+.report-filters .field-err,
+.report-filters .hint {
+  margin: 0;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+.kpis .kpi {
+  margin: 0;
+}
+.kpi.warn .n {
+  color: var(--warn);
+}
+.levels {
+  width: 100%;
+  border-collapse: collapse;
+}
+.levels caption {
+  caption-side: top;
+  text-align: start;
+  margin-bottom: 8px;
+}
+.levels th,
+.levels td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.levels thead {
+  font-size: 14px;
+  color: var(--muted);
+}
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar {
+  inline-size: 100%;
+  max-inline-size: 260px;
+  block-size: 12px;
+}
+/* Bars grow from the reading start (the right edge in Arabic). */
+[dir="rtl"] .bar {
+  transform: scaleX(-1);
+}
+.bar-n {
+  min-inline-size: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.item.lag {
+  border-inline-start: 4px solid var(--warn);
+}
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.table-wrap:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.trainees {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.trainees th,
+.trainees td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.trainees tbody th {
+  font-weight: 700;
+}
+.trainees tbody th bdi {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+}
+.trainees thead th {
+  padding: 0;
+  white-space: nowrap;
+  background: var(--lav);
+}
+.trainees thead th:last-child {
+  padding: 8px 10px;
+}
+.sort {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.sort:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: -3px;
+}
+.reports .pager .btn {
+  min-width: 88px;
+}

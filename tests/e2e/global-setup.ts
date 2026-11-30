@@ -12,6 +12,7 @@ import {
   reset,
   seed,
 } from '../integration/helpers.ts';
+import { seedReports } from './reports-seed.ts';
 
 export const PLACEMENT_USERS = ['placement@bank-a.sa', 'placement2@bank-a.sa'] as const;
 /** T-09: trainees used only by the units specs. */
@@ -55,6 +56,8 @@ export default async function globalSetup(): Promise<void> {
       values (${BANK_B}, ${IMPORT_ADMIN}, 'مسؤول الاستيراد', 'bank_admin')`,
     );
     await ensureContent(dbs);
+    // T-17 / T-18: the report specs' bank (needs the content above).
+    await seedReports(dbs);
   } finally {
     await dbs.db.end();
     await dbs.owner.end();
