@@ -132,6 +132,7 @@ export interface NewAttempt {
   maxPoints: number;
   score: number;
   idemKey: string;
+  runId: string;
   at: Date;
 }
 
@@ -139,10 +140,10 @@ export async function insertAttempt(tx: TransactionSql, a: NewAttempt): Promise<
   // INSERT … RETURNING yields exactly one row or throws.
   const rows = await tx<AttemptRow[]>`
     insert into scenario_attempts (tenant_id, user_id, scenario_id, scenario_version, picks,
-                                   points, max_points, score, idem_key, created_at)
+                                   points, max_points, score, idem_key, run_id, created_at)
     values (${a.tenantId}, ${a.userId}, ${a.scenarioId}, ${a.scenarioVersion},
             ${JSON.stringify(a.picks)}::text::jsonb, ${a.points}, ${a.maxPoints}, ${a.score},
-            ${a.idemKey}, ${a.at})
+            ${a.idemKey}, ${a.runId}, ${a.at})
     returning ${tx.unsafe(COLUMNS)}`;
   return rows[0] as AttemptRow;
 }

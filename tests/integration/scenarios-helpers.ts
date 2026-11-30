@@ -8,8 +8,9 @@ import { cookie } from './placement-helpers.ts';
 
 export const URL_LIST = '/api/v1/learn/scenarios';
 export const urlScenario = (id: string) => `/api/v1/learn/scenarios/${id}`;
-export const urlCheck = (id: string, stepId: string) =>
-  `/api/v1/learn/scenarios/${id}/steps/${stepId}/check`;
+export const urlRuns = (id: string) => `/api/v1/learn/scenarios/${id}/runs`;
+export const urlCheck = (id: string, runId: string, stepId: string) =>
+  `/api/v1/learn/scenarios/${id}/runs/${runId}/steps/${stepId}/check`;
 export const urlSubmit = (id: string) => `/api/v1/learn/scenarios/${id}/attempts`;
 
 export interface StepKey {
@@ -69,7 +70,7 @@ export function run(s: ScenarioKey, grades: readonly Grade[]) {
   }));
 }
 
-export const body = (picks: unknown, idemKey: unknown = randomUUID()) => ({ idemKey, picks });
+export const body = (runId: unknown, idemKey: unknown = randomUUID()) => ({ idemKey, runId });
 
 export function get(server: FastifyInstance, url: string, token?: string) {
   return server.inject({ method: 'GET', url, headers: cookie(token) });
@@ -96,13 +97,82 @@ export const submit = (
   p: unknown,
 ) => post(server, token, urlSubmit(id), p);
 
+/** Starts a run of `sc`; returns its id (asserts 201). */
+export async function startRun(server: FastifyInstance, token: string, sc: ScenarioKey) {
+  const res = await post(server, token, urlRuns(sc.id), {});
+  if (res.statusCode !== 201) throw new Error(`start run: ${res.statusCode} ${res.body}`);
+  return String(res.json().runId);
+}
+
+/** Checks one step of a run with the option of `grade`. */
+export const checkGrade = (
+  server: FastifyInstance,
+  token: string,
+  sc: ScenarioKey,
+  runId: string,
+  i: number,
+  grade: Grade,
+) => {
+  const st = sc.steps[i] as StepKey;
+  return post(server, token, urlCheck(sc.id, runId, st.id), { optionId: st.byGrade[grade] });
+};
+
+/**
+ * A whole run through the API: start, check every step with the given grades (cycled), and
+ * return the run id ready to submit.
+ */
+export async function play(
+  server: FastifyInstance,
+  token: string,
+  sc: ScenarioKey,
+  grades: readonly Grade[],
+): Promise<string> {
+  const runId = await startRun(server, token, sc);
+  for (const [i] of sc.steps.entries()) {
+    const res = await checkGrade(server, token, sc, runId, i, grades[i % grades.length] as Grade);
+    if (res.statusCode !== 200) throw new Error(`check: ${res.statusCode} ${res.body}`);
+  }
+  return runId;
+}
+
+/** Plays and submits a run; returns the submission's response. */
+export async function playAndSubmit(
+  server: FastifyInstance,
+  token: string,
+  sc: ScenarioKey,
+  grades: readonly Grade[],
+  idemKey: string = randomUUID(),
+) {
+  const runId = await play(server, token, sc, grades);
+  return submit(server, token, sc.id, body(runId, idemKey));
+}
+
+/** Run and pick rows as the owner, RLS lifted. */
+export function runRows(dbs: h.Dbs) {
+  return h.unrestricted(
+    dbs,
+    ['scenario_runs'],
+    (tx) => tx`select id, tenant_id, user_id, scenario_id, steps, status from scenario_runs
+               order by created_at, id`,
+  );
+}
+
+export function pickRows(dbs: h.Dbs) {
+  return h.unrestricted(
+    dbs,
+    ['scenario_run_picks'],
+    (tx) => tx`select tenant_id, run_id, step_id, step_version, option_id, grade
+               from scenario_run_picks order by created_at`,
+  );
+}
+
 /** Attempt rows as the owner, RLS lifted (to count what really was stored). */
 export function attemptRows(dbs: h.Dbs) {
   return h.unrestricted(
     dbs,
     ['scenario_attempts'],
     (tx) => tx`select id, tenant_id, user_id, scenario_id, scenario_version, picks, points,
-                      max_points, score::float8 as score, idem_key, created_at
+                      max_points, score::float8 as score, idem_key, run_id, created_at
                from scenario_attempts order by created_at, id`,
   );
 }

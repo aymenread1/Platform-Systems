@@ -8,7 +8,15 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
-import { type Grade, SCENARIO_STALE, scenarioListSchema, scenarioResultSchema } from '@beh/shared';
+import {
+  FEEDBACK_UNAVAILABLE,
+  type Grade,
+  SCENARIO_PICK_FROZEN,
+  SCENARIO_RUN_CLOSED,
+  SCENARIO_STALE,
+  scenarioListSchema,
+  scenarioResultSchema,
+} from '@beh/shared';
 import fc from 'fast-check';
 import type { FastifyInstance } from 'fastify';
 import * as h from './helpers.ts';
@@ -52,8 +60,7 @@ function oracle(points: number, steps: number): number {
 
 async function submitGrades(token: string, sc: s.ScenarioKey, grades: Grade[], key = randomUUID()) {
   clock.now += 10;
-  const res = await s.submit(server, token, sc.id, s.body(s.run(sc, grades), key));
-  return res;
+  return s.playAndSubmit(server, token, sc, grades, key);
 }
 
 async function rowOf(token: string, id = fx.id) {
@@ -140,13 +147,12 @@ test('FR-11: property — 0 ≤ percent ≤ 100 and improving one pick never low
   );
 });
 
-test('FR-11: concurrency — 10 parallel submissions with one idemKey → exactly one row', async () => {
+test('FR-11: concurrency — 10 parallel submissions of one run with one idemKey → one row', async () => {
   const token = await newTrainee();
   const key = randomUUID();
+  const runId = await s.play(server, token, fx, [2, 1]);
   const res = await Promise.all(
-    Array.from({ length: 10 }, () =>
-      s.submit(server, token, fx.id, s.body(s.run(fx, [2, 1]), key)),
-    ),
+    Array.from({ length: 10 }, () => s.submit(server, token, fx.id, s.body(runId, key))),
   );
   assert.deepEqual(
     res.map((r) => r.statusCode).sort(),
@@ -155,9 +161,31 @@ test('FR-11: concurrency — 10 parallel submissions with one idemKey → exactl
   assert.equal(new Set(res.map((r) => r.json().id)).size, 1);
   assert.equal((await s.attemptRows(dbs)).length, 1);
   assert.equal((await s.auditRows(dbs)).length, 1);
+  // Another key cannot grade the same run twice.
+  const second = await s.submit(server, token, fx.id, s.body(runId));
+  assert.equal(second.statusCode, 409);
+  assert.equal(second.json().type, SCENARIO_RUN_CLOSED);
 });
 
-test('FR-11: stress — 200 concurrent submissions of 100 trainees in two banks', async () => {
+test('FR-11: concurrency — 10 parallel checks of one step with different options → exactly one frozen', async () => {
+  const token = await newTrainee();
+  const runId = await s.startRun(server, token, fx);
+  const grades: Grade[] = Array.from({ length: 10 }, (_, i) => (i % 3) as Grade);
+  const res = await Promise.all(grades.map((g) => s.checkGrade(server, token, fx, runId, 0, g)));
+  const picks = await s.pickRows(dbs);
+  assert.equal(picks.length, 1);
+  const frozen = picks[0]?.option_id;
+  const ok = res.filter((r) => r.statusCode === 200);
+  assert.ok(ok.length >= 1);
+  assert.ok(ok.every((r) => r.json().optionId === frozen));
+  const refused = res.filter((r) => r.statusCode !== 200);
+  assert.ok(refused.every((r) => r.statusCode === 409 && r.json().type === SCENARIO_PICK_FROZEN));
+  // Every request for the frozen option succeeded; every other one was refused.
+  const st = fx.steps[0] as s.StepKey;
+  assert.equal(ok.length, grades.filter((g) => st.byGrade[g] === frozen).length);
+});
+
+test('FR-11: stress — 200 concurrent runs (start, 4 checks, submit) of 100 trainees in two banks', async () => {
   const a = await p.addTrainees(dbs, h.BANK_A, 50);
   const b = await p.addTrainees(dbs, h.BANK_B, 50);
   const users = [...a.map((id) => [id, h.BANK_A]), ...b.map((id) => [id, h.BANK_B])];
@@ -167,10 +195,11 @@ test('FR-11: stress — 200 concurrent submissions of 100 trainees in two banks'
     ),
   );
   const started = performance.now();
+  // Each trainee plays two different scenarios at once (one open run per scenario).
   const res = await Promise.all(
     [...tokens, ...tokens].map((t, i) => {
-      const sc = all[i % 4] as s.ScenarioKey;
-      return s.submit(server, t, sc.id, s.body(s.run(sc, [(i % 3) as Grade])));
+      const sc = all[i < tokens.length ? 0 : 2] as s.ScenarioKey;
+      return s.playAndSubmit(server, t, sc, [(i % 3) as Grade]);
     }),
   );
   const ms = performance.now() - started;
@@ -180,16 +209,16 @@ test('FR-11: stress — 200 concurrent submissions of 100 trainees in two banks'
   assert.equal(rows.length, 200);
   const bankOf = new Map(users.map(([id, bank]) => [String(id), String(bank)]));
   assert.ok(rows.every((r) => bankOf.get(String(r.user_id)) === r.tenant_id));
+  assert.equal((await s.pickRows(dbs)).length, 800);
   assert.equal((await s.auditRows(dbs)).length, 200);
-  assert.ok(ms < 30_000, `200 submissions took ${Math.round(ms)} ms`);
+  assert.ok(ms < 60_000, `200 runs took ${Math.round(ms)} ms`);
 });
 
-test('FR-11: a republished step → 409 stale on check and submit; old attempt replays unchanged', async () => {
+test('FR-11: runs pin step versions; a vanished version → 409 stale on check and submit, replay 200', async () => {
   const token = await newTrainee();
   const key = randomUUID();
-  const first = await submitGrades(token, fx, [2, 2, 2, 2], key);
-  assert.equal(first.statusCode, 201);
   const st = fx.steps[3] as s.StepKey;
+  const pinned = await s.play(server, token, { ...fx, steps: fx.steps.slice(0, 3) }, [2]);
   const [cur] = await dbs.owner`select body from content_versions
                                 where item_id = ${st.id} and status = 'published'`;
   const options = cur?.body.options.map((o: { grade: number }) => ({ ...o, grade: 2 - o.grade }));
@@ -199,23 +228,40 @@ test('FR-11: a republished step → 409 stale on check and submit; old attempt r
     await dbs.owner`insert into content_versions (item_id, version, status, body)
                     values (${st.id}, ${st.version + 1}, 'published',
                             ${dbs.owner.json({ ...cur?.body, options })})`;
-    const stale = await submitGrades(token, fx, [2, 2, 2, 2]);
+    // The open run is graded on the version it started with (grades not flipped).
+    assert.equal((await s.checkGrade(server, token, fx, pinned, 3, 2)).json().grade, 2);
+    const first = await s.submit(server, token, fx.id, s.body(pinned, key));
+    assert.equal(first.statusCode, 201);
+    assert.equal(first.json().percent, 100);
+    // A new run is bound to the new version: the old excellent option is now wrong.
+    const fresh = (await s.scenarioKeys(dbs))[0] as s.ScenarioKey;
+    const later = await s.playAndSubmit(server, token, fresh, [2]);
+    assert.equal(later.json().percent, 100);
+    assert.equal(later.json().steps[3].optionId, fresh.steps[3]?.byGrade[2]);
+    assert.notEqual(fresh.steps[3]?.byGrade[2], st.byGrade[2]);
+    // Both versions vanish (only possible for the owner, bypassing the guard).
+    const [peer] = await p.addTrainees(dbs, h.BANK_A, 1);
+    const token2 = await h.insertSession(dbs, { id: String(peer), bank: h.BANK_A }, clock.now);
+    const half = await s.play(server, token2, { ...fresh, steps: fresh.steps.slice(0, 3) }, [2]);
+    const full = await s.play(server, token, fresh, [2]);
+    await dbs.owner.begin(async (tx) => {
+      await tx`alter table content_versions disable trigger content_versions_guard`;
+      await tx`update content_versions set status = 'draft' where item_id = ${st.id}`;
+      await tx`alter table content_versions enable trigger content_versions_guard`;
+    });
+    const check = await s.checkGrade(server, token2, fresh, half, 3, 2);
+    assert.equal(check.statusCode, 409);
+    assert.equal(check.json().type, SCENARIO_STALE);
+    const stale = await s.submit(server, token, fx.id, s.body(full));
     assert.equal(stale.statusCode, 409);
     assert.equal(stale.json().type, SCENARIO_STALE);
-    const check = await s.post(server, token, s.urlCheck(fx.id, st.id), {
-      version: st.version,
-      optionId: st.byGrade[2],
-    });
-    assert.equal(check.statusCode, 409);
-    const fresh = (await s.scenarioKeys(dbs))[0] as s.ScenarioKey;
-    const res = scenarioResultSchema.parse((await submitGrades(token, fresh, [2, 2, 2, 2])).json());
-    assert.equal(res.percent, 100);
-    // The replay of the first key still shows the grades and feedback it was graded with.
-    const replay = await submitGrades(token, fx, [0], key);
+    // The replay of a stored attempt never fails: the missing feedback becomes a notice.
+    const replay = await s.submit(server, token, fx.id, s.body(randomUUID(), key));
     assert.equal(replay.statusCode, 200);
-    assert.deepEqual(replay.json(), first.json());
-    const old = (await s.attemptRows(dbs)).find((r) => r.id === first.json().id);
-    assert.equal(old?.picks[3].version, st.version);
+    const r = scenarioResultSchema.parse(replay.json());
+    assert.equal(r.percent, 100);
+    assert.equal(r.steps[3]?.feedback_ar, FEEDBACK_UNAVAILABLE);
+    assert.deepEqual(r.steps.slice(0, 3), first.json().steps.slice(0, 3));
   } finally {
     await dbs.owner.begin(async (tx) => {
       await tx`alter table content_versions disable trigger content_versions_guard`;

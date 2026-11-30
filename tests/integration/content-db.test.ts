@@ -27,7 +27,7 @@ test('FR-24: seeding twice gives identical rows (full table dumps) and adds noth
   // Attempts, completions (T-09), vocabulary boxes and simulator attempts (T-10, T-11) reference
   // content items, so they go too (test database only).
   await owner`truncate content_versions, content_items, quiz_attempts, unit_completions,
-                       vocab_boxes, scenario_attempts`;
+                       vocab_boxes, scenario_attempts, scenario_run_picks, scenario_runs`;
   const items = await readSeed();
   assert.equal(await seedContent(owner, items), items.length);
   const first = await dump(owner);

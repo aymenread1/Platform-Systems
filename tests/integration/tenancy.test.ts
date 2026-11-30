@@ -351,6 +351,8 @@ for (const table of ['quiz_attempts', 'unit_completions']) {
 for (const [table, fr, columns] of [
   ['vocab_boxes', 'FR-10', ['box', 'reviewed_at']],
   ['scenario_attempts', 'FR-11', []],
+  ['scenario_runs', 'FR-11', ['status']],
+  ['scenario_run_picks', 'FR-11', []],
 ] as const) {
   test(`FR-03/${fr}: ${table} — tenant_isolation pinned, RLS forced, minimal grants`, async () => {
     const pols = await owner`

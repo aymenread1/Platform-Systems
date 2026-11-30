@@ -64,42 +64,44 @@
 | unit_completions                | tenant_id, user_id, unit_id, attempt_id, completed_at                                                                                                                                                                                                                                                     | PK(user_id, unit_id)                                                                                                                                                                 |
 | vocab_boxes                     | tenant_id, user_id, term_id, box smallint, reviewed_at (T-10: كسر التعادل في اختيار البطاقة التالية)                                                                                                                                                                                                      | PK(user_id, term_id), CHECK(box BETWEEN 0 AND 3)                                                                                                                                     |
 | scenario_attempts               | id, tenant_id, user_id, scenario_id, scenario_version, picks jsonb (خطوة، نسخة، خيار، درجة), points, max_points, score numeric(5,2), idem_key, created_at                                                                                                                                                 | INDEX(tenant_id, user_id)                                                                                                                                                            |
+| scenario_runs                   | id, tenant_id, user_id, scenario_id, scenario_version, steps jsonb (خطوة، نسخة), status (open/abandoned/submitted), created_at                                                                                                                                                                            | فهرس فريد جزئي: جولة مفتوحة واحدة لكل (user_id, scenario_id)، والجولة المغلقة لا تتغير (trigger)                                                                                      |
+| scenario_run_picks              | tenant_id, run_id, step_id, step_version, option_id, grade, created_at                                                                                                                                                                                                                                    | PK(run_id, step_id): اختيار واحد لكل خطوة، ولا UPDATE ولا DELETE                                                                                                                       |
 | final_attempts                  | id, tenant_id, user_id, question_ids uuid[], started_at, deadline_at, submitted_at, score numeric(5,2), level                                                                                                                                                                                             | INDEX(tenant_id, user_id)                                                                                                                                                            |
 | certificates                    | id, tenant_id, user_id, program, serial, verify_token_hash, holder_name, level, issued_at, revoked_at, revoke_reason                                                                                                                                                                                      | UNIQUE(user_id, program), UNIQUE(serial), UNIQUE(verify_token_hash)                                                                                                                  |
 | audit_log                       | id bigserial, tenant_id NULL, actor_id, action, target, ip inet, at, meta jsonb                                                                                                                                                                                                                           | INDEX(tenant_id, at). صلاحية INSERT فقط لدور التطبيق                                                                                                                                  |
 
 ## نقاط الواجهة البرمجية (`/api/v1`)
 
-| Method       | Path                                                                               | الصلاحية                      |
-| ------------ | ---------------------------------------------------------------------------------- | ---------------------------- |
-| POST         | /auth/otp/request                                                                  | عام (مع حد للطلبات)          |
-| POST         | /auth/otp/verify                                                                   | عام (مع حد للطلبات)          |
-| POST         | /auth/logout                                                                       | أي مستخدم مسجل               |
-| GET          | /me                                                                                | أي مستخدم مسجل               |
-| POST         | /me/privacy-ack                                                                    | أي مستخدم مسجل               |
-| GET          | /learn/home                                                                        | trainee                      |
-| GET / POST   | /learn/placement · /learn/placement/attempts                                       | trainee                      |
-| GET          | /learn/units · /learn/units/:id                                                    | trainee                      |
-| POST         | /learn/units/:id/quiz-attempts                                                     | trainee                      |
-| GET / PUT    | /learn/vocab · /learn/vocab/:termId                                                | trainee                      |
-| GET / POST   | /learn/scenarios · /learn/scenarios/:id · /learn/scenarios/:id/attempts            | trainee                      |
-| POST         | /learn/scenarios/:id/steps/:stepId/check (درجة وتعليق الخيار المختار فقط، دون حفظ) | trainee                      |
-| POST         | /learn/final/start · /learn/final/:attemptId/submit                                | trainee                      |
-| GET          | /learn/phrases?q=&unit=                                                            | trainee, manager, bank_admin |
-| GET          | /learn/certificate · /learn/certificate.pdf                                        | trainee                      |
-| GET          | /reports/summary?branch=&from=&to=                                                 | manager (فروعه), bank_admin  |
-| GET          | /reports/trainees?…                                                                | manager (فروعه), bank_admin  |
-| GET          | /reports/export?format=xlsx\|pdf&…                                                 | manager (فروعه), bank_admin  |
-| CRUD         | /admin/branches                                                                    | bank_admin                   |
-| CRUD         | /admin/users                                                                       | bank_admin                   |
-| POST         | /admin/imports (رفع ومعاينة) · /admin/imports/:id/commit                           | bank_admin                   |
-| POST         | /admin/users/:id/final-reset                                                       | bank_admin                   |
-| POST         | /admin/certificates/:id/revoke                                                     | bank_admin                   |
-| GET / DELETE | /admin/users/:id/data-export · /admin/users/:id (إخفاء الهوية)                     | bank_admin                   |
-| CRUD         | /platform/tenants                                                                  | platform_admin               |
-| CRUD         | /platform/content/:kind · POST /platform/content/publish                           | platform_admin               |
-| GET          | /platform/audit                                                                    | platform_admin               |
-| GET          | /verify/:token (HTML، خارج /api)                                                   | عام (مع حد للطلبات)          |
+| Method       | Path                                                                                                                                          | الصلاحية                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| POST         | /auth/otp/request                                                                                                                             | عام (مع حد للطلبات)          |
+| POST         | /auth/otp/verify                                                                                                                              | عام (مع حد للطلبات)          |
+| POST         | /auth/logout                                                                                                                                  | أي مستخدم مسجل               |
+| GET          | /me                                                                                                                                           | أي مستخدم مسجل               |
+| POST         | /me/privacy-ack                                                                                                                               | أي مستخدم مسجل               |
+| GET          | /learn/home                                                                                                                                   | trainee                      |
+| GET / POST   | /learn/placement · /learn/placement/attempts                                                                                                  | trainee                      |
+| GET          | /learn/units · /learn/units/:id                                                                                                               | trainee                      |
+| POST         | /learn/units/:id/quiz-attempts                                                                                                                | trainee                      |
+| GET / PUT    | /learn/vocab · /learn/vocab/:termId                                                                                                           | trainee                      |
+| GET / POST   | /learn/scenarios · /learn/scenarios/:id · /learn/scenarios/:id/attempts                                                                       | trainee                      |
+| POST         | /learn/scenarios/:id/runs · /learn/scenarios/:id/runs/:runId/steps/:stepId/check (يحفظ الاختيار قبل إظهار درجته، مرة واحدة لكل خطوة؛ ADR-0006) | trainee                      |
+| POST         | /learn/final/start · /learn/final/:attemptId/submit                                                                                           | trainee                      |
+| GET          | /learn/phrases?q=&unit=                                                                                                                       | trainee, manager, bank_admin |
+| GET          | /learn/certificate · /learn/certificate.pdf                                                                                                   | trainee                      |
+| GET          | /reports/summary?branch=&from=&to=                                                                                                            | manager (فروعه), bank_admin  |
+| GET          | /reports/trainees?…                                                                                                                           | manager (فروعه), bank_admin  |
+| GET          | /reports/export?format=xlsx\|pdf&…                                                                                                            | manager (فروعه), bank_admin  |
+| CRUD         | /admin/branches                                                                                                                               | bank_admin                   |
+| CRUD         | /admin/users                                                                                                                                  | bank_admin                   |
+| POST         | /admin/imports (رفع ومعاينة) · /admin/imports/:id/commit                                                                                      | bank_admin                   |
+| POST         | /admin/users/:id/final-reset                                                                                                                  | bank_admin                   |
+| POST         | /admin/certificates/:id/revoke                                                                                                                | bank_admin                   |
+| GET / DELETE | /admin/users/:id/data-export · /admin/users/:id (إخفاء الهوية)                                                                                | bank_admin                   |
+| CRUD         | /platform/tenants                                                                                                                             | platform_admin               |
+| CRUD         | /platform/content/:kind · POST /platform/content/publish                                                                                      | platform_admin               |
+| GET          | /platform/audit                                                                                                                               | platform_admin               |
+| GET          | /verify/:token (HTML، خارج /api)                                                                                                              | عام (مع حد للطلبات)          |
 
 ## نموذج التهديدات (STRIDE مختصر)
 

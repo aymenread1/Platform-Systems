@@ -1,13 +1,15 @@
 // T-11 / FR-11 (UI): the simulator client — API calls against a fake fetch (valid, leaky or
-// malformed answers → server, HTTP errors), grouping by level, the run (record, final payload as
-// a decision table, plus a property: the payload exists exactly when every earlier step is
-// answered), the verdict thresholds (BVA 59/60, 84/85) and error handling.
+// malformed answers → server, HTTP errors), grouping by level, the play (record, the submission
+// body as a decision table, plus a property: the body exists exactly when every step is checked
+// and never carries picks), the verdict thresholds (BVA 59/60, 84/85) and error handling.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  SCENARIO_RUN_CLOSED,
   SCENARIO_STALE,
   type ScenarioDetail,
   type ScenarioResult,
+  type ScenarioRun,
   type ScenarioSummary,
 } from '@beh/shared';
 import fc from 'fast-check';
@@ -15,16 +17,17 @@ import type { FetchLike } from '../../apps/web/src/lib/api.ts';
 import {
   byLevel,
   checkStep,
-  finalPayload,
   GRADE_CLASS,
   GRADE_TEXT,
   loadScenario,
   loadScenarios,
+  openRun,
   record,
   sendRun,
   simError,
-  startRun,
+  startPlay,
   stepIndex,
+  submitBody,
   verdict,
 } from '../../apps/web/src/lib/scenarios.ts';
 
@@ -59,6 +62,8 @@ const fb = (i: number) => ({
   grade: 2 as const,
   feedback_ar: 'ممتاز',
 });
+const RUN_ID = ID(98);
+const RUN: ScenarioRun = { runId: RUN_ID, scenarioId: ID(1), steps: [step(0), step(1), step(2)] };
 const RESULT: ScenarioResult = {
   id: KEY,
   scenarioId: ID(1),
@@ -95,13 +100,30 @@ test('FR-11: API calls — URLs, methods, bodies; leaky or malformed answers →
     ok: false,
     error: { kind: 'server' },
   });
+  const open = fake(201, RUN);
+  const o = await openRun(ID(1), open.fetchImpl);
+  assert.ok(o.ok && o.value.runId === RUN_ID);
+  assert.equal(open.calls[0]?.url, `/api/v1/learn/scenarios/${ID(1)}/runs`);
+  assert.equal(open.calls[0]?.init.method, 'POST');
+  const leakyRun = {
+    ...RUN,
+    steps: [{ ...step(0), options: [{ id: ID(20), text: 'x', grade: 2 }] }],
+  };
+  assert.deepEqual(await openRun(ID(1), fake(201, leakyRun).fetchImpl), {
+    ok: false,
+    error: { kind: 'server' },
+  });
   const check = fake(200, fb(0));
-  const c = await checkStep(ID(1), ID(10), { version: 1, optionId: ID(20) }, check.fetchImpl);
+  const c = await checkStep(ID(1), RUN_ID, ID(10), ID(20), check.fetchImpl);
   assert.ok(c.ok && c.value.grade === 2);
-  assert.equal(check.calls[0]?.url, `/api/v1/learn/scenarios/${ID(1)}/steps/${ID(10)}/check`);
+  assert.equal(
+    check.calls[0]?.url,
+    `/api/v1/learn/scenarios/${ID(1)}/runs/${RUN_ID}/steps/${ID(10)}/check`,
+  );
   assert.equal(check.calls[0]?.init.method, 'POST');
+  assert.deepEqual(JSON.parse(String(check.calls[0]?.init.body)), { optionId: ID(20) });
   const post = fake(201, RESULT);
-  const body = { idemKey: KEY, picks: [{ stepId: ID(10), version: 1, optionId: ID(20) }] };
+  const body = { idemKey: KEY, runId: RUN_ID };
   const r = await sendRun(ID(1), body, post.fetchImpl);
   assert.ok(r.ok && r.value.percent === 100);
   assert.equal(post.calls[0]?.url, `/api/v1/learn/scenarios/${ID(1)}/attempts`);
@@ -126,33 +148,27 @@ test('FR-11: byLevel — A2 → C1 order, empty levels left out, order inside a 
   assert.deepEqual(byLevel([]), []);
 });
 
-test('FR-11: run — record each checked step; final payload only on the last step', () => {
-  let run = startRun(KEY);
-  assert.equal(stepIndex(run), 0);
-  // Decision table: payload exists only when exactly steps − 1 picks are recorded.
-  assert.equal(finalPayload(DETAIL, run, ID(24)), null);
-  run = record(run, DETAIL.steps[0] as ScenarioDetail['steps'][number], fb(0));
-  assert.equal(finalPayload(DETAIL, run, ID(24)), null);
-  run = record(run, DETAIL.steps[1] as ScenarioDetail['steps'][number], fb(1));
-  assert.equal(stepIndex(run), 2);
-  assert.deepEqual(finalPayload(DETAIL, run, ID(24)), {
-    idemKey: KEY,
-    picks: [0, 1, 2].map((i) => ({ stepId: ID(10 + i), version: 1, optionId: ID(20 + 2 * i) })),
-  });
-  assert.equal(finalPayload({ ...DETAIL, steps: [] }, startRun(KEY), ID(1)), null);
+test('FR-11: play — record each checked step; the body {idemKey, runId} only when all are checked', () => {
+  let play = startPlay(RUN, KEY);
+  assert.equal(stepIndex(play), 0);
+  assert.equal(submitBody(play), null);
+  play = record(play, fb(0));
+  play = record(play, fb(1));
+  assert.equal(stepIndex(play), 2);
+  assert.equal(submitBody(play), null);
+  play = record(play, fb(2));
+  assert.deepEqual(submitBody(play), { idemKey: KEY, runId: RUN_ID });
 });
 
-test('FR-11: property — the final payload exists exactly when every earlier step is answered', () => {
+test('FR-11: property — the body exists exactly when every step is checked, and has no picks', () => {
   fc.assert(
     fc.property(fc.integer({ min: 1, max: 6 }), fc.integer({ min: 0, max: 6 }), (n, done) => {
-      const detail = { ...DETAIL, steps: Array.from({ length: n }, (_, i) => step(i)) };
-      let run = startRun(KEY);
-      for (let i = 0; i < Math.min(done, n); i++) {
-        run = record(run, detail.steps[i] as ScenarioDetail['steps'][number], fb(i));
-      }
-      const out = finalPayload(detail, run, ID(1));
-      assert.equal(out !== null, Math.min(done, n) === n - 1);
-      if (out) assert.equal(out.picks.length, n);
+      const run = { ...RUN, steps: Array.from({ length: n }, (_, i) => step(i)) };
+      let play = startPlay(run, KEY);
+      for (let i = 0; i < Math.min(done, n); i++) play = record(play, fb(i));
+      const out = submitBody(play);
+      assert.equal(out !== null, Math.min(done, n) === n);
+      if (out) assert.deepEqual(Object.keys(out).sort(), ['idemKey', 'runId']);
     }),
   );
 });
@@ -177,6 +193,7 @@ test('FR-11: verdict thresholds (BVA 59/60, 84/85) and grade labels', () => {
 test('FR-11: simError — which failures reload the scenario and which keep the picks', () => {
   const cases: Array<[Parameters<typeof simError>[0], boolean]> = [
     [{ kind: 'conflict', type: SCENARIO_STALE }, true],
+    [{ kind: 'conflict', type: SCENARIO_RUN_CLOSED }, true],
     [{ kind: 'conflict', type: 'urn:other' }, true],
     [{ kind: 'notFound' }, true],
     [{ kind: 'invalid' }, true],
@@ -189,4 +206,5 @@ test('FR-11: simError — which failures reload the scenario and which keep the 
     assert.ok(out.text.length > 0);
   }
   assert.match(simError({ kind: 'conflict', type: SCENARIO_STALE }).text, /تحديث/);
+  assert.match(simError({ kind: 'conflict', type: SCENARIO_RUN_CLOSED }).text, /انتهت/);
 });

@@ -1,17 +1,19 @@
 import {
   type Grade,
   LEVELS,
+  SCENARIO_RUN_CLOSED,
   SCENARIO_STALE,
   type ScenarioDetail,
   type ScenarioList,
   type ScenarioResult,
+  type ScenarioRun,
   type ScenarioSubmit,
   type ScenarioSummary,
-  type StepCheck,
   type StepResult,
   scenarioDetailSchema,
   scenarioListSchema,
   scenarioResultSchema,
+  scenarioRunSchema,
   stepResultSchema,
 } from '@beh/shared';
 import { type ApiError, call, type FetchLike } from './api.ts';
@@ -27,21 +29,26 @@ export const loadScenarios = (fetchImpl?: FetchLike): Promise<Outcome<ScenarioLi
 export const loadScenario = (id: string, fetchImpl?: FetchLike): Promise<Outcome<ScenarioDetail>> =>
   call(base(id), scenarioDetailSchema, {}, fetchImpl);
 
-/** POST …/steps/:stepId/check: the grade and feedback of the one option chosen. */
+/** POST …/runs: a new run bound to the current step versions (any open run is abandoned). */
+export const openRun = (scenarioId: string, fetchImpl?: FetchLike): Promise<Outcome<ScenarioRun>> =>
+  call(`${base(scenarioId)}/runs`, scenarioRunSchema, { method: 'POST', body: {} }, fetchImpl);
+
+/** POST …/runs/:runId/steps/:stepId/check: freezes the pick, then returns its grade and feedback. */
 export const checkStep = (
   scenarioId: string,
+  runId: string,
   stepId: string,
-  body: StepCheck,
+  optionId: string,
   fetchImpl?: FetchLike,
 ): Promise<Outcome<StepResult>> =>
   call(
-    `${base(scenarioId)}/steps/${encodeURIComponent(stepId)}/check`,
+    `${base(scenarioId)}/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/check`,
     stepResultSchema,
-    { method: 'POST', body },
+    { method: 'POST', body: { optionId } },
     fetchImpl,
   );
 
-/** POST …/attempts: the whole run, graded and stored on the server; retry-safe by idemKey. */
+/** POST …/attempts: grades the run's frozen picks on the server; retry-safe by idemKey. */
 export const sendRun = (
   scenarioId: string,
   body: ScenarioSubmit,
@@ -59,39 +66,32 @@ export function byLevel(list: readonly ScenarioSummary[]) {
 
 // ---- A run, step by step (like the prototype) ---------------------------------------------------
 
-export interface Run {
+export interface Play {
+  run: ScenarioRun;
   idemKey: string;
-  picks: ScenarioSubmit['picks'];
-  /** Feedback of each answered step, in order. */
+  /** Feedback of each checked step, in order. */
   feedback: StepResult[];
 }
 
-export const startRun = (idemKey: string): Run => ({ idemKey, picks: [], feedback: [] });
+export const startPlay = (run: ScenarioRun, idemKey: string): Play => ({
+  run,
+  idemKey,
+  feedback: [],
+});
 
-/** The index of the step to answer next (= number of answered steps). */
-export const stepIndex = (run: Run) => run.feedback.length;
+/** The index of the step to answer next (= number of checked steps). */
+export const stepIndex = (play: Play) => play.feedback.length;
 
-/** Records the checked pick of the current step. O(n). */
-export function record(run: Run, step: ScenarioDetail['steps'][number], r: StepResult): Run {
-  return {
-    ...run,
-    picks: [...run.picks, { stepId: step.id, version: step.version, optionId: r.optionId }],
-    feedback: [...run.feedback, r],
-  };
-}
+/** Records the server's result for the current step. O(n). */
+export const record = (play: Play, r: StepResult): Play => ({
+  ...play,
+  feedback: [...play.feedback, r],
+});
 
-/** The submission once every step but the last has a pick, with the last one added. */
-export function finalPayload(
-  detail: ScenarioDetail,
-  run: Run,
-  optionId: string,
-): ScenarioSubmit | null {
-  const last = detail.steps[detail.steps.length - 1];
-  if (!last || run.picks.length !== detail.steps.length - 1) return null;
-  return {
-    idemKey: run.idemKey,
-    picks: [...run.picks, { stepId: last.id, version: last.version, optionId }],
-  };
+/** The submission once every step is checked; null before. */
+export function submitBody(play: Play): ScenarioSubmit | null {
+  if (play.feedback.length !== play.run.steps.length) return null;
+  return { idemKey: play.idemKey, runId: play.run.runId };
 }
 
 export const GRADE_TEXT: Readonly<Record<Grade, string>> = {
@@ -118,6 +118,12 @@ export function simError(error: ApiError): { text: string; reload: boolean } {
     case 'conflict':
       if (error.type === SCENARIO_STALE) {
         return { text: 'تم تحديث هذا الموقف. ابدأه من جديد.', reload: true };
+      }
+      if (error.type === SCENARIO_RUN_CLOSED) {
+        return {
+          text: 'انتهت هذه المحاولة أو بدأت محاولة أحدث. ابدأ الموقف من جديد.',
+          reload: true,
+        };
       }
       return { text: 'تعذّر حفظ الموقف. ابدأه من جديد.', reload: true };
     case 'notFound':

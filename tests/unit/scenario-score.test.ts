@@ -129,20 +129,21 @@ test('FR-11: property — 0 ≤ percent ≤ 100 and improving one pick never low
   );
 });
 
-test('FR-11: request bodies — picks 1–20 of {stepId, version ≥ 1, optionId}; check {version, optionId}', () => {
-  const pick = { stepId: ids(1, 9), version: 1, optionId: ids(1, 2) };
+test('FR-11: request bodies — submit {idemKey, runId} only (no client picks); check {optionId} only', () => {
   const key = ids(9, 9);
+  const run = ids(8, 8);
+  const pick = { stepId: ids(1, 9), version: 1, optionId: ids(1, 2) };
   const cases: Array<[unknown, boolean]> = [
-    [{ idemKey: key, picks: [pick] }, true],
-    [{ idemKey: key, picks: Array.from({ length: 20 }, () => pick) }, true],
-    [{ idemKey: key, picks: Array.from({ length: 21 }, () => pick) }, false],
-    [{ idemKey: key, picks: [] }, false],
-    [{ idemKey: key, picks: [{ ...pick, version: 0 }] }, false],
-    [{ idemKey: key, picks: [{ ...pick, grade: 2 }] }, false],
-    [{ idemKey: 'k', picks: [pick] }, false],
+    [{ idemKey: key, runId: run }, true],
+    [{ idemKey: key, runId: run, picks: [pick] }, false],
+    [{ idemKey: key, picks: [pick] }, false],
+    [{ idemKey: key, runId: 'r' }, false],
+    [{ idemKey: 'k', runId: run }, false],
+    [{ runId: run }, false],
   ];
   for (const [body, ok] of cases) assert.equal(scenarioSubmitSchema.safeParse(body).success, ok);
-  assert.ok(stepCheckSchema.safeParse({ version: 1, optionId: ids(1, 1) }).success);
-  assert.ok(!stepCheckSchema.safeParse({ version: 1, optionId: 'x' }).success);
-  assert.ok(!stepCheckSchema.safeParse({ optionId: ids(1, 1) }).success);
+  assert.ok(stepCheckSchema.safeParse({ optionId: ids(1, 1) }).success);
+  assert.ok(!stepCheckSchema.safeParse({ optionId: 'x' }).success);
+  assert.ok(!stepCheckSchema.safeParse({ optionId: ids(1, 1), grade: 2 }).success);
+  assert.ok(!stepCheckSchema.safeParse({}).success);
 });

@@ -64,21 +64,15 @@ export function gradeRun(
 const gradeSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 const percentSchema = z.int().min(0).max(100);
 
-export const scenarioPickSchema = z.strictObject({
-  stepId: z.uuid(),
-  version: z.int().min(1),
-  optionId: z.uuid(),
-});
-
-/** POST /api/v1/learn/scenarios/:id/attempts body. */
-export const scenarioSubmitSchema = z.strictObject({
-  idemKey: z.uuid(),
-  picks: z.array(scenarioPickSchema).min(1).max(SCENARIO_MAX_STEPS),
-});
+/**
+ * POST /api/v1/learn/scenarios/:id/attempts body: the run to grade. The picks are the ones frozen
+ * by the run's checks on the server; the client cannot send picks of its own.
+ */
+export const scenarioSubmitSchema = z.strictObject({ idemKey: z.uuid(), runId: z.uuid() });
 export type ScenarioSubmit = z.infer<typeof scenarioSubmitSchema>;
 
-/** POST /api/v1/learn/scenarios/:id/steps/:stepId/check body. */
-export const stepCheckSchema = z.strictObject({ version: z.int().min(1), optionId: z.uuid() });
+/** POST /api/v1/learn/scenarios/:id/runs/:runId/steps/:stepId/check body. */
+export const stepCheckSchema = z.strictObject({ optionId: z.uuid() });
 export type StepCheck = z.infer<typeof stepCheckSchema>;
 
 /** The grade and feedback of the one chosen option. */
@@ -118,6 +112,14 @@ export const scenarioPublicStepSchema = z.strictObject({
 });
 export type ScenarioPublicStep = z.infer<typeof scenarioPublicStepSchema>;
 
+/** POST /api/v1/learn/scenarios/:id/runs: a new open run and the step versions it is bound to. */
+export const scenarioRunSchema = z.strictObject({
+  runId: z.uuid(),
+  scenarioId: z.uuid(),
+  steps: z.array(scenarioPublicStepSchema).min(1).max(SCENARIO_MAX_STEPS),
+});
+export type ScenarioRun = z.infer<typeof scenarioRunSchema>;
+
 export const scenarioDetailSchema = scenarioSummarySchema.extend({
   steps: z.array(scenarioPublicStepSchema).max(SCENARIO_MAX_STEPS),
 });
@@ -143,3 +145,12 @@ export type ScenarioResult = z.infer<typeof scenarioResultSchema>;
 
 /** Problem type of a 409: a step was republished after the scenario was loaded. */
 export const SCENARIO_STALE = 'urn:beh:problem:scenario-stale';
+
+/** Problem type of a 409: the step already has a different frozen pick in this run. */
+export const SCENARIO_PICK_FROZEN = 'urn:beh:problem:scenario-pick-frozen';
+
+/** Problem type of a 409: the run was submitted or abandoned (a newer run was started). */
+export const SCENARIO_RUN_CLOSED = 'urn:beh:problem:scenario-run-closed';
+
+/** Shown on a replay whose step version is no longer readable (never a 500). */
+export const FEEDBACK_UNAVAILABLE = 'التعليق غير متاح لهذه النسخة من الموقف.';

@@ -1,124 +1,73 @@
-import type { ScenarioDetail, ScenarioResult, ScenarioSubmit, StepResult } from '@beh/shared';
+import type { ScenarioDetail, ScenarioResult, ScenarioSubmit } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { errorText } from '../lib/auth.ts';
 import {
   checkStep,
-  finalPayload,
-  GRADE_CLASS,
-  GRADE_TEXT,
   loadScenario,
-  type Run,
+  openRun,
+  type Play as PlayState,
   record,
   sendRun,
   simError,
-  startRun,
+  startPlay,
+  stepIndex,
+  submitBody,
 } from '../lib/scenarios.ts';
-import { canSpeak, speak } from '../lib/speech.ts';
 import { Score } from './simulator-score.tsx';
+import { Answered, Pick, type Step } from './simulator-steps.tsx';
 
-type Step = ScenarioDetail['steps'][number];
 type Reload = (notice: string) => void;
 
-function Answered({ step, fb, focus }: { step: Step; fb: StepResult; focus: boolean }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (focus) ref.current?.focus();
-  }, [focus]);
-  const text = step.options.find((o) => o.id === fb.optionId)?.text;
-  return (
-    <>
-      <div class="bubble you" lang="en">
-        <small>YOU</small>
-        {text}
-      </div>
-      <p ref={ref} tabIndex={-1} class={`fb ${GRADE_CLASS[fb.grade]}`}>
-        <b>{GRADE_TEXT[fb.grade]}:</b> {fb.feedback_ar}
-      </p>
-    </>
-  );
-}
-
-interface PickProps {
-  step: Step;
-  /** Move focus to the first option (after «الخطوة التالية»; the first step keeps the title's). */
-  focus: boolean;
-  busy: boolean;
-  onPick: (optionId: string) => void;
-}
-
-function Pick({ step, focus, busy, onPick }: PickProps) {
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (focus) first.current?.focus();
-  }, [focus, step.id]);
-  return (
-    <>
-      {canSpeak(window) && (
-        <div class="sim-listen">
-          <button
-            type="button"
-            class="say"
-            aria-label="استمع للعميل"
-            onClick={() => speak(window, step.prompt)}
-          >
-            <span aria-hidden="true">▶</span>
-          </button>
-          <span class="note">استمع للعميل</span>
-        </div>
-      )}
-      <fieldset class="pl-options">
-        <legend class="sim-pick">اختر ردك:</legend>
-        {step.options.map((o, j) => (
-          <button
-            type="button"
-            key={o.id}
-            ref={j === 0 ? first : undefined}
-            class="opt en"
-            lang="en"
-            disabled={busy}
-            onClick={() => onPick(o.id)}
-          >
-            {o.text}
-          </button>
-        ))}
-      </fieldset>
-    </>
-  );
-}
-
-/** The run's state and its two server calls: a check per step, then the graded submission. */
-function usePlay(detail: ScenarioDetail, reload: Reload) {
-  const [run, setRun] = useState<Run>(() => startRun(crypto.randomUUID()));
+/**
+ * A run on the server and its calls: open the run, check each step (the server freezes the pick
+ * before answering), then submit the run once every step is checked.
+ */
+function usePlay(scenarioId: string, reload: Reload) {
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
+  const [play, setPlay] = useState<PlayState | null>(null);
   const [shown, setShown] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState<ScenarioSubmit | null>(null);
   const [result, setResult] = useState<ScenarioResult | null>(null);
 
-  const fail = (e: Parameters<typeof simError>[0]) => {
+  const fail = useCallback((e: Parameters<typeof simError>[0]) => {
     if (e.kind === 'unauthorized') return;
     const out = simError(e);
-    if (out.reload) return reload(out.text);
+    if (out.reload) return reloadRef.current(out.text);
     setError(out.text);
-  };
+  }, []);
+  const open = useCallback(async () => {
+    setError('');
+    const res = await openRun(scenarioId);
+    if (res.ok) return setPlay(startPlay(res.value, crypto.randomUUID()));
+    fail(res.error);
+  }, [scenarioId, fail]);
+  useEffect(() => void open(), [open]);
+
   const submit = async (body: ScenarioSubmit) => {
     setPending(body);
-    const res = await sendRun(detail.id, body);
+    const res = await sendRun(scenarioId, body);
     setBusy(false);
     if (res.ok) return setResult(res.value);
     fail(res.error);
   };
   const pick = async (optionId: string) => {
-    if (busy) return;
+    if (busy || !play) return;
     setBusy(true);
     setError('');
-    const last = finalPayload(detail, run, optionId);
-    if (last) return submit(last);
-    const step = detail.steps[run.feedback.length] as Step;
-    const res = await checkStep(detail.id, step.id, { version: step.version, optionId });
+    const step = play.run.steps[stepIndex(play)] as Step;
+    const res = await checkStep(scenarioId, play.run.runId, step.id, optionId);
+    if (!res.ok) {
+      setBusy(false);
+      return fail(res.error);
+    }
+    const next = record(play, res.value);
+    setPlay(next);
+    const body = submitBody(next);
+    if (body) return submit(body);
     setBusy(false);
-    if (res.ok) return setRun(record(run, step, res.value));
-    fail(res.error);
   };
   const retry = () => {
     if (!pending || busy) return;
@@ -126,35 +75,60 @@ function usePlay(detail: ScenarioDetail, reload: Reload) {
     setError('');
     void submit(pending);
   };
-  return { run, shown, setShown, busy, error, pending, result, pick, retry };
+  return { play, open, shown, setShown, busy, error, pending, result, pick, retry };
+}
+
+function Starting({ error, onRetry }: { error: string; onRetry: () => void }) {
+  if (!error) {
+    return (
+      <p class="status" role="status" aria-live="polite">
+        جارٍ بدء الموقف…
+      </p>
+    );
+  }
+  return (
+    <>
+      <p class="status error" role="alert">
+        {error}
+      </p>
+      <button type="button" class="btn" onClick={onRetry}>
+        إعادة المحاولة
+      </button>
+    </>
+  );
 }
 
 function Play({
-  detail,
+  scenarioId,
   reload,
   onClose,
 }: {
-  detail: ScenarioDetail;
+  scenarioId: string;
   reload: Reload;
   onClose: () => void;
 }) {
-  const p = usePlay(detail, reload);
-  const feedback = p.result ? p.result.steps : p.run.feedback;
-  const visible = detail.steps.slice(0, p.shown);
-  const current = detail.steps[p.shown - 1];
-  const waiting = current && feedback.length < p.shown && !p.pending;
-  const canNext = !p.result && feedback.length === p.shown && p.shown < detail.steps.length;
+  const p = usePlay(scenarioId, reload);
+  if (!p.play) return <Starting error={p.error} onRetry={() => void p.open()} />;
+  const steps = p.play.run.steps;
+  const feedback = p.play.feedback;
+  const current = steps[p.shown - 1];
+  const waiting = current && feedback.length < p.shown;
+  const canNext = feedback.length === p.shown && p.shown < steps.length;
   return (
     <div class="card">
       <div class="chat">
-        {visible.map((st, k) => (
+        {steps.slice(0, p.shown).map((st, k) => (
           <div key={st.id}>
             <div class="bubble cust" lang="en">
               <small>CUSTOMER</small>
               {st.prompt}
             </div>
             {feedback[k] && (
-              <Answered step={st} fb={feedback[k]} focus={!p.result && k === feedback.length - 1} />
+              <Answered
+                step={st}
+                fb={feedback[k]}
+                focus={!p.pending && k === feedback.length - 1}
+              />
             )}
           </div>
         ))}
@@ -257,7 +231,7 @@ export function ScenarioRun({ id, onClose }: { id: string; onClose: () => void }
           <Header detail={state.detail} notice={state.notice} />
           <Play
             key={state.round}
-            detail={state.detail}
+            scenarioId={state.detail.id}
             reload={(n) => void load(n)}
             onClose={onClose}
           />
