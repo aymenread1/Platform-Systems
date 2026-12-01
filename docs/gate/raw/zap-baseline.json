@@ -1,0 +1,106 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.17.1",
+  "@generated": "Tue, 1 Dec 2026 10:59:47",
+  "created": "2026-12-01T07:59:47.920374100Z",
+  "insights": [
+    {
+      "level": "Low",
+      "reason": "Warning",
+      "site": "",
+      "key": "insight.log.error",
+      "description": "ZAP errors logged - see the zap.log file for details",
+      "statistic": "2"
+    },
+    {
+      "level": "Low",
+      "reason": "Warning",
+      "site": "",
+      "key": "insight.log.warn",
+      "description": "ZAP warnings logged - see the zap.log file for details",
+      "statistic": "1"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.code.2xx",
+      "description": "Percentage of responses with status code 2xx",
+      "statistic": "85"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.code.4xx",
+      "description": "Percentage of responses with status code 4xx",
+      "statistic": "14"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.ctype.application/javascript",
+      "description": "Percentage of endpoints with content type application/javascript",
+      "statistic": "18"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.ctype.application/json",
+      "description": "Percentage of endpoints with content type application/json",
+      "statistic": "9"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.ctype.font/woff2",
+      "description": "Percentage of endpoints with content type font/woff2",
+      "statistic": "9"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.ctype.text/css",
+      "description": "Percentage of endpoints with content type text/css",
+      "statistic": "9"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.ctype.text/html",
+      "description": "Percentage of endpoints with content type text/html",
+      "statistic": "54"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.method.GET",
+      "description": "Percentage of endpoints with method GET",
+      "statistic": "100"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://localhost:3201",
+      "key": "insight.endpoint.total",
+      "description": "Count of total endpoints",
+      "statistic": "11"
+    }
+  ],
+  "site": [
+    {
+      "@name": "http://localhost:3201",
+      "@host": "localhost",
+      "@port": "3201",
+      "@ssl": "false",
+      "alerts": []
+    }
+  ],
+  "sequences": []
+}
