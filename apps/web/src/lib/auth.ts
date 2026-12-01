@@ -1,4 +1,9 @@
-import { type MeResponse, meResponseSchema, PRIVACY_VERSION } from '@beh/shared';
+import {
+  type MeResponse,
+  meResponseSchema,
+  PRIVACY_VERSION,
+  sessionResponseSchema,
+} from '@beh/shared';
 import { type ApiError, type FetchLike, request } from './api.ts';
 import { formatClock } from './countdown.ts';
 import { fill, messages } from './i18n.ts';
@@ -16,6 +21,17 @@ export async function fetchMe(session = true, fetchImpl?: FetchLike): Promise<Ou
   if (!res.ok) return res;
   const me = meResponseSchema.safeParse(res.data);
   return me.success ? done(me.data) : { ok: false, error: { kind: 'server' } };
+}
+
+/**
+ * GET /session, the app's first call: the signed-in user, or null when signed out (a 200, so the
+ * sign-in page logs no failed request). Same schema as /me.
+ */
+export async function fetchSession(fetchImpl?: FetchLike): Promise<Outcome<MeResponse | null>> {
+  const res = await request('/session', { session: false }, fetchImpl);
+  if (!res.ok) return res;
+  const body = sessionResponseSchema.safeParse(res.data);
+  return body.success ? done(body.data.me) : { ok: false, error: { kind: 'server' } };
 }
 
 /** POST /auth/otp/request — 202 whether or not the email is registered (FR-01). */

@@ -1,13 +1,14 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sendProblem } from './problem.ts';
 
-// The built SPA loads only its own module script and stylesheet plus the Google Fonts CSS/files.
-// Preact sets styles through the CSSOM, so no 'unsafe-inline' is needed.
+// The built SPA loads only its own scripts, stylesheets and self-hosted fonts: no third-party
+// origin, so no request (and no visitor IP) leaves the in-Kingdom deployment (NFR-10). Preact sets
+// styles through the CSSOM, so no 'unsafe-inline' is needed.
 export const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self'",
+  "font-src 'self'",
   "img-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",
@@ -16,8 +17,17 @@ export const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/** Content-hashed build output: its URL changes whenever its bytes do, so it may be kept forever. */
+export const IMMUTABLE = 'public, max-age=31536000, immutable';
+const HASHED = /[\\/]assets[\\/][\w.-]+-[\w-]{8,}\.(?:js|css|woff2|svg|png)(?:\.br|\.gz)?$/;
+/**
+ * The file the static server is sending (its path on disk, never the URL; the .br/.gz copy when
+ * one is chosen) is a hashed asset.
+ */
+export const isHashedAsset = (file: string) => HASHED.test(file);
+
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-/** Path test for caching/SPA fallback only — never for access control (raw URL, may be encoded). */
+/** Path test for the SPA fallback only — never for access control or caching (raw URL). */
 export const isApi = (url: string) =>
   url === '/api' || url.startsWith('/api/') || url.startsWith('/api?');
 
@@ -44,12 +54,14 @@ export function registerSecurity(app: FastifyInstance, opts: SecurityOptions): v
   app.addHook('onRequest', async (req, reply) => {
     if (!originAllowed(req, opts.allowedOrigins)) return sendProblem(reply, 403);
   });
-  app.addHook('onSend', async (req, reply) => {
+  app.addHook('onSend', async (_req, reply) => {
     reply.header('content-security-policy', CSP);
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'no-referrer');
     reply.header('x-frame-options', 'DENY');
     if (opts.hsts) reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
-    if (isApi(req.url)) reply.header('cache-control', 'no-store');
+    // no-store unless a handler chose a policy (the static server does, for hashed assets only).
+    // Never decided from the raw URL: /%61pi/... reaches the /api routes too.
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
   });
 }

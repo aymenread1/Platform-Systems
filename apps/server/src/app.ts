@@ -31,7 +31,7 @@ import { launchChromium } from './pdf/chromium.ts';
 import { PdfRenderer, PdfUnavailableError } from './pdf/renderer.ts';
 import { sendProblem } from './problem.ts';
 import { Limiters, type RateLimits } from './rate-limit.ts';
-import { isApi, registerSecurity } from './security.ts';
+import { IMMUTABLE, isApi, isHashedAsset, registerSecurity } from './security.ts';
 
 export interface AppOptions {
   sql: Sql;
@@ -105,7 +105,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   registerSecurity(app, { allowedOrigins: opts.allowedOrigins ?? [], hsts: opts.hsts ?? false });
 
   if (opts.webRoot) {
-    await app.register(fastifyStatic, { root: opts.webRoot });
+    // NFR-11: the .br/.gz copies written at build time (scripts/precompress.ts) by Accept-Encoding,
+    // with Vary. Hashed assets are cached for a year; everything else gets security.ts's no-store.
+    await app.register(fastifyStatic, {
+      root: opts.webRoot,
+      preCompressed: true,
+      cacheControl: false,
+      setHeaders: (res, file) => {
+        if (isHashedAsset(file)) res.header('cache-control', IMMUTABLE);
+      },
+    });
   }
   const webRoot = opts.webRoot;
   app.setNotFoundHandler((req, reply) => {

@@ -39,9 +39,7 @@
   "paths": {
     "/api/v1/health": {
       "get": {
-        "tags": [
-          "system"
-        ],
+        "tags": ["system"],
         "operationId": "health",
         "summary": "Liveness and database probe (the result is reused for about 1 s)",
         "responses": {
@@ -71,9 +69,7 @@
     },
     "/api/v1/auth/otp/request": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "otpRequest",
         "summary": "Request a 6-digit sign-in code by email (FR-01)",
         "description": "Always 202 for a well-formed email, whether or not it is registered (no account enumeration). The code is valid 10 minutes, once. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -144,9 +140,7 @@
     },
     "/api/v1/auth/otp/verify": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "otpVerify",
         "summary": "Exchange the email code for a session cookie (FR-01, FR-02)",
         "description": "Sets the __Host-sid HttpOnly cookie. A wrong, used or expired code, an unknown email and a disabled user or bank all answer the same 401. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -235,9 +229,7 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "logout",
         "summary": "End the current session",
         "description": "Reachable before the privacy notice is acknowledged. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -291,19 +283,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee",
-          "manager",
-          "bank_admin",
-          "platform_admin"
-        ]
+        "x-roles": ["trainee", "manager", "bank_admin", "platform_admin"]
       }
     },
     "/api/v1/session": {
       "get": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "session",
         "summary": "The first call of the app: the session state, or me null when signed out",
         "description": "Signed out is an answer (me: null), not a 401. A session found is the same answer as /me and grants nothing more. Limited per client address (429).",
@@ -344,9 +329,7 @@
     },
     "/api/v1/me": {
       "get": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "me",
         "summary": "Role, bank and privacy-notice state of the session",
         "responses": {
@@ -406,19 +389,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee",
-          "manager",
-          "bank_admin",
-          "platform_admin"
-        ]
+        "x-roles": ["trainee", "manager", "bank_admin", "platform_admin"]
       }
     },
     "/api/v1/me/privacy-ack": {
       "post": {
-        "tags": [
-          "auth"
-        ],
+        "tags": ["auth"],
         "operationId": "privacyAck",
         "summary": "Acknowledge the current privacy notice (FR-23)",
         "description": "Idempotent. Any version but the current one is 422. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -492,19 +468,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee",
-          "manager",
-          "bank_admin",
-          "platform_admin"
-        ]
+        "x-roles": ["trainee", "manager", "bank_admin", "platform_admin"]
       }
     },
     "/api/v1/platform/audit": {
       "get": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "auditList",
         "summary": "Audit log, newest first (FR-22)",
         "parameters": [
@@ -614,16 +583,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/tenants": {
       "get": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "tenantList",
         "summary": "Every bank with seats in use (FR-04)",
         "responses": {
@@ -683,14 +648,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       },
       "post": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "tenantCreate",
         "summary": "Create a bank with its first bank_admin (FR-04)",
         "description": "409 types: slug-taken, email-taken (never says which bank holds the email). State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -781,16 +742,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/tenants/{id}": {
       "put": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "tenantUpdate",
         "summary": "Rename a bank or change its seat limit",
         "description": "409 seats-below-usage when the limit is under the seats in use. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -902,16 +859,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/tenants/{id}/disable": {
       "post": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "tenantDisable",
         "summary": "Disable a bank",
         "description": "A disabled bank cannot sign in and its sessions end at once; its data stays. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -993,16 +946,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/tenants/{id}/enable": {
       "post": {
-        "tags": [
-          "platform"
-        ],
+        "tags": ["platform"],
         "operationId": "tenantEnable",
         "summary": "Enable a bank",
         "description": "Re-enables sign-in for the bank. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1084,16 +1033,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/content/{kind}": {
       "get": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentList",
         "summary": "One page of content items with their latest state (FR-21)",
         "parameters": [
@@ -1221,14 +1166,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       },
       "post": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentCreate",
         "summary": "Create a draft (version 1)",
         "description": "Body limit 32 KiB. 404 when the parent does not fit the kind. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1329,16 +1270,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/content/{kind}/{id}": {
       "get": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentGet",
         "summary": "One version in full, with the learner preview",
         "parameters": [
@@ -1438,14 +1375,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       },
       "put": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentSave",
         "summary": "Save the draft (a published item gets draft n+1)",
         "description": "422 for any FR-21 limit. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1555,14 +1488,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       },
       "delete": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentDelete",
         "summary": "Delete the draft (a never-published item goes with it)",
         "description": "State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1655,16 +1584,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/content/{kind}/{id}/archive": {
       "post": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentArchive",
         "summary": "Archive the item and its children",
         "description": "State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1764,16 +1689,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/content/{kind}/order": {
       "put": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentReorder",
         "summary": "Set the order of the siblings of one parent",
         "description": "The literal segment order is matched before :id. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1867,16 +1788,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/platform/content/publish": {
       "post": {
-        "tags": [
-          "content"
-        ],
+        "tags": ["content"],
         "operationId": "contentPublish",
         "summary": "Publish a draft, archiving the previous published version",
         "description": "409 when a content rule refuses (the problem type says which: content-state, content-stale, content-cap, content-pool, content-parent-unpublished, content-has-children). State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -1977,16 +1894,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "platform_admin"
-        ]
+        "x-roles": ["platform_admin"]
       }
     },
     "/api/v1/admin/branches": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "branchList",
         "summary": "Active branches with trainees and managers (FR-05)",
         "responses": {
@@ -2046,14 +1959,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       },
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "branchCreate",
         "summary": "Create a branch",
         "description": "409 branch-name-taken (archived names count). State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2144,16 +2053,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/branches/{id}": {
       "put": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "branchUpdate",
         "summary": "Rename a branch or change its code",
         "description": "404 for an unknown, another bank's or archived branch. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2265,16 +2170,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/branches/{id}/archive": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "branchArchive",
         "summary": "Archive a branch (never deleted, so reports keep it)",
         "description": "State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2349,16 +2250,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/branches/{id}/managers": {
       "put": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "branchManagers",
         "summary": "Replace the managers of a branch",
         "description": "Each id must be an active manager of this bank (422 otherwise). State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2460,16 +2357,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userList",
         "summary": "Users of the bank, one page, with seats (FR-06)",
         "parameters": [
@@ -2505,10 +2398,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             }
           },
           {
@@ -2600,14 +2490,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       },
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userCreate",
         "summary": "Create a user in the bank",
         "description": "409 seats-full / email-taken (whatever bank holds it). 422: role platform_admin, a trainee without a branch, a branch that is not active here. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2698,16 +2584,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userGet",
         "summary": "One user",
         "parameters": [
@@ -2788,14 +2670,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       },
       "put": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userUpdate",
         "summary": "Replace the editable fields of a user",
         "description": "409 email-taken / last-admin. A role or email change ends the user's sessions. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -2907,14 +2785,10 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       },
       "delete": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userAnonymize",
         "summary": "Anonymise a trainee for good (FR-23, PDPL erasure)",
         "description": "409 anonymize-role for an admin or manager (disable them instead); 422 bad body or anonymize-confirm. A repeat is 404. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3019,16 +2893,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}/disable": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userDisable",
         "summary": "Disable a user",
         "description": "Ends the user's sessions at once. 409 last-admin when it would leave the bank without an active admin. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3120,16 +2990,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}/enable": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userEnable",
         "summary": "Enable a user",
         "description": "409 seats-full when no seat is free. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3221,16 +3087,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}/data-export": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userDataExport",
         "summary": "Everything held about one user, as a JSON attachment (FR-23, PDPL access)",
         "parameters": [
@@ -3318,16 +3180,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}/final": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userFinal",
         "summary": "Final-assessment attempts used/left and the certificate of a trainee",
         "parameters": [
@@ -3408,16 +3266,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/users/{id}/final-reset": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "userFinalReset",
         "summary": "Let final attempts count again from 0 (audited)",
         "description": "State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3499,16 +3353,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/certificates/{id}/revoke": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "certificateRevoke",
         "summary": "Revoke a certificate with a reason (FR-19)",
         "description": "409 certificate-revoked when already revoked. Another bank's or a non-trainee's id is 404. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3620,16 +3470,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/imports": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "importUpload",
         "summary": "Upload a CSV/XLSX of users and get a preview (FR-07)",
         "description": "multipart/form-data, field file. Nothing is written to users until commit. 413 over 5 MiB; 422 refused file (type urn:beh:problem:import-<reason>); 503 + Retry-After when the parse gate is full. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3720,16 +3566,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/imports/{id}": {
       "get": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "importPreview",
         "summary": "Another page of the preview errors",
         "parameters": [
@@ -3841,16 +3683,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/admin/imports/{id}/commit": {
       "post": {
-        "tags": [
-          "admin"
-        ],
+        "tags": ["admin"],
         "operationId": "importCommit",
         "summary": "Apply every valid row or nothing",
         "description": "Again after success returns the same result. 409 import-expired / import-nothing / import-stale / seats-full / email-taken. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -3942,16 +3780,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "bank_admin"
-        ]
+        "x-roles": ["bank_admin"]
       }
     },
     "/api/v1/reports/summary": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "operationId": "reportSummary",
         "summary": "KPIs, level distributions and laggards (FR-15, FR-16)",
         "description": "A manager sees only the branches assigned to them; a bank_admin the whole bank. A branch the caller may not see is 404.",
@@ -4062,17 +3896,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "manager",
-          "bank_admin"
-        ]
+        "x-roles": ["manager", "bank_admin"]
       }
     },
     "/api/v1/reports/trainees": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "operationId": "reportTrainees",
         "summary": "One sorted page of the trainee table (FR-16)",
         "parameters": [
@@ -4119,14 +3948,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "name",
-                "branch",
-                "completion",
-                "average",
-                "before",
-                "after"
-              ]
+              "enum": ["name", "branch", "completion", "average", "before", "after"]
             },
             "description": "Default name"
           },
@@ -4136,10 +3958,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
+              "enum": ["asc", "desc"]
             },
             "description": "Default asc"
           },
@@ -4243,17 +4062,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "manager",
-          "bank_admin"
-        ]
+        "x-roles": ["manager", "bank_admin"]
       }
     },
     "/api/v1/reports/export": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "operationId": "reportExport",
         "summary": "The trainee table as XLSX (up to 10,000 rows) or PDF (up to 2,000 rows) (FR-17)",
         "description": "Same filters and scope as /reports/trainees. 422 urn:beh:problem:export-too-large carries maxRows. One export per session at a time and 60 per bank per minute (429). PDF renderer busy: 503 urn:beh:problem:pdf-busy + Retry-After. Audited (filters and row count, never the search text).",
@@ -4301,14 +4115,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "name",
-                "branch",
-                "completion",
-                "average",
-                "before",
-                "after"
-              ]
+              "enum": ["name", "branch", "completion", "average", "before", "after"]
             },
             "description": "Default name"
           },
@@ -4318,10 +4125,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
+              "enum": ["asc", "desc"]
             },
             "description": "Default asc"
           },
@@ -4331,10 +4135,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "xlsx",
-                "pdf"
-              ]
+              "enum": ["xlsx", "pdf"]
             }
           }
         ],
@@ -4429,17 +4230,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "manager",
-          "bank_admin"
-        ]
+        "x-roles": ["manager", "bank_admin"]
       }
     },
     "/api/v1/learn/home": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "home",
         "summary": "Level, completion, next step and phrase of the day (FR-14)",
         "responses": {
@@ -4499,16 +4295,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/placement": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "placementView",
         "summary": "Published placement questions (no answers) and own status (FR-08)",
         "responses": {
@@ -4568,16 +4360,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/placement/attempts": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "placementSubmit",
         "summary": "Submit a placement attempt; graded on the server (FR-08)",
         "description": "201 new, 200 replay of a known idemKey. 409 placement-stale (a question changed since loading). 429 placement-retake-wait (30-day retake window) with Retry-After. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -4678,16 +4466,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/units": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "unitList",
         "summary": "Published units with completion and best/last score (FR-09)",
         "responses": {
@@ -4747,16 +4531,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/units/{id}": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "unitGet",
         "summary": "One unit: objectives, phrases, quiz without answers",
         "parameters": [
@@ -4837,16 +4617,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/units/{id}/quiz-attempts": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "quizSubmit",
         "summary": "Submit a unit quiz; graded on the server (FR-09)",
         "description": "201 new attempt with corrections, 200 replay. 409 quiz-stale. Completion is permanent once passed. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -4968,16 +4744,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/vocab": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "vocabView",
         "summary": "Every published term with the trainee's box and the next card (FR-10)",
         "responses": {
@@ -5037,16 +4809,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/vocab/{termId}": {
       "put": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "vocabRate",
         "summary": "Rate a card: known moves the box up (max 3), not known resets it to 0",
         "description": "State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -5148,16 +4916,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/scenarios": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "scenarioList",
         "summary": "Published counter scenarios with last/best score (FR-11)",
         "responses": {
@@ -5217,16 +4981,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/scenarios/{id}": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "scenarioGet",
         "summary": "Steps and options without grades or feedback",
         "parameters": [
@@ -5307,16 +5067,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/scenarios/{id}/runs": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "scenarioRunStart",
         "summary": "Start a run bound to the current step versions",
         "description": "The trainee's previous open run of the scenario is abandoned. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -5398,16 +5154,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/scenarios/{id}/runs/{runId}/steps/{stepId}/check": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "scenarioStepCheck",
         "summary": "Freeze the pick of one step and get its grade and Arabic feedback",
         "description": "The same option again returns the frozen result; another option is 409 scenario-pick-frozen. 409 scenario-run-closed / scenario-stale. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -5537,16 +5289,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/scenarios/{id}/attempts": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "scenarioSubmit",
         "summary": "Grade the frozen picks of a run",
         "description": "201 new, 200 replay of a known idemKey. 422 a step is unchecked. 409 scenario-run-closed / scenario-stale. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -5668,16 +5416,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/phrases": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "phraseSearch",
         "summary": "Search the published phrase bank (FR-12)",
         "description": "Arabic search ignores case, hamza forms, tashkeel and tatweel. q over 100 characters is cut, not refused. An unknown or repeated query parameter is 422; a well-formed unit id that is not a published unit is 404.",
@@ -5777,18 +5521,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee",
-          "manager",
-          "bank_admin"
-        ]
+        "x-roles": ["trainee", "manager", "bank_admin"]
       }
     },
     "/api/v1/learn/final": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "finalView",
         "summary": "Final-assessment status, open attempt and last result (FR-18)",
         "responses": {
@@ -5848,16 +5586,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/final/start": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "finalStart",
         "summary": "Start (or resume) a timed final attempt of 20 questions",
         "description": "201 new attempt, 200 the open one. 409 final-certified / final-not-eligible (fewer than 7 units) / final-no-attempts (3 used). 429 final-wait (24 h between attempts) with Retry-After. 503 final-unavailable (fewer than 20 published questions). State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -5938,16 +5672,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/final/{attemptId}/submit": {
       "post": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "finalSubmit",
         "summary": "Submit the final attempt; graded on the server (FR-18)",
         "description": "201 graded (a certificate serial when issued), 200 replay of a submitted attempt. 409 final-expired after the deadline plus 60 s. State-changing: the Origin header must be allow-listed (403 otherwise).",
@@ -6069,16 +5799,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/certificate": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "certificateGet",
         "summary": "The own certificate and its public verify path (FR-19)",
         "description": "404 when there is none; 409 certificate-key-retired when no configured key re-derives the link.",
@@ -6159,16 +5885,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/api/v1/learn/certificate.pdf": {
       "get": {
-        "tags": [
-          "learn"
-        ],
+        "tags": ["learn"],
         "operationId": "certificatePdf",
         "summary": "The own certificate as a PDF with a QR code (FR-19)",
         "description": "404 no certificate; 409 certificate-revoked; 503 pdf-busy + Retry-After; 429 export limits (one at a time per session, per-bank minute budget).",
@@ -6250,16 +5972,12 @@
             "session": []
           }
         ],
-        "x-roles": [
-          "trainee"
-        ]
+        "x-roles": ["trainee"]
       }
     },
     "/verify/{token}": {
       "get": {
-        "tags": [
-          "public"
-        ],
+        "tags": ["public"],
         "operationId": "verifyCertificate",
         "summary": "Public certificate verification page (FR-20)",
         "description": "Outside /api, no session. Registered by the server as the wildcard /verify/*: whatever follows is the token, hashed and looked up once, so an unknown, malformed or well-formed token takes the same path and gets the same 404 page. 30 per minute per client address.",
@@ -6319,9 +6037,7 @@
     },
     "/verify.css": {
       "get": {
-        "tags": [
-          "public"
-        ],
+        "tags": ["public"],
         "operationId": "verifyCss",
         "summary": "Stylesheet of the verify page",
         "security": [],
@@ -6352,29 +6068,15 @@
     "schemas": {
       "Level": {
         "type": "string",
-        "enum": [
-          "A2",
-          "B1",
-          "B2",
-          "C1"
-        ]
+        "enum": ["A2", "B1", "B2", "C1"]
       },
       "Role": {
         "type": "string",
-        "enum": [
-          "trainee",
-          "manager",
-          "bank_admin",
-          "platform_admin"
-        ]
+        "enum": ["trainee", "manager", "bank_admin", "platform_admin"]
       },
       "BankRole": {
         "type": "string",
-        "enum": [
-          "trainee",
-          "manager",
-          "bank_admin"
-        ]
+        "enum": ["trainee", "manager", "bank_admin"]
       },
       "Problem": {
         "type": "object",
@@ -6394,11 +6096,7 @@
             "description": "Only on export-too-large (422)."
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status"
-        ]
+        "required": ["type", "title", "status"]
       },
       "Email": {
         "type": "string",
@@ -6415,9 +6113,7 @@
             "$ref": "#/components/schemas/Email"
           }
         },
-        "required": [
-          "email"
-        ]
+        "required": ["email"]
       },
       "OtpVerify": {
         "type": "object",
@@ -6431,10 +6127,7 @@
             "pattern": "^[0-9]{6}$"
           }
         },
-        "required": [
-          "email",
-          "code"
-        ]
+        "required": ["email", "code"]
       },
       "OtpVerified": {
         "type": "object",
@@ -6444,9 +6137,7 @@
             "$ref": "#/components/schemas/Role"
           }
         },
-        "required": [
-          "role"
-        ]
+        "required": ["role"]
       },
       "Accepted": {
         "type": "object",
@@ -6454,14 +6145,10 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "accepted"
-            ]
+            "enum": ["accepted"]
           }
         },
-        "required": [
-          "status"
-        ]
+        "required": ["status"]
       },
       "Me": {
         "type": "object",
@@ -6471,21 +6158,14 @@
             "$ref": "#/components/schemas/Role"
           },
           "tenantId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "privacyAcked": {
             "type": "boolean"
           }
         },
-        "required": [
-          "role",
-          "tenantId",
-          "privacyAcked"
-        ]
+        "required": ["role", "tenantId", "privacyAcked"]
       },
       "SessionState": {
         "type": "object",
@@ -6502,9 +6182,7 @@
             ]
           }
         },
-        "required": [
-          "me"
-        ]
+        "required": ["me"]
       },
       "PrivacyAck": {
         "type": "object",
@@ -6515,30 +6193,21 @@
             "const": 1
           }
         },
-        "required": [
-          "version"
-        ]
+        "required": ["version"]
       },
       "Health": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "ok"
-            ]
+            "enum": ["ok"]
           },
           "db": {
             "type": "string",
-            "enum": [
-              "up"
-            ]
+            "enum": ["up"]
           }
         },
-        "required": [
-          "status",
-          "db"
-        ]
+        "required": ["status", "db"]
       },
       "Tenant": {
         "type": "object",
@@ -6608,13 +6277,7 @@
             "maximum": 100000
           }
         },
-        "required": [
-          "nameAr",
-          "nameEn",
-          "slug",
-          "adminEmail",
-          "seatLimit"
-        ]
+        "required": ["nameAr", "nameEn", "slug", "adminEmail", "seatLimit"]
       },
       "TenantUpdate": {
         "type": "object",
@@ -6636,11 +6299,7 @@
             "maximum": 100000
           }
         },
-        "required": [
-          "nameAr",
-          "nameEn",
-          "seatLimit"
-        ]
+        "required": ["nameAr", "nameEn", "seatLimit"]
       },
       "TenantList": {
         "type": "object",
@@ -6653,9 +6312,7 @@
             }
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "Person": {
         "type": "object",
@@ -6669,10 +6326,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "fullName"
-        ]
+        "required": ["id", "fullName"]
       },
       "Branch": {
         "type": "object",
@@ -6686,10 +6340,7 @@
             "type": "string"
           },
           "code": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "trainees": {
             "type": "integer"
@@ -6701,13 +6352,7 @@
             }
           }
         },
-        "required": [
-          "id",
-          "name",
-          "code",
-          "trainees",
-          "managers"
-        ]
+        "required": ["id", "name", "code", "trainees", "managers"]
       },
       "BranchInput": {
         "type": "object",
@@ -6719,17 +6364,12 @@
             "maxLength": 120
           },
           "code": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[A-Za-z0-9_-]{1,20}$",
             "default": null
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "BranchManagers": {
         "type": "object",
@@ -6745,9 +6385,7 @@
             "uniqueItems": true
           }
         },
-        "required": [
-          "userIds"
-        ]
+        "required": ["userIds"]
       },
       "BranchList": {
         "type": "object",
@@ -6760,9 +6398,7 @@
             }
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "User": {
         "type": "object",
@@ -6782,23 +6418,14 @@
             "$ref": "#/components/schemas/BankRole"
           },
           "branchId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "branchName": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "employeeNo": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "active": {
             "type": "boolean"
@@ -6831,29 +6458,19 @@
             "$ref": "#/components/schemas/BankRole"
           },
           "branchId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid",
             "default": null,
             "description": "Required when role is trainee."
           },
           "employeeNo": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "minLength": 1,
             "maxLength": 30,
             "default": null
           }
         },
-        "required": [
-          "fullName",
-          "email",
-          "role"
-        ]
+        "required": ["fullName", "email", "role"]
       },
       "UserList": {
         "type": "object",
@@ -6885,19 +6502,10 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "used",
-              "limit"
-            ]
+            "required": ["used", "limit"]
           }
         },
-        "required": [
-          "items",
-          "total",
-          "offset",
-          "limit",
-          "seats"
-        ]
+        "required": ["items", "total", "offset", "limit", "seats"]
       },
       "AuditItem": {
         "type": "object",
@@ -6907,33 +6515,21 @@
             "type": "string"
           },
           "tenantId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "actorId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "action": {
             "type": "string"
           },
           "target": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "ip": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "at": {
             "type": "string"
@@ -6942,16 +6538,7 @@
             "type": "object"
           }
         },
-        "required": [
-          "id",
-          "tenantId",
-          "actorId",
-          "action",
-          "target",
-          "ip",
-          "at",
-          "meta"
-        ]
+        "required": ["id", "tenantId", "actorId", "action", "target", "ip", "at", "meta"]
       },
       "AuditList": {
         "type": "object",
@@ -6964,16 +6551,10 @@
             }
           },
           "nextBefore": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
-        "required": [
-          "items",
-          "nextBefore"
-        ]
+        "required": ["items", "nextBefore"]
       },
       "PlacementAnswer": {
         "type": "object",
@@ -6994,11 +6575,7 @@
             "maximum": 5
           }
         },
-        "required": [
-          "questionId",
-          "version",
-          "answerIndex"
-        ]
+        "required": ["questionId", "version", "answerIndex"]
       },
       "PlacementSubmit": {
         "type": "object",
@@ -7017,10 +6594,7 @@
             "maxItems": 50
           }
         },
-        "required": [
-          "idemKey",
-          "answers"
-        ]
+        "required": ["idemKey", "answers"]
       },
       "PublicQuestion": {
         "type": "object",
@@ -7049,12 +6623,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "version",
-          "text",
-          "options"
-        ],
+        "required": ["id", "version", "text", "options"],
         "description": "Never carries the correct option."
       },
       "PlacementResult": {
@@ -7078,12 +6647,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "score",
-          "level",
-          "at"
-        ]
+        "required": ["id", "score", "level", "at"]
       },
       "PlacementStatus": {
         "type": "object",
@@ -7116,20 +6680,11 @@
             "type": "boolean"
           },
           "nextAttemptAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           }
         },
-        "required": [
-          "official",
-          "latest",
-          "attempts",
-          "canAttempt",
-          "nextAttemptAt"
-        ]
+        "required": ["official", "latest", "attempts", "canAttempt", "nextAttemptAt"]
       },
       "PlacementView": {
         "type": "object",
@@ -7145,10 +6700,7 @@
             "$ref": "#/components/schemas/PlacementStatus"
           }
         },
-        "required": [
-          "questions",
-          "status"
-        ]
+        "required": ["questions", "status"]
       },
       "PlacementSubmitted": {
         "type": "object",
@@ -7174,13 +6726,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "score",
-          "level",
-          "at",
-          "official"
-        ]
+        "required": ["id", "score", "level", "at", "official"]
       },
       "Score": {
         "type": "object",
@@ -7193,10 +6739,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "right",
-          "total"
-        ]
+        "required": ["right", "total"]
       },
       "UnitSummary": {
         "type": "object",
@@ -7225,10 +6768,7 @@
             "type": "boolean"
           },
           "completedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "attempts": {
@@ -7261,11 +6801,7 @@
                     "format": "date-time"
                   }
                 },
-                "required": [
-                  "right",
-                  "total",
-                  "at"
-                ]
+                "required": ["right", "total", "at"]
               },
               {
                 "type": "null"
@@ -7298,9 +6834,7 @@
             }
           }
         },
-        "required": [
-          "units"
-        ]
+        "required": ["units"]
       },
       "UnitDetail": {
         "allOf": [
@@ -7309,20 +6843,13 @@
           },
           {
             "type": "object",
-            "required": [
-              "phrases",
-              "questions"
-            ],
+            "required": ["phrases", "questions"],
             "properties": {
               "phrases": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": [
-                    "id",
-                    "en",
-                    "ar"
-                  ],
+                  "required": ["id", "en", "ar"],
                   "properties": {
                     "id": {
                       "type": "string",
@@ -7365,10 +6892,7 @@
             "maxItems": 20
           }
         },
-        "required": [
-          "idemKey",
-          "answers"
-        ]
+        "required": ["idemKey", "answers"]
       },
       "QuizResult": {
         "type": "object",
@@ -7411,11 +6935,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "questionId",
-                "chosen",
-                "rightIndex"
-              ]
+              "required": ["questionId", "chosen", "rightIndex"]
             },
             "description": "Returned only after the attempt is graded and stored (FR-09), never before."
           },
@@ -7424,16 +6944,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "unitId",
-          "right",
-          "total",
-          "passed",
-          "completed",
-          "corrections",
-          "at"
-        ]
+        "required": ["id", "unitId", "right", "total", "passed", "completed", "corrections", "at"]
       },
       "VocabCard": {
         "type": "object",
@@ -7461,14 +6972,7 @@
             "maximum": 3
           }
         },
-        "required": [
-          "id",
-          "position",
-          "term",
-          "ar",
-          "definition",
-          "box"
-        ]
+        "required": ["id", "position", "term", "ar", "definition", "box"]
       },
       "VocabView": {
         "type": "object",
@@ -7481,17 +6985,11 @@
             }
           },
           "next": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           }
         },
-        "required": [
-          "cards",
-          "next"
-        ]
+        "required": ["cards", "next"]
       },
       "VocabRate": {
         "type": "object",
@@ -7501,9 +6999,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "known"
-        ]
+        "required": ["known"]
       },
       "VocabRated": {
         "type": "object",
@@ -7519,18 +7015,11 @@
             "maximum": 3
           },
           "next": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           }
         },
-        "required": [
-          "termId",
-          "box",
-          "next"
-        ]
+        "required": ["termId", "box", "next"]
       },
       "ScenarioSummary": {
         "type": "object",
@@ -7565,10 +7054,7 @@
             "type": "integer"
           },
           "best": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0,
             "maximum": 100
           },
@@ -7588,10 +7074,7 @@
                     "format": "date-time"
                   }
                 },
-                "required": [
-                  "percent",
-                  "at"
-                ]
+                "required": ["percent", "at"]
               },
               {
                 "type": "null"
@@ -7624,9 +7107,7 @@
             }
           }
         },
-        "required": [
-          "scenarios"
-        ]
+        "required": ["scenarios"]
       },
       "ScenarioStep": {
         "type": "object",
@@ -7656,21 +7137,13 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "text"
-              ]
+              "required": ["id", "text"]
             },
             "minItems": 2,
             "maxItems": 6
           }
         },
-        "required": [
-          "id",
-          "version",
-          "prompt",
-          "options"
-        ],
+        "required": ["id", "version", "prompt", "options"],
         "description": "Options carry no grade and no feedback."
       },
       "ScenarioDetail": {
@@ -7680,9 +7153,7 @@
           },
           {
             "type": "object",
-            "required": [
-              "steps"
-            ],
+            "required": ["steps"],
             "properties": {
               "steps": {
                 "type": "array",
@@ -7713,11 +7184,7 @@
             }
           }
         },
-        "required": [
-          "runId",
-          "scenarioId",
-          "steps"
-        ]
+        "required": ["runId", "scenarioId", "steps"]
       },
       "StepCheck": {
         "type": "object",
@@ -7728,9 +7195,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "optionId"
-        ]
+        "required": ["optionId"]
       },
       "StepResult": {
         "type": "object",
@@ -7746,22 +7211,13 @@
           },
           "grade": {
             "type": "integer",
-            "enum": [
-              0,
-              1,
-              2
-            ]
+            "enum": [0, 1, 2]
           },
           "feedback_ar": {
             "type": "string"
           }
         },
-        "required": [
-          "stepId",
-          "optionId",
-          "grade",
-          "feedback_ar"
-        ]
+        "required": ["stepId", "optionId", "grade", "feedback_ar"]
       },
       "ScenarioSubmit": {
         "type": "object",
@@ -7776,10 +7232,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "idemKey",
-          "runId"
-        ]
+        "required": ["idemKey", "runId"]
       },
       "ScenarioResult": {
         "type": "object",
@@ -7815,15 +7268,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "scenarioId",
-          "points",
-          "maxPoints",
-          "percent",
-          "steps",
-          "at"
-        ]
+        "required": ["id", "scenarioId", "points", "maxPoints", "percent", "steps", "at"]
       },
       "PhraseHit": {
         "type": "object",
@@ -7844,12 +7289,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "unitId",
-          "en",
-          "ar"
-        ]
+        "required": ["id", "unitId", "en", "ar"]
       },
       "PhraseList": {
         "type": "object",
@@ -7872,11 +7312,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id",
-                "title_en",
-                "title_ar"
-              ]
+              "required": ["id", "title_en", "title_ar"]
             }
           },
           "phrases": {
@@ -7887,10 +7323,7 @@
             "maxItems": 500
           }
         },
-        "required": [
-          "units",
-          "phrases"
-        ]
+        "required": ["units", "phrases"]
       },
       "Home": {
         "type": "object",
@@ -7911,10 +7344,7 @@
                     "maximum": 100
                   }
                 },
-                "required": [
-                  "level",
-                  "score"
-                ]
+                "required": ["level", "score"]
               },
               {
                 "type": "null"
@@ -7937,11 +7367,7 @@
                 "maximum": 100
               }
             },
-            "required": [
-              "done",
-              "total",
-              "percent"
-            ]
+            "required": ["done", "total", "percent"]
           },
           "next": {
             "oneOf": [
@@ -7951,14 +7377,10 @@
                 "properties": {
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "placement"
-                    ]
+                    "enum": ["placement"]
                   }
                 },
-                "required": [
-                  "kind"
-                ]
+                "required": ["kind"]
               },
               {
                 "type": "object",
@@ -7966,9 +7388,7 @@
                 "properties": {
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "unit"
-                    ]
+                    "enum": ["unit"]
                   },
                   "unitId": {
                     "type": "string",
@@ -7984,13 +7404,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "kind",
-                  "unitId",
-                  "title_en",
-                  "title_ar",
-                  "position"
-                ]
+                "required": ["kind", "unitId", "title_en", "title_ar", "position"]
               },
               {
                 "type": "object",
@@ -7998,14 +7412,10 @@
                 "properties": {
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "simulator"
-                    ]
+                    "enum": ["simulator"]
                   }
                 },
-                "required": [
-                  "kind"
-                ]
+                "required": ["kind"]
               }
             ]
           },
@@ -8020,12 +7430,7 @@
             ]
           }
         },
-        "required": [
-          "level",
-          "completion",
-          "next",
-          "phraseOfDay"
-        ]
+        "required": ["level", "completion", "next", "phraseOfDay"]
       },
       "FinalQuestion": {
         "type": "object",
@@ -8047,11 +7452,7 @@
             "maxItems": 6
           }
         },
-        "required": [
-          "id",
-          "text",
-          "options"
-        ]
+        "required": ["id", "text", "options"]
       },
       "FinalAttempt": {
         "type": "object",
@@ -8082,13 +7483,7 @@
             "maxItems": 20
           }
         },
-        "required": [
-          "id",
-          "startedAt",
-          "deadlineAt",
-          "now",
-          "questions"
-        ]
+        "required": ["id", "startedAt", "deadlineAt", "now", "questions"]
       },
       "FinalSubmit": {
         "type": "object",
@@ -8110,17 +7505,12 @@
                   "maximum": 5
                 }
               },
-              "required": [
-                "questionId",
-                "answerIndex"
-              ]
+              "required": ["questionId", "answerIndex"]
             },
             "maxItems": 20
           }
         },
-        "required": [
-          "answers"
-        ]
+        "required": ["answers"]
       },
       "FinalResult": {
         "type": "object",
@@ -8146,20 +7536,10 @@
             "format": "date-time"
           },
           "certificate": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
-        "required": [
-          "id",
-          "score",
-          "level",
-          "passed",
-          "submittedAt",
-          "certificate"
-        ]
+        "required": ["id", "score", "level", "passed", "submittedAt", "certificate"]
       },
       "FinalView": {
         "type": "object",
@@ -8178,24 +7558,12 @@
             "type": "integer"
           },
           "nextStartAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "blocked": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "units",
-              "attempts",
-              "wait",
-              "certified",
-              null
-            ]
+            "type": ["string", "null"],
+            "enum": ["units", "attempts", "wait", "certified", null]
           },
           "open": {
             "oneOf": [
@@ -8302,27 +7670,14 @@
                     "format": "date-time"
                   },
                   "revokedAt": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": ["string", "null"],
                     "format": "date-time"
                   },
                   "revokeReason": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   }
                 },
-                "required": [
-                  "id",
-                  "serial",
-                  "level",
-                  "issuedAt",
-                  "revokedAt",
-                  "revokeReason"
-                ]
+                "required": ["id", "serial", "level", "issuedAt", "revokedAt", "revokeReason"]
               },
               {
                 "type": "null"
@@ -8330,11 +7685,7 @@
             ]
           }
         },
-        "required": [
-          "attemptsUsed",
-          "attemptsLeft",
-          "certificate"
-        ]
+        "required": ["attemptsUsed", "attemptsLeft", "certificate"]
       },
       "Revoke": {
         "type": "object",
@@ -8346,9 +7697,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "reason"
-        ]
+        "required": ["reason"]
       },
       "Revoked": {
         "type": "object",
@@ -8366,11 +7715,7 @@
             "const": true
           }
         },
-        "required": [
-          "id",
-          "serial",
-          "revoked"
-        ]
+        "required": ["id", "serial", "revoked"]
       },
       "ReportMeasures": {
         "type": "object",
@@ -8387,18 +7732,12 @@
             "type": "string"
           },
           "completion": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "average": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
@@ -8439,13 +7778,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "A2",
-          "B1",
-          "B2",
-          "C1",
-          "none"
-        ]
+        "required": ["A2", "B1", "B2", "C1", "none"]
       },
       "ReportSummary": {
         "type": "object",
@@ -8468,29 +7801,19 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "name",
-                "archived"
-              ]
+              "required": ["id", "name", "archived"]
             }
           },
           "trainees": {
             "type": "integer"
           },
           "completion": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "average": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
@@ -8505,10 +7828,7 @@
                 "$ref": "#/components/schemas/LevelCounts"
               }
             },
-            "required": [
-              "before",
-              "after"
-            ]
+            "required": ["before", "after"]
           },
           "laggards": {
             "type": "object",
@@ -8525,20 +7845,10 @@
                 "maxItems": 20
               }
             },
-            "required": [
-              "total",
-              "items"
-            ]
+            "required": ["total", "items"]
           }
         },
-        "required": [
-          "branches",
-          "trainees",
-          "completion",
-          "average",
-          "levels",
-          "laggards"
-        ]
+        "required": ["branches", "trainees", "completion", "average", "levels", "laggards"]
       },
       "TraineeRow": {
         "description": "ReportMeasures plus contact and level columns.",
@@ -8568,18 +7878,12 @@
             "type": "string"
           },
           "completion": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "average": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "minimum": 0,
             "maximum": 100
           },
@@ -8593,10 +7897,7 @@
             "type": "string"
           },
           "employeeNo": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "before": {
             "oneOf": [
@@ -8641,43 +7942,22 @@
             "type": "integer"
           }
         },
-        "required": [
-          "items",
-          "total",
-          "page",
-          "pageSize"
-        ]
+        "required": ["items", "total", "page", "pageSize"]
       },
       "ContentKind": {
         "type": "string",
-        "enum": [
-          "unit",
-          "phrase",
-          "quiz_q",
-          "placement_q",
-          "final_q",
-          "scenario",
-          "step",
-          "term"
-        ]
+        "enum": ["unit", "phrase", "quiz_q", "placement_q", "final_q", "scenario", "step", "term"]
       },
       "ContentStatus": {
         "type": "string",
-        "enum": [
-          "draft",
-          "published",
-          "archived"
-        ]
+        "enum": ["draft", "published", "archived"]
       },
       "ContentCreate": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "parentId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid",
             "default": null
           },
@@ -8686,9 +7966,7 @@
             "description": "Validated per :kind by the shared content schemas (FR-21 limits)."
           }
         },
-        "required": [
-          "body"
-        ]
+        "required": ["body"]
       },
       "ContentSave": {
         "type": "object",
@@ -8698,9 +7976,7 @@
             "type": "object"
           }
         },
-        "required": [
-          "body"
-        ]
+        "required": ["body"]
       },
       "ContentPublish": {
         "type": "object",
@@ -8716,20 +7992,14 @@
             "maximum": 1000000
           }
         },
-        "required": [
-          "id",
-          "version"
-        ]
+        "required": ["id", "version"]
       },
       "ContentReorder": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "parentId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "ids": {
@@ -8742,10 +8012,7 @@
             "maxItems": 500
           }
         },
-        "required": [
-          "parentId",
-          "ids"
-        ]
+        "required": ["parentId", "ids"]
       },
       "ContentListItem": {
         "type": "object",
@@ -8756,10 +8023,7 @@
             "format": "uuid"
           },
           "parentId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "position": {
@@ -8772,10 +8036,7 @@
             "$ref": "#/components/schemas/ContentStatus"
           },
           "publishedVersion": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "label": {
             "type": "string"
@@ -8805,10 +8066,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "items",
-          "total"
-        ]
+        "required": ["items", "total"]
       },
       "ContentDetail": {
         "type": "object",
@@ -8822,10 +8080,7 @@
             "$ref": "#/components/schemas/ContentKind"
           },
           "parentId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "position": {
@@ -8847,18 +8102,10 @@
                   "type": "string"
                 },
                 "publishedAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 }
               },
-              "required": [
-                "version",
-                "status",
-                "createdAt",
-                "publishedAt"
-              ]
+              "required": ["version", "status", "createdAt", "publishedAt"]
             },
             "minItems": 1
           },
@@ -8873,10 +8120,7 @@
             "description": "Editor view, platform_admin only: it contains the authoring fields. Learners never receive them."
           },
           "preview": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "description": "The learner-facing view of the body, answers removed."
           }
         },
@@ -8902,11 +8146,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "committed",
-              "expired"
-            ]
+            "enum": ["pending", "committed", "expired"]
           },
           "expiresAt": {
             "type": "string"
@@ -8934,10 +8174,7 @@
                 }
               }
             },
-            "required": [
-              "count",
-              "names"
-            ]
+            "required": ["count", "names"]
           },
           "seats": {
             "type": "object",
@@ -8953,11 +8190,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "used",
-              "limit",
-              "needed"
-            ]
+            "required": ["used", "limit", "needed"]
           },
           "errors": {
             "type": "object",
@@ -8985,12 +8218,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "row",
-                    "fullName",
-                    "email",
-                    "reasons"
-                  ]
+                  "required": ["row", "fullName", "email", "reasons"]
                 }
               },
               "total": {
@@ -9003,12 +8231,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "items",
-              "total",
-              "offset",
-              "limit"
-            ]
+            "required": ["items", "total", "offset", "limit"]
           },
           "result": {
             "oneOf": [
@@ -9023,10 +8246,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "created",
-                  "branches"
-                ]
+                "required": ["created", "branches"]
               },
               {
                 "type": "null"
@@ -9057,9 +8277,7 @@
             "description": ".csv or .xlsx, at most 5 MiB and 5,000 rows."
           }
         },
-        "required": [
-          "file"
-        ]
+        "required": ["file"]
       },
       "Anonymize": {
         "type": "object",
@@ -9072,26 +8290,16 @@
             "description": "The trainee's email."
           }
         },
-        "required": [
-          "confirm"
-        ]
+        "required": ["confirm"]
       },
       "DataExport": {
         "type": "object",
         "description": "JSON attachment (format beh-data-export, version 1) of everything held about one user of the bank; capped at 10,000 rows per list (see `truncated`).",
-        "required": [
-          "format",
-          "version",
-          "generatedAt",
-          "subject",
-          "truncated"
-        ],
+        "required": ["format", "version", "generatedAt", "subject", "truncated"],
         "properties": {
           "format": {
             "type": "string",
-            "enum": [
-              "beh-data-export"
-            ]
+            "enum": ["beh-data-export"]
           },
           "version": {
             "type": "integer",

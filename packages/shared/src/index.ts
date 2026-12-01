@@ -22,6 +22,8 @@ export {
   otpVerifySchema,
   type Role,
   roleSchema,
+  type SessionResponse,
+  sessionResponseSchema,
   sessionTokenSchema,
 } from './auth.ts';
 export {

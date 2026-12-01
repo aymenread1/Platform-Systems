@@ -14,6 +14,7 @@ import {
   ackPrivacy,
   errorText,
   fetchMe,
+  fetchSession,
   requestCode,
   signOut,
   TEXT,
@@ -163,6 +164,26 @@ test('FR-01: fetchMe validates /me with the shared schema', async () => {
   assert.equal(unauthorized, 0);
   await fetchMe(true, fake(401, '{}', problem).fetchImpl);
   assert.equal(unauthorized, 1);
+});
+
+test('FR-02: fetchSession — signed out is a value (null), not a 401; answers are schema-checked', async () => {
+  const good = { role: 'manager', tenantId: TENANT, privacyAcked: true };
+  const signedIn = fake(200, JSON.stringify({ me: good }), json);
+  assert.deepEqual(await fetchSession(signedIn.fetchImpl), { ok: true, value: good });
+  assert.equal(signedIn.calls[0]?.url, '/api/v1/session');
+  assert.deepEqual(await fetchSession(fake(200, '{"me":null}', json).fetchImpl), {
+    ok: true,
+    value: null,
+  });
+  for (const bad of [{}, { me: { role: 'root' } }, { me: null, extra: 1 }, null]) {
+    const res = await fetchSession(fake(200, JSON.stringify(bad), json).fetchImpl);
+    assert.deepEqual(res, { ok: false, error: { kind: 'server' } }, JSON.stringify(bad));
+  }
+  assert.deepEqual(await fetchSession(fake(503, '{}', problem).fetchImpl), {
+    ok: false,
+    error: { kind: 'server' },
+  });
+  assert.equal(unauthorized, 0);
 });
 
 test('FR-01: sign-in calls send the right bodies; their 401 is a wrong code, not a lost session', async () => {

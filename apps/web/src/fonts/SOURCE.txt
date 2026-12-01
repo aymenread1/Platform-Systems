@@ -1,0 +1,12 @@
+Fonts of the web interface, served from the app's own origin (NFR-10: no third-party font host).
+
+Copied unchanged from the npm packages (devDependencies of the root package):
+  @fontsource/ibm-plex-sans-arabic 5.3.0
+    ibm-plex-sans-arabic-{arabic,latin}-{400,700}-normal.woff2
+    Upstream: IBM Plex (github.com/IBM/plex), Copyright 2019 IBM Corp.
+  @fontsource/montserrat 5.3.0
+    montserrat-latin-{400,600,700}-normal.woff2
+    Upstream: github.com/JulietaUla/Montserrat, Copyright 2011 The Montserrat Project Authors
+
+License: SIL Open Font License 1.1 for both families (full texts beside this file).
+Unicode ranges in ../styles/fonts.css come from the same packages' CSS (Arabic and Latin subsets).

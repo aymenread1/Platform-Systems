@@ -142,9 +142,9 @@ for (const hsts of [false, true]) {
         const sts = res.headers['strict-transport-security'];
         assert.equal(sts, hsts ? 'max-age=31536000; includeSubDomains' : undefined);
       }
-      // API answers are never cached; pages may be.
-      assert.equal(responses[2]?.headers['cache-control'], 'no-store');
-      assert.notEqual(responses[0]?.headers['cache-control'], 'no-store');
+      // Gate FIX-01: no-store is the default for every response, pages and errors included (only
+      // content-hashed assets are cached: tests/unit/web-delivery.test.ts).
+      for (const res of responses) assert.equal(res.headers['cache-control'], 'no-store');
     } finally {
       await app.close();
     }

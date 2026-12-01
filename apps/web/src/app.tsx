@@ -3,7 +3,7 @@ import type { ComponentType } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { CORE } from './i18n/core.ts';
 import { setUnauthorizedHandler } from './lib/api.ts';
-import { errorText, fetchMe, signOut, TEXT } from './lib/auth.ts';
+import { errorText, fetchSession, signOut, TEXT } from './lib/auth.ts';
 import { getLocale, onLocaleChange } from './lib/i18n.ts';
 import type { SessionControls } from './ui/top-bar.tsx';
 import { Privacy } from './views/privacy.tsx';
@@ -81,16 +81,19 @@ export function App() {
     setPhase({ name: 'signin', notice });
   }, []);
 
-  const load = useCallback(async (firstLoad: boolean) => {
-    setPhase({ name: 'loading' });
-    const res = await fetchMe(!firstLoad);
-    if (res.ok) {
+  const load = useCallback(
+    async (firstLoad: boolean) => {
+      setPhase({ name: 'loading' });
+      const res = await fetchSession();
+      if (!res.ok) return setPhase({ name: 'offline' });
       const me = res.value;
-      return setPhase(me.privacyAcked ? { name: 'shell', me } : { name: 'privacy', me });
-    }
-    if (res.error.kind === 'unauthorized') return setPhase({ name: 'signin', notice: '' });
-    setPhase({ name: 'offline' });
-  }, []);
+      // Signed out: the first load just shows sign-in; later (after sign-in or the privacy ack)
+      // it means the session ended in between.
+      if (!me) return firstLoad ? setPhase({ name: 'signin', notice: '' }) : toSignIn(TEXT.expired);
+      setPhase(me.privacyAcked ? { name: 'shell', me } : { name: 'privacy', me });
+    },
+    [toSignIn],
+  );
 
   useEffect(() => {
     setUnauthorizedHandler(() => toSignIn(TEXT.expired));

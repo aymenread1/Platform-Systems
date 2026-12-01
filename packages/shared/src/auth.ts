@@ -30,3 +30,7 @@ export const meResponseSchema = z.strictObject({
   privacyAcked: z.boolean(),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;
+
+/** GET /api/v1/session: /me's answer, or null when signed out (200, not 401). */
+export const sessionResponseSchema = z.strictObject({ me: meResponseSchema.nullable() });
+export type SessionResponse = z.infer<typeof sessionResponseSchema>;

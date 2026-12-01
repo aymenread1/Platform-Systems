@@ -7,7 +7,12 @@ import {
   sessionTokenSchema,
   uuidSchema,
 } from '@beh/shared';
-import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
+import type {
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  preHandlerAsyncHookHandler,
+} from 'fastify';
 import type { Sql, TransactionSql } from 'postgres';
 import { withTenant } from '../../db/tenant.ts';
 import { sendProblem } from '../../problem.ts';
@@ -123,6 +128,22 @@ export function requireRole(...roles: Role[]): preHandlerAsyncHookHandler {
 }
 
 export const requireSession = requireRole(...roleSchema.options);
+
+/**
+ * Gate FIX-01, GET /session: requireSession's lookup, expiry, address limits (Retry-After seconds)
+ * and stale-cookie clearing, but no session is null instead of a 401. A GET with no route limit,
+ * so afterAuth would never refuse it.
+ */
+export async function lookupSession(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<Session | null | number> {
+  const session = await authenticate(req);
+  if (session === null && req.headers.cookie?.includes(SESSION_COOKIE)) {
+    reply.header('set-cookie', CLEAR_COOKIE);
+  }
+  return session;
+}
 
 /** The guarded request's session; a route that forgot its guard fails closed (500). */
 export function currentSession(req: FastifyRequest): Session {

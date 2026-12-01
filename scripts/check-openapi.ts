@@ -1,4 +1,4 @@
-// FIX-06: compares docs/api/openapi.yaml with the routes the server really registers.
+// FIX-06: compares docs/api/openapi.json with the routes the server really registers.
 //   node --env-file-if-exists=.env scripts/check-openapi.ts
 // The document is JSON-compatible YAML (no YAML parser dependency). Exit code 0 when every
 // registered route is documented and every documented operation is registered; 1 otherwise.
@@ -115,7 +115,7 @@ export async function check(
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const file =
-    process.argv[2] ?? fileURLToPath(new URL('../docs/api/openapi.yaml', import.meta.url));
+    process.argv[2] ?? fileURLToPath(new URL('../docs/api/openapi.json', import.meta.url));
   const r = await check(file);
   for (const m of r.missing) console.error(`not documented: ${m}`);
   for (const x of r.extra) console.error(`documented but not registered: ${x}`);

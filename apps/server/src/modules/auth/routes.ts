@@ -1,10 +1,23 @@
-import { meResponseSchema, otpRequestSchema, otpVerifySchema } from '@beh/shared';
+import {
+  meResponseSchema,
+  otpRequestSchema,
+  otpVerifySchema,
+  sessionResponseSchema,
+} from '@beh/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { sendProblem } from '../../problem.ts';
+import { tooMany } from './limits.ts';
 import type { Mailer } from './mailer.ts';
 import * as repo from './repo.ts';
 import { type AuthDeps, clientKey, requestOtp, SESSION_MAX_MS, verifyOtp } from './service.ts';
-import { CLEAR_COOKIE, currentSession, requireSession, sessionCookie } from './session.ts';
+import {
+  CLEAR_COOKIE,
+  currentSession,
+  lookupSession,
+  requireSession,
+  type Session,
+  sessionCookie,
+} from './session.ts';
 
 export interface AuthOptions {
   hmacKey: Buffer;
@@ -49,8 +62,17 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps & { mailer: Ma
     return reply.header('set-cookie', CLEAR_COOKIE).code(204).send();
   });
 
-  app.get('/api/v1/me', exempt, async (req) => {
-    const { role, tenantId, privacyAcked } = currentSession(req);
-    return meResponseSchema.parse({ role, tenantId, privacyAcked });
+  app.get('/api/v1/me', exempt, async (req) => meOf(currentSession(req)));
+
+  // Gate FIX-01: the app's first call. Signed out is an answer (me: null), not a 401 the browser
+  // logs on the sign-in page; a session found is /me's answer and grants nothing more.
+  app.get('/api/v1/session', async (req, reply) => {
+    const session = await lookupSession(req, reply);
+    if (typeof session === 'number') return tooMany(reply, session);
+    return sessionResponseSchema.parse({ me: session && meOf(session) });
   });
+}
+
+function meOf({ role, tenantId, privacyAcked }: Session) {
+  return meResponseSchema.parse({ role, tenantId, privacyAcked });
 }
