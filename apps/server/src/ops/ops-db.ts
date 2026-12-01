@@ -1,4 +1,5 @@
 // T-26: database checks shared by the owner jobs (backup, restore, retention).
+import { setTimeout as delay } from 'node:timers/promises';
 import { BACKUP_FORMAT, type BackupManifest } from '@beh/shared';
 import type { Sql, TransactionSql } from 'postgres';
 import { OpsError } from './backup-crypto.ts';
@@ -25,6 +26,49 @@ export async function opsTx<T>(
     await tx`select set_config('app.ops', 'on', true)`;
     return fn(tx);
   })) as T;
+}
+
+/** How long a DDL step may queue for its locks, and how often it tries again. */
+export interface LockRetry {
+  timeoutMs: number;
+  attempts: number;
+  delayMs: number;
+}
+
+/** Partition DDL: ≤ 3 s queued per try (inserts queue behind it meanwhile), 3 tries 5 s apart. */
+export const DDL_LOCK: LockRetry = { timeoutMs: 3000, attempts: 3, delayMs: 5000 };
+
+/**
+ * opsTx with `lock_timeout`: a lock wait longer than `timeoutMs` (55P03) rolls the try back and the
+ * whole transaction is retried, at most `attempts` times; any other error is thrown at once.
+ */
+export async function lockedOpsTx<T>(
+  sql: Sql,
+  fn: (tx: TransactionSql) => Promise<T>,
+  lock: LockRetry,
+  mode = 'read write',
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await opsTx(
+        sql,
+        async (tx) => {
+          await tx`select set_config('lock_timeout', ${`${lock.timeoutMs}ms`}, true)`;
+          return fn(tx);
+        },
+        mode,
+      );
+    } catch (e) {
+      if (attempt >= lock.attempts || (Object(e) as { code?: unknown }).code !== '55P03') throw e;
+      await delay(lock.delayMs);
+    }
+  }
+}
+
+/** The database clock (the job's single time source, whatever the app host's clock says). */
+export async function dbNow(sql: Db): Promise<Date> {
+  const [r] = await sql`select now() as t`;
+  return new Date(r?.t);
 }
 
 /** Forced-RLS tables the owner job cannot read (no ops_read policy): a dump would miss rows. */

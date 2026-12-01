@@ -1,8 +1,18 @@
 // T-26 (NFR-08): streaming read and write of the encrypted backup file. Plaintext never touches
 // the disk: the dump is encrypted as it streams in, and on restore it is decrypted as it streams
-// into pg_restore, after a first full pass has verified the tag.
-import { createReadStream, createWriteStream } from 'node:fs';
-import { appendFile, open as openFile, rename, rm } from 'node:fs/promises';
+// into pg_restore, from a private copy whose tag a first full pass has verified (verifiedCopy).
+import { constants, createReadStream, createWriteStream } from 'node:fs';
+import {
+  appendFile,
+  chmod,
+  copyFile,
+  mkdtemp,
+  open as openFile,
+  rename,
+  rm,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PassThrough, Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { BackupManifest } from '@beh/shared';
@@ -78,6 +88,38 @@ export async function verifyFile(
   return { info, manifest: info.header.manifest };
 }
 
+export interface VerifiedCopy {
+  file: string;
+  info: FileInfo;
+  manifest: BackupManifest;
+  dispose: () => Promise<void>;
+}
+
+/**
+ * Copies the (encrypted) backup into a new private directory (0700, the file 0600) and
+ * authenticates the copy. The restore then streams only from bytes that passed the tag check, so a
+ * file swapped or rewritten between the two passes cannot reach pg_restore. Needs free space in
+ * `dir` equal to the backup size; `dispose` removes the copy. O(file size).
+ */
+export async function verifiedCopy(
+  path: string,
+  key: Buffer,
+  dir = tmpdir(),
+): Promise<VerifiedCopy> {
+  const work = await mkdtemp(join(dir, 'beh-restore-'));
+  const dispose = () => rm(work, { recursive: true, force: true });
+  try {
+    const file = join(work, 'backup.behbak');
+    await copyFile(path, file, constants.COPYFILE_EXCL);
+    await chmod(file, 0o600);
+    const { info, manifest } = await verifyFile(file, key);
+    return { file, info, manifest, dispose };
+  } catch (err) {
+    await dispose();
+    throw err;
+  }
+}
+
 /**
  * Encrypts `source` into `outPath` (owner-only mode 0600). Written to `<outPath>.partial` and
  * renamed only when the stream and its `producer` (the pg_dump process) both succeeded, so a
@@ -90,9 +132,12 @@ export async function writeEncrypted(
   manifest: BackupManifest,
   producer: Promise<void> = Promise.resolve(),
 ): Promise<number> {
+  // Observed from the start: if the output cannot even be opened, a later pg_dump failure must
+  // not surface as an unhandled rejection (allSettled below still sees it).
+  producer.catch(() => undefined);
   const partial = `${outPath}.partial`;
-  const { header, cipher } = newCipher(key, manifest);
   try {
+    const { header, cipher } = newCipher(key, manifest);
     const out = createWriteStream(partial, { mode: 0o600, flags: 'wx' });
     out.write(header);
     const settled = await Promise.allSettled([pipeline(source, cipher, out), producer]);

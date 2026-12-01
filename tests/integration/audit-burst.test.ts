@@ -39,7 +39,7 @@ interface LogRow {
   id: number;
   action: string;
   actor_id: string | null;
-  meta: { reason?: string; repeats?: number; firstId?: number };
+  meta: { reason?: string; repeats?: number; firstId?: number; firstIp?: string; ipCount?: number };
   host: string | null;
 }
 const log = async (): Promise<LogRow[]> =>
@@ -87,7 +87,13 @@ test('FR-22: window BVA — 15 min − 1 ms is counted, 15 min exactly opens a n
     'auth.login.failure_repeat:no_code',
     'auth.login.failure:no_code',
   ]);
-  assert.deepEqual(rows[1]?.meta, { reason: 'no_code', repeats: 1, firstId: rows[0]?.id });
+  assert.deepEqual(rows[1]?.meta, {
+    reason: 'no_code',
+    repeats: 1,
+    firstId: rows[0]?.id,
+    firstIp: rows[0]?.host,
+    ipCount: 2,
+  });
 });
 
 test('FR-22: expired window with 0 repeats + failure → no count row, just the new failure', async () => {
@@ -122,7 +128,13 @@ test('FR-22: open window with repeats + success → count row, then the success;
     'auth.login.failure_repeat:wrong_code',
     'auth.login.success',
   ]);
-  assert.deepEqual(rows[1]?.meta, { reason: 'wrong_code', repeats: 1, firstId: rows[0]?.id });
+  assert.deepEqual(rows[1]?.meta, {
+    reason: 'wrong_code',
+    repeats: 1,
+    firstId: rows[0]?.id,
+    firstIp: rows[0]?.host,
+    ipCount: 2,
+  });
   assert.equal(rows[1]?.host, '192.0.2.77', 'the count row carries the last address');
   assert.equal((await windows()).length, 0);
 });
@@ -211,4 +223,40 @@ test('FR-22: the app role cannot touch the window table or call the logging func
     db`select audit_bank(${randomBytes(32)}, now(), 'ops.retention', null, null, '{}')`,
     /reserved/,
   );
+});
+
+test('FR-22: the count row keeps the first address and the number of distinct addresses (BVA 1, 2, 32, 33)', async () => {
+  const cases: Array<[string, string[], number]> = [
+    ['one.ip@unknown.sa', ['192.0.2.1', '192.0.2.1', '192.0.2.1'], 1],
+    ['two.ip@unknown.sa', ['192.0.2.1', '192.0.2.2', '192.0.2.1', '192.0.2.2'], 2],
+    ['v6.ip@unknown.sa', ['2001:db8::1', '2001:db8::1', '2001:db8::2'], 2],
+    ['many.ip@unknown.sa', Array.from({ length: 33 }, (_, i) => `192.0.2.${i + 1}`), 32],
+    ['more.ip@unknown.sa', Array.from({ length: 40 }, (_, i) => `192.0.2.${i + 1}`), 32],
+  ];
+  for (const [email, ips] of cases) {
+    for (const [i, ip] of ips.entries()) await verify(email, at(i * 1000), WRONG, ip);
+  }
+  await flush(at(h.HOUR));
+  const counted = (await log()).filter((r) => r.action === 'auth.login.failure_repeat');
+  assert.deepEqual(
+    counted.map((r) => [r.meta.firstIp, r.meta.ipCount, r.host]),
+    cases.map(([, ips, n]) => [ips[0], n, ips.at(-1)]),
+    'first address, distinct count (capped at 32), last address on the row itself',
+  );
+});
+
+test('FR-22: concurrency — the same address in different letter cases never races into a duplicate window', async () => {
+  for (let i = 0; i < 25; i++) {
+    const email = `race.${i}@unknown-bank.sa`;
+    const results = await Promise.allSettled([
+      verify(email, at(i)),
+      verify(email.toUpperCase(), at(i)),
+      verify(`Race.${i}@Unknown-Bank.sa`, at(i)),
+    ]);
+    for (const r of results)
+      assert.equal(r.status, 'fulfilled', String((r as PromiseRejectedResult).reason));
+  }
+  const ws = await windows();
+  assert.equal(ws.length, 25);
+  assert.ok(ws.every((w) => w.repeats === 2));
 });

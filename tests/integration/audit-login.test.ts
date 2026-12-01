@@ -184,7 +184,13 @@ test('FR-22: rate-limited verifies (429) are not verifications — 31 tries from
     log.map((r) => r.action),
     ['auth.login.failure', 'auth.login.failure_repeat', 'auth.login.success'],
   );
-  assert.deepEqual(log[1]?.meta, { reason: 'no_code', repeats: 29, firstId: Number(log[0]?.id) });
+  assert.deepEqual(log[1]?.meta, {
+    reason: 'no_code',
+    repeats: 29,
+    firstId: Number(log[0]?.id),
+    firstIp: '192.0.2.50',
+    ipCount: 1,
+  });
   assert.equal(log[1]?.host, '192.0.2.50');
   assert.equal(log[1]?.actor_id, ids.admin);
 });

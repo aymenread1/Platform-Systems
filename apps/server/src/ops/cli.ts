@@ -8,7 +8,7 @@ import postgres from 'postgres';
 import { runBackup } from './backup.ts';
 import { OpsError, parseBackupKey } from './backup-crypto.ts';
 import { runRestore } from './restore.ts';
-import { runRetention } from './retention.ts';
+import { assertRetentionOk, runRetention } from './retention.ts';
 
 export type Command = 'backup' | 'restore' | 'retention';
 type Env = Record<string, string | undefined>;
@@ -62,11 +62,11 @@ async function retention(argv: string[], env: Env, out: Out): Promise<void> {
   const sql = postgres(need(env, 'MIGRATION_DATABASE_URL'), { max: 1, onnotice: () => undefined });
   try {
     const r = await runRetention(sql, {
-      now: new Date(),
       dryRun: !!values['dry-run'],
       auditMonths: env.AUDIT_RETENTION_MONTHS,
     });
     out(JSON.stringify(r));
+    assertRetentionOk(r); // the report is printed either way; a failed step exits 1
   } finally {
     await sql.end({ timeout: 5 });
   }

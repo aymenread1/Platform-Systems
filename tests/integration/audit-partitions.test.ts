@@ -132,8 +132,99 @@ test('FR-22: a row of a future month lands in its partition; past the created mo
     rows.map((r) => r.part),
     ['audit_log_2031_06', 'audit_log_2031_06', 'audit_log_default'],
   );
-  // a month whose rows already sit in the default cannot be created silently: the job fails loudly
-  await assert.rejects(ensure('2031-07-10T00:00:00Z'), /default partition/);
+});
+
+test('FR-22: a month whose rows were parked in the default is created and the rows moved into it', async () => {
+  await owner`insert into audit_log (action, at) values ('ops.retention', '2031-07-01T00:00:00Z'),
+              ('ops.retention', '2031-07-31T23:59:59.999Z'), ('ops.retention', '2031-08-01T00:00:00Z')`;
+  const where = () =>
+    h.unrestricted(
+      dbs,
+      ['audit_log'],
+      (tx) => tx`select id, tableoid::regclass::text as part from audit_log order by at`,
+    );
+  const before = await where();
+  assert.equal((await ensure('2031-07-10T00:00:00Z'))[0]?.made, true);
+  const after = await where();
+  assert.deepEqual(
+    after.map((r) => [Number(r.id), r.part]),
+    before.map((r, i) => [Number(r.id), i < 2 ? 'audit_log_2031_07' : 'audit_log_default']),
+    'same ids, the July rows moved, the August row still parked',
+  );
+  const state = await owner`select c.relname, c.relforcerowsecurity as forced, t.tgenabled
+    from pg_class c join pg_trigger t on t.tgrelid = c.oid and t.tgname = 'audit_log_no_change'
+    where c.relname in ('audit_log_default', 'audit_log_2031_07') order by 1`;
+  assert.deepEqual(
+    state.map((r) => [r.relname, r.forced, r.tgenabled]),
+    [
+      ['audit_log_2031_07', true, 'O'],
+      ['audit_log_default', true, 'O'],
+    ],
+    'RLS forced and the append-only trigger enabled again on both',
+  );
+  await assert.rejects(
+    h.unrestricted(dbs, ['audit_log'], (tx) => tx`delete from audit_log`),
+    /append-only/,
+  );
+});
+
+test('FR-22: partitions follow UTC month boundaries whatever the session time zone', async () => {
+  for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const c = postgres(h.ownerUrl, {
+      max: 1,
+      onnotice: () => undefined,
+      connection: { TimeZone: tz },
+    });
+    try {
+      await c`select audit_partitions_ensure('2031-09-30T23:30:00Z', 0, false)`;
+      await c`select audit_partition_ensure('2031-10-31T23:30:00Z')`;
+      await c`insert into audit_log (action, at) values ('ops.retention', '2031-08-31T23:59:59.999Z'),
+               ('ops.retention', '2031-09-01T00:00:00Z'), ('ops.retention', '2031-10-31T23:59:59.999Z'),
+               ('ops.retention', '2031-11-01T00:00:00Z')`;
+    } finally {
+      await c.end();
+    }
+    const rows = await h.unrestricted(
+      dbs,
+      ['audit_log'],
+      (tx) => tx`select tableoid::regclass::text as part from audit_log order by at`,
+    );
+    assert.deepEqual(
+      rows.map((r) => r.part),
+      ['audit_log_default', 'audit_log_2031_09', 'audit_log_2031_10', 'audit_log_default'],
+      tz,
+    );
+    await h.clearAudit(dbs);
+    await dropTestPartitions();
+  }
+});
+
+test('FR-22: partition DDL behind a long transaction gives up after the lock timeout; the other steps still run', async () => {
+  const held = await owner.reserve();
+  await held`begin`;
+  await held`select count(*) from audit_log`; // a long reader: ACCESS SHARE on every partition
+  const t0 = performance.now();
+  const lock = { timeoutMs: 150, attempts: 2, delayMs: 0 };
+  const opts = { now: new Date('2031-01-15T00:00:00Z'), dryRun: false, auditMonths: 120, lock };
+  let report: Awaited<ReturnType<typeof runRetention>>;
+  try {
+    const job = runRetention(owner, opts);
+    // a sign-in style insert queued meanwhile is not stuck behind the job for long
+    await owner`insert into audit_log (action) values ('ops.retention')`;
+    report = await job;
+  } finally {
+    await held`rollback`;
+    held.release();
+  }
+  assert.ok(performance.now() - t0 < 5000, 'bounded wait');
+  assert.match(String(report.steps.partitionsCreate), /^failed: 55P03/);
+  assert.ok(report.failed.includes('partitionsCreate'));
+  for (const s of ['repeatWindows', 'otp', 'imports', 'banks', 'certificates', 'defaultRows'])
+    assert.equal(report.steps[s], 'ok', s);
+  const again = await runRetention(owner, opts);
+  assert.deepEqual(again.failed, []);
+  assert.equal(again.partitionsCreated, 4);
+  await dropTestPartitions(); // the overlapping-runs test below creates these months itself
 });
 
 test('FR-22: partition creation is idempotent, also for 8 overlapping job runs', async () => {

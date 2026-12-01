@@ -18,7 +18,7 @@ export function pgEnv(url: string, options?: string): Record<string, string> {
     throw new OpsError('database URL must be postgres://');
   }
   const env: Record<string, string> = {
-    PGHOST: u.hostname,
+    PGHOST: u.hostname.replace(/^\[(.*)\]$/, '$1'), // [::1] → ::1
     PGPORT: u.port || '5432',
     PGUSER: decodeURIComponent(u.username),
     PGPASSWORD: decodeURIComponent(u.password),
@@ -45,12 +45,28 @@ function childEnv(pg: Record<string, string>): Record<string, string> {
   return { ...env, ...pg };
 }
 
+/**
+ * What of a tool's stderr may reach an error message: the first error line (else the first line),
+ * with every value stripped. DETAIL / CONTEXT / COPY lines and quoted literals can carry row data
+ * (e.g. `Key (email)=(…)`), and the message ends up in job logs. At most 300 characters.
+ */
+export function redactToolError(stderr: string): string {
+  const lines = stderr.split(/\r?\n/).filter((l) => l.trim());
+  const line = lines.find((l) => /\b(error|ERROR|FATAL|PANIC)\b/.test(l)) ?? lines[0] ?? '';
+  return line
+    .replace(/\(([^()]*)\)=\(.*?\)(?=\s|$|\.)/g, '($1)=(…)')
+    .replace(/'[^']*'/g, "'…'")
+    .replace(/"[^"]*"/g, '"…"')
+    .trim()
+    .slice(0, 300);
+}
+
 export interface Running {
   stdout: Readable;
   done: Promise<void>;
 }
 
-/** Starts `cmd`; `done` rejects with the tail of stderr when it exits non-zero or cannot start. */
+/** Starts `cmd`; `done` rejects with the exit code and redacted error when it fails or cannot start. */
 export function runTool(
   cmd: string,
   args: string[],
@@ -74,7 +90,10 @@ export function runTool(
     child.on('close', (code) => {
       if (inputError) reject(inputError);
       else if (code === 0) resolve();
-      else reject(new OpsError(`${path.basename(cmd)} exited with ${code}: ${stderr.trim()}`));
+      else
+        reject(
+          new OpsError(`${path.basename(cmd)} exited with ${code}: ${redactToolError(stderr)}`),
+        );
     });
   });
   if (stdin && child.stdin) {

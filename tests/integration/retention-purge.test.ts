@@ -244,3 +244,26 @@ test('FR-23: only the owner job session can purge — not the app role, not the 
   );
   assert.equal(t?.purged_at, null);
 });
+
+test('FR-23: the job takes its clock from the database, and a dry run opens only READ ONLY transactions', async () => {
+  const modes: string[] = [];
+  const spy = new Proxy(owner, {
+    get(target, prop, receiver) {
+      if (prop !== 'begin') return Reflect.get(target, prop, receiver);
+      return (mode: string, fn: Parameters<typeof owner.begin>[0]) => {
+        modes.push(mode);
+        return target.begin(mode, fn as never);
+      };
+    },
+  });
+  const [db0] = await owner`select now() as t`;
+  const dry = await runRetention(spy, { dryRun: true });
+  const drift = Math.abs(new Date(dry.now).getTime() - new Date(db0?.t).getTime());
+  assert.ok(drift < 60_000, `now from the DB clock (drift ${drift} ms)`);
+  assert.deepEqual(dry.failed, []);
+  assert.ok(modes.length >= 8, 'every step ran in its own transaction');
+  for (const m of modes) assert.match(m, /read only/);
+  modes.length = 0;
+  await runRetention(spy, { dryRun: false });
+  assert.ok(modes.every((m) => /read write/.test(m)));
+});

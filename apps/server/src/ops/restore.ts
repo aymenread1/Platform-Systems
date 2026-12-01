@@ -1,5 +1,6 @@
 // T-26 (NFR-08): restore of an encrypted backup into a fresh database, then integrity checks.
-//   1. authenticate the whole file (tag over header, manifest and dump) before touching any DB;
+//   1. copy the file privately and authenticate the copy (tag over header, manifest and dump)
+//      before touching any DB; only that verified copy is read again (no swap between passes);
 //   2. refuse unsafe targets (restoreGuard);
 //   3. stream-decrypt into `pg_restore --single-transaction --exit-on-error`;
 //   4. compare the restored database with the manifest (compareManifests).
@@ -8,7 +9,7 @@ import type { BackupManifest } from '@beh/shared';
 import postgres, { type Sql } from 'postgres';
 import { defaultMigrationsDir } from '../db/migrate.ts';
 import { OpsError } from './backup-crypto.ts';
-import { decryptStream, verifyFile } from './backup-file.ts';
+import { decryptStream, verifiedCopy } from './backup-file.ts';
 import { appRole, collectManifest, compareManifests, opsTx } from './ops-db.ts';
 import { pgEnv, pgTool, runTool } from './pg-tools.ts';
 
@@ -113,7 +114,8 @@ async function restoreInto(sql: Sql, o: RestoreOptions, manifest: BackupManifest
 
 export async function runRestore(o: RestoreOptions): Promise<RestoreResult> {
   const t0 = performance.now();
-  const { info, manifest } = await verifyFile(o.file, o.key);
+  const copy = await verifiedCopy(o.file, o.key);
+  const { info, manifest } = copy;
   const t1 = performance.now();
   const sql = postgres(o.targetUrl, { max: 1, onnotice: () => undefined });
   try {
@@ -123,7 +125,7 @@ export async function runRestore(o: RestoreOptions): Promise<RestoreResult> {
       pgTool('pg_restore', o.pgBinDir),
       args,
       pgEnv(o.targetUrl),
-      decryptStream(o.file, o.key, info),
+      decryptStream(copy.file, o.key, info),
     );
     await run.done;
     const t2 = performance.now();
@@ -138,5 +140,6 @@ export async function runRestore(o: RestoreOptions): Promise<RestoreResult> {
     };
   } finally {
     await sql.end({ timeout: 5 });
+    await copy.dispose();
   }
 }

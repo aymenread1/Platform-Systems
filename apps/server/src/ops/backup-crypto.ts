@@ -21,7 +21,11 @@ export const PREFIX_BYTES = MAGIC.length + 4;
 export const MAX_MANIFEST_BYTES = 1 << 20;
 const ALGORITHM = 'aes-256-gcm';
 
-/** Any refusal of the backup tooling; the message never contains key material or row data. */
+/**
+ * Any refusal of the backup tooling. The message never contains key material; a pg_dump /
+ * pg_restore failure is reduced to its exit code and first error line with values stripped
+ * (pg-tools.ts redactToolError), so no row data from DETAIL / CONTEXT / COPY lines reaches it.
+ */
 export class OpsError extends Error {
   constructor(message: string) {
     super(message);
@@ -35,6 +39,9 @@ export function parseBackupKey(value: string | undefined): Buffer {
   if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(value)) throw new OpsError('BACKUP_KEY is not base64');
   const key = Buffer.from(value, 'base64');
   if (key.length !== 32) throw new OpsError('BACKUP_KEY must decode to exactly 32 bytes');
+  if (key.every((b) => b === key[0])) {
+    throw new OpsError('BACKUP_KEY is one repeated byte (e.g. all zeros): generate a random key');
+  }
   return key;
 }
 
