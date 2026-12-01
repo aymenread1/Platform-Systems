@@ -200,3 +200,57 @@ test('NFR-05 / ADR-0004: a failed job frees its bank slot too; no cap set → on
   await Promise.all(jobs);
   await Promise.all([r.close(), open.close()]);
 });
+
+test('NFR-06: a clock stepping back after a slow pool wait still recovers within the cool-down', () => {
+  let now = 10_000;
+  const g = new OverloadGuard({ maxPoolWaitMs: 100, coolDownMs: 1000, retryAfterS: 2 }, () => now);
+  g.poolWait(101);
+  now = 0; // wall clock stepped back 10 s
+  assert.equal(g.admit(), 2, 'still inside the cool-down');
+  now = 999;
+  assert.equal(g.stats().saturated, true, 'last ms of the cool-down');
+  now = 1000;
+  assert.equal(g.admit(), 0, 'recovered one cool-down after the step, not 10 s later');
+  assert.equal(new OverloadGuard().admit(), 0, 'default clock (monotonic) admits');
+});
+
+test('NFR-05: a clock stepping back ends the window — no huge Retry-After, no stuck key', () => {
+  for (const rule of ['importUpload', 'cookieIp'] as const) {
+    let now = 5 * 3_600_000;
+    const l = new Limiters({}, () => now);
+    const { limit } = RATE_LIMITS[rule];
+    for (let i = 0; i < limit; i++) l.hit(rule, 'k');
+    assert.ok(l.hit(rule, 'k') > 0, `${rule}: over the limit`);
+    now -= 3_600_000; // stepped back an hour
+    assert.equal(l.peek(rule, 'k'), 0, `${rule}: peek sees a fresh window`);
+    assert.equal(l.hit(rule, 'k'), 0, `${rule}: a fresh window`);
+    for (let i = 1; i < limit; i++) l.hit(rule, 'k');
+    assert.equal(l.hit(rule, 'k'), RATE_LIMITS[rule].windowMs / 1000, `${rule}: a full window`);
+  }
+  assert.equal(new Limiters().hit('learnWrite', 'u'), 0, 'default clock (monotonic)');
+});
+
+test('NFR-05: recently valid tokens — TTL BVA (60 s) and a bounded size, oldest evicted', () => {
+  let now = 0;
+  const l = new Limiters({}, () => now);
+  l.sawValid('a');
+  assert.equal(l.recentlyValid('a'), true);
+  assert.equal(l.recentlyValid('b'), false, 'never seen');
+  now = 59_999;
+  assert.equal(l.recentlyValid('a'), true, 'last ms of the TTL');
+  now = 60_000;
+  assert.equal(l.recentlyValid('a'), false, 'TTL over');
+  l.sawValid('a');
+  now = -1;
+  assert.equal(l.recentlyValid('a'), false, 'a clock stepping back forgets it');
+  now = 0;
+  const small = new Limiters({ validTokens: 3 }, () => now);
+  for (const k of ['a', 'b', 'c']) small.sawValid(k);
+  small.sawValid('a'); // refreshed: now the newest
+  small.sawValid('d');
+  assert.deepEqual(
+    ['a', 'b', 'c', 'd'].map((k) => small.recentlyValid(k)),
+    [true, false, true, true],
+    'the oldest (b) evicted at size 3 + 1',
+  );
+});

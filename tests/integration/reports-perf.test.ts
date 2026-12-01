@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify';
 import * as a from './admin-helpers.ts';
 import * as h from './helpers.ts';
 import * as r from './reports-helpers.ts';
-import { type PerfBank, seedPerf } from './reports-perf-seed.ts';
+import { branchStats, type PerfBank, restoreBranchStats, seedPerf } from './reports-perf-seed.ts';
 
 const dbs = h.openDbs();
 let server: FastifyInstance;
@@ -26,6 +26,7 @@ before(async () => {
   server = await a.buildServer(dbs);
 });
 after(async () => {
+  await restoreBranchStats(dbs);
   await h.reset(dbs);
   await server.close();
   await dbs.db.end();
@@ -55,6 +56,8 @@ const LISTS: Array<[string, () => string]> = [
 ];
 
 async function measure(calls: Array<[string, () => string]>, label: string) {
+  // 022: measured with `branches` never analyzed (the plan used to turn quadratic: 1.4 s, 2.6 s × 10).
+  assert.ok((await branchStats(dbs)) < 0, 'branches has no statistics');
   for (const [url, token] of calls) await timed(url, token()); // warm the pool and plan caches
   const seq: number[] = [];
   for (let i = 0; i < 50; i++) {

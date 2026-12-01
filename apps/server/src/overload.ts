@@ -7,6 +7,8 @@ import { sendProblem } from './problem.ts';
 // - database pool wait: a bank transaction waited longer than `maxPoolWaitMs` for a connection
 //   (time from asking for the transaction to its first statement); new requests are then refused
 //   for `coolDownMs`, after which they are admitted again and the next wait is measured afresh.
+//   The clock is monotonic (performance.now), and the cool-down end is never further ahead than
+//   `coolDownMs`, so even a clock that steps back recovers within one cool-down.
 // The check runs before anything else (onRequest), so a refused request did no work: a 503 never
 // follows a commit, and a confirmed attempt (one transaction) is either stored and answered or
 // never started. GET /api/v1/health is never refused (it is the monitor's cheap probe), and once
@@ -33,14 +35,14 @@ export class OverloadGuard {
   #slowUntil = 0;
   #shed = 0;
 
-  constructor(over: Partial<OverloadOptions> = {}, clock: () => number = Date.now) {
+  constructor(over: Partial<OverloadOptions> = {}, clock: () => number = () => performance.now()) {
     this.opts = { ...OVERLOAD, ...over };
     this.#clock = clock;
   }
 
   /** 0 = admitted (and counted until `done`); otherwise the Retry-After seconds. O(1). */
   admit(): number {
-    if (this.#inFlight >= this.opts.maxInFlight || this.#clock() < this.#slowUntil) {
+    if (this.#inFlight >= this.opts.maxInFlight || this.#saturated()) {
       this.#shed += 1;
       return this.opts.retryAfterS;
     }
@@ -61,8 +63,15 @@ export class OverloadGuard {
     return {
       inFlight: this.#inFlight,
       shed: this.#shed,
-      saturated: this.#clock() < this.#slowUntil,
+      saturated: this.#saturated(),
     };
+  }
+
+  /** Inside the cool-down; an end more than `coolDownMs` ahead (clock stepped back) is clamped. */
+  #saturated(): boolean {
+    const now = this.#clock();
+    this.#slowUntil = Math.min(this.#slowUntil, now + this.opts.coolDownMs);
+    return now < this.#slowUntil;
   }
 }
 

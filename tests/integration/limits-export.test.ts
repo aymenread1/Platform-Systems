@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { EXPORT_TOO_LARGE, PDF_BUSY, PDF_MAX_ROWS } from '@beh/shared';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
+import { holdExportSlot } from '../../apps/server/src/modules/auth/limits.ts';
+import { currentSession, requireRole } from '../../apps/server/src/modules/auth/session.ts';
 import { launchChromium } from '../../apps/server/src/pdf/chromium.ts';
 import { PdfRenderer } from '../../apps/server/src/pdf/renderer.ts';
 import * as a from './admin-helpers.ts';
@@ -180,5 +182,72 @@ test('NFR-04 / FR-17: a PDF at the 2,000-row cap renders in real Chromium with p
   const p95 = Math.max(...ms);
   console.log(`NFR-04 PDF ${PDF_MAX_ROWS} rows: ${ms.map(Math.round).join(', ')} ms`);
   assert.ok(p95 < 5000, `p95 ${p95}`);
+  await s.close();
+});
+
+test('NFR-05 / FR-17: one export at a time per USER — a second session of the same user → 429', async () => {
+  const fake = pdf.gatedEngine();
+  const s = await l.build(dbs, { pdf: new PdfRenderer(fake.launch, pdf.QUEUE_ONLY) });
+  const w = await r.world(dbs, 1);
+  const second = await a.sessionFor(dbs, w.admin, w.bank);
+  const first = l.call(s, 'GET', PDF, { token: w.adminToken });
+  await settle();
+  const again = await l.call(s, 'GET', XLSX, { token: second });
+  assert.deepEqual([again.statusCode, again.headers['retry-after']], [429, '5']);
+  fake.state.gate.resolve();
+  assert.equal((await first).statusCode, 200);
+  assert.equal((await l.call(s, 'GET', XLSX, { token: second })).statusCode, 200, 'freed');
+  await s.close();
+});
+
+test('NFR-05: the bank export budget counts only exports that start — 422 and slot refusals are free', async () => {
+  const fake = pdf.gatedEngine();
+  const s = await l.build(dbs, {
+    pdf: new PdfRenderer(fake.launch, pdf.QUEUE_ONLY),
+    rateLimits: { exportTenant: { limit: 2, windowMs: l.MIN } },
+  });
+  const w = await r.world(dbs, 1);
+  for (let i = 0; i < 3; i++) {
+    const bad = await l.call(s, 'GET', `${XLSX}&sort=nope`, { token: w.adminToken });
+    assert.equal(bad.statusCode, 422, `invalid query ${i + 1}`);
+  }
+  const first = l.call(s, 'GET', PDF, { token: w.adminToken });
+  await settle();
+  for (let i = 0; i < 3; i++) {
+    const busy = await l.call(s, 'GET', XLSX, { token: w.adminToken });
+    assert.deepEqual([busy.statusCode, busy.headers['retry-after']], [429, '5'], 'slot held');
+  }
+  fake.state.gate.resolve();
+  assert.equal((await first).statusCode, 200, 'export 1 of 2');
+  assert.equal((await l.call(s, 'GET', XLSX, { token: w.adminToken })).statusCode, 200, '2 of 2');
+  const over = await l.call(s, 'GET', XLSX, { token: w.adminToken });
+  assert.deepEqual([over.statusCode, over.headers['retry-after']], [429, '60'], '3rd: budget');
+  await s.close();
+});
+
+test('NFR-05: budget spent between the guard and the slot (a race) → 429 and the slot is freed; no rule → slot only', async () => {
+  const s = await l.build(dbs, { rateLimits: { exportTenant: { limit: 1, windowMs: l.MIN } } });
+  const deps = () => s.sessionDeps;
+  const raced = {
+    preHandler: requireRole('bank_admin'),
+    config: { rateLimit: 'exportTenant' as const },
+  };
+  s.get('/t/raced', raced, async (req, reply) => {
+    const session = currentSession(req);
+    deps().limits.hit('exportTenant', session.tenantId ?? ''); // another user's export won
+    if (!holdExportSlot(req, reply, session)) return reply;
+    return { ok: true };
+  });
+  s.get('/t/plain', { preHandler: requireRole('bank_admin') }, async (req, reply) => {
+    if (!holdExportSlot(req, reply, currentSession(req))) return reply;
+    return { ok: true };
+  });
+  const w = await r.world(dbs, 1);
+  const res = await l.call(s, 'GET', '/t/raced', { token: w.adminToken });
+  assert.deepEqual([res.statusCode, res.headers['retry-after']], [429, '60']);
+  const free = deps().limits.exportSlot(w.admin);
+  assert.ok(free, 'the slot was released on the refusal');
+  free();
+  assert.equal((await l.call(s, 'GET', '/t/plain', { token: w.adminToken })).statusCode, 200);
   await s.close();
 });

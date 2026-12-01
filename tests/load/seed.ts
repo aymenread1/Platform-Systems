@@ -4,8 +4,9 @@
 // privacy notices acknowledged, and one session per user inserted directly as the table OWNER so
 // k6 never drives the e-mail sign-in (FR-01 is not what is measured). This file is never imported
 // by the server and is not part of the build: it lives in tests/, needs the owner's database URL,
-// and refuses any database whose name does not end in _test unless LOAD_DB_CONFIRM repeats the
-// name (e.g. a staging database). The session tokens go to tests/load/.data/ (gitignored).
+// refuses a non-local host unless LOAD_ALLOW_REMOTE=1, and refuses any database whose name does
+// not end in _test unless LOAD_DB_CONFIRM repeats the name (e.g. a staging database) (guards.ts).
+// The session tokens go to tests/load/.data/ (gitignored); run.ts deletes them at the end.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PRIVACY_VERSION } from '@beh/shared';
@@ -13,6 +14,7 @@ import postgres, { type TransactionSql } from 'postgres';
 import { readSeed, seedContent } from '../../apps/server/src/db/content-seed.ts';
 import { migrate } from '../../apps/server/src/db/migrate.ts';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
+import { assertLoadTarget } from './guards.ts';
 
 export const BANKS = 5;
 export const USERS_PER_BANK = 400;
@@ -29,12 +31,9 @@ export interface LoadSession {
 
 const ownerUrl = process.env.LOAD_MIGRATION_DATABASE_URL || process.env.TEST_MIGRATION_DATABASE_URL;
 
-async function guard(owner: postgres.Sql): Promise<void> {
+async function guard(owner: postgres.Sql, url: string): Promise<void> {
   const [row] = await owner`select current_database() as name`;
-  const name = String(row?.name);
-  if (!name.endsWith('_test') && process.env.LOAD_DB_CONFIRM !== name) {
-    throw new Error(`refusing to seed ${name}: set LOAD_DB_CONFIRM=${name} to confirm`);
-  }
+  assertLoadTarget(url, String(row?.name), process.env);
 }
 
 /** Empties the bank data (content stays), as tests/integration/helpers.ts reset does. */
@@ -141,7 +140,7 @@ export async function seedLoad(): Promise<{ users: number; attempts: number }> {
     throw new Error('LOAD_MIGRATION_DATABASE_URL or TEST_MIGRATION_DATABASE_URL is required');
   const owner = postgres(ownerUrl, { onnotice: () => undefined });
   try {
-    await guard(owner);
+    await guard(owner, ownerUrl);
     await migrate(ownerUrl);
     await seedContent(owner, await readSeed());
     await wipe(owner);

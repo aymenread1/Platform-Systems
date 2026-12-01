@@ -24,7 +24,7 @@ export class WindowLimiter {
   /** Counts one hit; returns 0 when allowed, else the seconds until the window resets. O(1). */
   hit(key: string, nowMs: number): number {
     let w = this.hits.get(key);
-    if (!w || nowMs - w.start >= this.windowMs) {
+    if (!w || this.#expired(w.start, nowMs)) {
       this.hits.delete(key);
       if (this.hits.size >= this.maxKeys) {
         this.hits.delete(this.hits.keys().next().value as string);
@@ -40,8 +40,13 @@ export class WindowLimiter {
   /** Like `hit` but counts nothing: 0 while the key still has room in its window. O(1). */
   peek(key: string, nowMs: number): number {
     const w = this.hits.get(key);
-    if (!w || nowMs - w.start >= this.windowMs || w.count < this.limit) return 0;
+    if (!w || this.#expired(w.start, nowMs) || w.count < this.limit) return 0;
     return this.#wait(w.start, nowMs);
+  }
+
+  /** Past its end, or the clock stepped back before its start (never a window that cannot end). */
+  #expired(start: number, nowMs: number): boolean {
+    return nowMs < start || nowMs - start >= this.windowMs;
   }
 
   #wait(start: number, nowMs: number): number {
@@ -82,6 +87,34 @@ export class SlotLimiter {
   }
 }
 
+/**
+ * Keys seen recently (e.g. session-token hashes a lookup found valid), each for `ttlMs` after it
+ * was last seen; at most `maxKeys`, the least recently seen evicted first. O(1) per call.
+ */
+export class RecentKeys {
+  readonly #seen = new Map<string, number>();
+  readonly ttlMs: number;
+  readonly maxKeys: number;
+
+  constructor(ttlMs: number, maxKeys: number) {
+    this.ttlMs = ttlMs;
+    this.maxKeys = maxKeys;
+  }
+
+  add(key: string, nowMs: number): void {
+    this.#seen.delete(key);
+    if (this.#seen.size >= this.maxKeys)
+      this.#seen.delete(this.#seen.keys().next().value as string);
+    this.#seen.set(key, nowMs);
+  }
+
+  /** Seen within the TTL; a clock that stepped back before the sighting does not count. */
+  has(key: string, nowMs: number): boolean {
+    const at = this.#seen.get(key);
+    return at !== undefined && nowMs >= at && nowMs - at < this.ttlMs;
+  }
+}
+
 export interface RateRule {
   limit: number;
   windowMs: number;
@@ -111,6 +144,8 @@ export interface RateLimits {
   sessionExports: number;
   /** Seconds a refused export (another one in progress) is told to wait. */
   slotRetryAfterS: number;
+  /** How many session tokens recently found valid are remembered (60 s each, see badSessionIp). */
+  validTokens: number;
 }
 
 export const RATE_LIMITS: RateLimits = {
@@ -124,10 +159,21 @@ export const RATE_LIMITS: RateLimits = {
   certificatePdfTenant: { limit: 300, windowMs: MIN },
   sessionExports: 1,
   slotRetryAfterS: 5,
+  validTokens: 20_000,
 };
 
-export type RuleName = Exclude<keyof RateLimits, 'sessionExports' | 'slotRetryAfterS'>;
-/** The limits a route can ask for in its config (`config: { rateLimit }`), and what they key on. */
+/** How long a token found valid may skip the address's failed-lookup budget (ADR-0007). */
+const VALID_TOKEN_TTL_MS = MIN;
+
+export type RuleName = Exclude<
+  keyof RateLimits,
+  'sessionExports' | 'slotRetryAfterS' | 'validTokens'
+>;
+/**
+ * The limits a route can ask for in its config (`config: { rateLimit }`), and what they key on.
+ * The two per-bank file limits are counted only once the export starts (its query valid and the
+ * user's export slot taken: limits.ts holdExportSlot); before that they are only peeked.
+ */
 export const ROUTE_RULES = {
   userSearch: 'user',
   importUpload: 'user',
@@ -136,14 +182,17 @@ export const ROUTE_RULES = {
 } as const satisfies Partial<Record<RuleName, 'user' | 'tenant'>>;
 export type RouteRule = keyof typeof ROUTE_RULES;
 
-/** Every limiter of one app instance, on one clock (real time unless a test passes its own). */
+export const SLOT_RULES: ReadonlySet<RouteRule> = new Set(['exportTenant', 'certificatePdfTenant']);
+
+/** Every limiter of one app instance, on one monotonic clock (unless a test passes its own). */
 export class Limiters {
   readonly rules: RateLimits;
   readonly #windows: Record<RuleName, WindowLimiter>;
   readonly #slots: SlotLimiter;
+  readonly #valid: RecentKeys;
   readonly #clock: () => number;
 
-  constructor(over: Partial<RateLimits> = {}, clock: () => number = Date.now) {
+  constructor(over: Partial<RateLimits> = {}, clock: () => number = () => performance.now()) {
     this.rules = { ...RATE_LIMITS, ...over };
     this.#clock = clock;
     const w = (r: RateRule) => new WindowLimiter(r.limit, r.windowMs);
@@ -159,6 +208,7 @@ export class Limiters {
       certificatePdfTenant: w(r.certificatePdfTenant),
     };
     this.#slots = new SlotLimiter(r.sessionExports);
+    this.#valid = new RecentKeys(VALID_TOKEN_TTL_MS, r.validTokens);
   }
 
   /** Counts a hit on `rule` for `key`: 0 = allowed, else Retry-After seconds. */
@@ -171,8 +221,18 @@ export class Limiters {
     return this.#windows[rule].peek(key, this.#clock());
   }
 
-  /** One of the session's export slots, or null when it already has `sessionExports` running. */
-  exportSlot(sessionKey: string): (() => void) | null {
-    return this.#slots.take(sessionKey);
+  /** One of the user's export slots, or null when it already has `sessionExports` running. */
+  exportSlot(userKey: string): (() => void) | null {
+    return this.#slots.take(userKey);
+  }
+
+  /** A session lookup found this token (hash) valid. */
+  sawValid(tokenKey: string): void {
+    this.#valid.add(tokenKey, this.#clock());
+  }
+
+  /** The token was found valid within the last minute. */
+  recentlyValid(tokenKey: string): boolean {
+    return this.#valid.has(tokenKey, this.#clock());
   }
 }

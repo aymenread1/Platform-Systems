@@ -119,6 +119,27 @@ test('NFR-05: failed lookups — found sessions never count; an expired one does
   // Had the two found sessions counted, this would already be refused.
   assert.equal((await l.call(server, 'GET', ME, { token: expired, ip })).statusCode, 401);
   assert.equal((await l.call(server, 'GET', ME, { token: l.randomToken(), ip })).statusCode, 401);
-  const after2 = await l.call(server, 'GET', ME, { token: valid, ip });
+  // A cookie not seen valid in the last minute (the one above was: it is still looked up).
+  const unseen = await h.insertSession(dbs, { id: ids.trainee, bank: h.BANK_A }, a.CLOCK);
+  const after2 = await l.call(server, 'GET', ME, { token: unseen, ip });
   assert.equal(after2.statusCode, 429, 'two failed lookups (expired + random): budget spent');
+});
+
+test('NFR-05: failed lookups behind one NAT — a cookie seen valid in the last minute is still looked up; an unseen one → 429', async () => {
+  const ip = '203.0.113.30';
+  const valid = await idleSession();
+  const unseen = await idleSession();
+  assert.equal((await l.call(server, 'GET', ME, { token: valid, ip })).statusCode, 200);
+  for (let i = 0; i < 2; i++) {
+    const res = await l.call(server, 'GET', ME, { token: l.randomToken(), ip });
+    assert.equal(res.statusCode, 401, `random ${i + 1}`);
+  }
+  assert.equal(
+    (await l.call(server, 'GET', ME, { token: valid, ip })).statusCode,
+    200,
+    'seen valid',
+  );
+  const refused = await l.call(server, 'GET', ME, { token: unseen, ip });
+  assert.deepEqual([refused.statusCode, refused.headers['retry-after']], [429, '60']);
+  assert.equal(await lastSeen(unseen), a.CLOCK - 5 * h.MIN, 'no lookup for the unseen cookie');
 });

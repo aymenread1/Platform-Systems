@@ -39,6 +39,8 @@ export interface AppOptions {
   webRoot?: string;
   logger?: boolean | { level?: string; stream?: { write(line: string): void } };
   healthTimeoutMs?: number;
+  /** How long a health probe's result is reused (T-25, NFR-06). Default 1,000 ms. */
+  healthCacheMs?: number;
   /** Sign-in by email code (FR-01) and sessions (FR-02); only mounted when this is given. */
   auth?: AuthOptions & {
     /** CERT_VERIFY_KEY (and _PREVIOUS): the certificate verify-token keys (FR-19). */
@@ -60,7 +62,7 @@ export interface AppOptions {
   rateLimits?: Partial<RateLimits>;
   /** T-25 / NFR-06 load shedding (overload.ts). Default OVERLOAD. */
   overload?: Partial<OverloadOptions>;
-  /** Clock of the limiters and the load shedder (ms). Default: real time. */
+  /** Clock of the limiters and the load shedder (ms). Default: monotonic (performance.now). */
   limitClock?: () => number;
 }
 
@@ -113,7 +115,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     return sendProblem(reply, 404);
   });
 
-  registerHealth(app, opts.sql, opts.healthTimeoutMs ?? 2000);
+  registerHealth(app, opts.sql, opts.healthTimeoutMs ?? 2000, opts.healthCacheMs);
   if (opts.auth) {
     const { hmacKey, mailer, certKeys, now = () => new Date() } = opts.auth;
     const limits = new Limiters(opts.rateLimits, opts.limitClock);

@@ -6,9 +6,10 @@
 //   BASE_URL=https://staging.example.sa → no build and no local server: only the seed (needs
 //   LOAD_MIGRATION_DATABASE_URL and LOAD_DB_CONFIRM for that database) and k6 against BASE_URL.
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import postgres from 'postgres';
-import { seedLoad } from './seed.ts';
+import { serverEnv } from './guards.ts';
+import { SESSIONS_FILE, seedLoad } from './seed.ts';
 
 const port = process.env.PORT || '3102';
 const remote = process.env.BASE_URL;
@@ -32,15 +33,15 @@ async function startServer(): Promise<ChildProcess> {
   const server = spawn(process.execPath, ['apps/server/src/server.ts'], {
     cwd: root,
     stdio: ['ignore', 'ignore', 'inherit'],
-    env: {
-      ...process.env,
+    // No *_MIGRATION_* variable: the server never sees the owner's credentials.
+    env: serverEnv(process.env, {
       NODE_ENV: 'production',
       PORT: port,
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       APP_ORIGIN: base,
       // k6 connects from loopback and names each virtual user's address, as a proxy would.
       TRUST_PROXY: '127.0.0.1,::1',
-    },
+    }),
   });
   for (let i = 0; i < 120; i++) {
     const up = await fetch(`${base}/api/v1/health`).then(
@@ -67,11 +68,12 @@ async function refreshSessions(): Promise<void> {
 }
 
 if (!remote && (await run('npm', ['run', 'build'], true)) !== 0) throw new Error('build failed');
-console.log('seeded', await seedLoad());
-const server = remote ? null : await startServer();
-await mkdir(new URL('docs/perf/', root), { recursive: true });
+let server: ChildProcess | null = null;
 let failed = 0;
 try {
+  console.log('seeded', await seedLoad());
+  server = remote ? null : await startServer();
+  await mkdir(new URL('docs/perf/', root), { recursive: true });
   for (const name of scenarios) {
     await refreshSessions();
     const out = `docs/perf/k6-${name}.json`;
@@ -90,5 +92,7 @@ try {
   }
 } finally {
   server?.kill();
+  // The seeded session tokens are live credentials of the test database: never left behind.
+  await rm(SESSIONS_FILE, { force: true });
 }
 process.exitCode = failed ? 1 : 0;

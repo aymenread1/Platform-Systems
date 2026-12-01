@@ -19,6 +19,10 @@ export async function seedPerf(dbs: h.Dbs, users = 10_000, attempts = 500_000): 
   const quizzes = Math.round(attempts * 0.8);
   const sims = Math.round(attempts * 0.14);
   const placements = attempts - quizzes - sims;
+  // 022: the reports must not depend on statistics of `branches` (a platform with up to ~50
+  // branches stays under autovacuum's analyze threshold). Keep it unanalyzed — reset() truncated it
+  // — so every run measures that worst case, not whatever autovacuum did meanwhile.
+  await dbs.owner`alter table branches set (autovacuum_enabled = off)`;
   const bank = await withTenant(dbs.owner, id, async (tx) => {
     await tx`insert into tenants (id, slug, name_ar, name_en, seat_limit)
              values (${id}, ${`perf-${id.slice(0, 8)}`}, 'بنك الأداء', 'Perf Bank', 100000)`;
@@ -49,6 +53,18 @@ export async function seedPerf(dbs: h.Dbs, users = 10_000, attempts = 500_000): 
   await dbs.owner`vacuum analyze users, report_results, unit_completions, placement_attempts,
                   final_attempts`;
   return bank;
+}
+
+/** reltuples of `branches`: -1 while it has never been analyzed since the truncate. */
+export async function branchStats(dbs: h.Dbs): Promise<number> {
+  const [row] =
+    await dbs.owner`select reltuples::float8 as n from pg_class where oid = 'branches'::regclass`;
+  return Number(row?.n);
+}
+
+/** Gives `branches` back to autovacuum (after the perf tests). */
+export async function restoreBranchStats(dbs: h.Dbs): Promise<void> {
+  await dbs.owner`alter table branches reset (autovacuum_enabled)`;
 }
 
 type Tx = Parameters<Parameters<typeof withTenant>[2]>[0];

@@ -12,7 +12,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { withTenant } from '../../db/tenant.ts';
 import { sendProblem } from '../../problem.ts';
 import type { Limiters, RouteRule } from '../../rate-limit.ts';
-import { afterAuth, beforeLookup, lookupFailed, tooMany } from './limits.ts';
+import { afterAuth, beforeLookup, lookupDone, tooMany } from './limits.ts';
 import * as repo from './repo.ts';
 
 export interface Session {
@@ -79,15 +79,14 @@ async function authenticate(req: FastifyRequest): Promise<Session | null | numbe
   if (req.session) return req.session;
   const token = readToken(req.headers.cookie);
   if (!token) return null;
-  const wait = beforeLookup(req);
-  if (wait) return wait;
   const id = createHash('sha256').update(token).digest();
+  const key = id.toString('hex');
+  const wait = beforeLookup(req, key);
+  if (wait) return wait;
   const { sql, now } = req.server.sessionDeps;
   const row = await repo.touchSession(sql, id, now());
-  if (!row) {
-    lookupFailed(req);
-    return null;
-  }
+  lookupDone(req, key, row !== null);
+  if (!row) return null;
   req.session = {
     id,
     userId: row.user_id,
