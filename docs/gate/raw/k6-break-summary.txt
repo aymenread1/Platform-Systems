@@ -1,0 +1,54 @@
+  █ THRESHOLDS 
+    errors{stage:s1}
+    ✗ 'rate<0.01' rate=22.63%
+    errors{stage:s2}
+    ✗ 'rate<0.01' rate=18.80%
+    errors{stage:s3}
+    ✗ 'rate<0.01' rate=6.46%
+    errors{stage:s4}
+    ✓ 'rate<0.01' rate=0.26%
+    errors{stage:s5}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s6}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s7}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s8}
+    ✓ 'rate<0.01' rate=0.00%
+    http_req_duration{kind:api,stage:s1}
+    ✓ 'p(95)<300' p(95)=43.41ms
+    http_req_duration{kind:api,stage:s2}
+    ✓ 'p(95)<300' p(95)=93.22ms
+    http_req_duration{kind:api,stage:s3}
+    ✓ 'p(95)<300' p(95)=182.63ms
+    http_req_duration{kind:api,stage:s4}
+    ✓ 'p(95)<300' p(95)=281.15ms
+    http_req_duration{kind:api,stage:s5}
+    ✗ 'p(95)<300' p(95)=382.36ms
+    http_req_duration{kind:api,stage:s6}
+    ✗ 'p(95)<300' p(95)=601.2ms
+    http_req_duration{kind:api,stage:s7}
+    ✗ 'p(95)<300' p(95)=887.42ms
+    http_req_duration{kind:api,stage:s8}
+    ✗ 'p(95)<300' p(95)=933.84ms
+    http_reqs{name:quiz,status:0}
+    ✓ 'count>=0' count=0
+    http_reqs{name:quiz,status:201}
+    ✓ 'count>=0' count=96801
+    http_reqs{name:quiz,status:503}
+    ✓ 'count>=0' count=0
+    http_reqs{name:quiz}
+    ✓ 'count>=0' count=125686
+    http_reqs{stage:s1}
+    ✓ 'count>=0' count=126644
+    http_reqs{stage:s2}
+    ✓ 'count>=0' count=116658
+    http_reqs{stage:s3}
+    ✓ 'count>=0' count=105630
+    http_reqs{stage:s4}
+    ✓ 'count>=0' count=100678
+    http_reqs{stage:s5}
+    ✓ 'count>=0' count=99754
+    http_reqs{stage:s6}
+    ✓ 'count>=0' count=92320
+    http_reqs{stage:s7}

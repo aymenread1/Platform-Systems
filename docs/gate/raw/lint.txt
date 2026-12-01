@@ -1,0 +1,18 @@
+npm run lint — exit 0
+
+> lint
+> biome check . && npm run typecheck --workspaces --if-present && tsc -p tests
+
+Checked 414 files in 207ms. No fixes applied.
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+

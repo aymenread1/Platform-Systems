@@ -3,6 +3,7 @@
 // *_test database, runs the k6 scenarios one after another and writes each summary to docs/perf/.
 //   LOAD_SCENARIOS=load,stress,spike (default) · LOAD_DURATION=30m · STRESS_DURATION=8m ·
 //   SPIKE_VUS=1500 · K6=path to k6 (default: k6 on PATH) · PORT=3102
+//   LOAD_SCRIPT=tests/load/k6-gate.js (T-27 soak/break) · LOAD_OUT_DIR=docs/gate/raw (default docs/perf)
 //   BASE_URL=https://staging.example.sa → no build and no local server: only the seed (needs
 //   LOAD_MIGRATION_DATABASE_URL and LOAD_DB_CONFIRM for that database) and k6 against BASE_URL.
 import { type ChildProcess, spawn } from 'node:child_process';
@@ -16,6 +17,8 @@ const remote = process.env.BASE_URL;
 const base = remote || `http://localhost:${port}`;
 const k6 = process.env.K6 || 'k6';
 const scenarios = (process.env.LOAD_SCENARIOS || 'load,stress,spike').split(',');
+const script = process.env.LOAD_SCRIPT || 'tests/load/k6.js';
+const outDir = process.env.LOAD_OUT_DIR || 'docs/perf';
 const root = new URL('../../', import.meta.url);
 
 /** Runs a command to its end; `shell` only for npm (a .cmd on Windows). */
@@ -73,10 +76,10 @@ let failed = 0;
 try {
   console.log('seeded', await seedLoad());
   server = remote ? null : await startServer();
-  await mkdir(new URL('docs/perf/', root), { recursive: true });
+  await mkdir(new URL(`${outDir}/`, root), { recursive: true });
   for (const name of scenarios) {
     await refreshSessions();
-    const out = `docs/perf/k6-${name}.json`;
+    const out = `${outDir}/k6-${name}.json`;
     const code = await run(k6, [
       'run',
       '-e',
@@ -85,7 +88,7 @@ try {
       `BASE_URL=${base}`,
       '--summary-export',
       out,
-      'tests/load/k6.js',
+      script,
     ]);
     console.log(`k6 ${name}: exit ${code} → ${out}`);
     if (code !== 0) failed += 1;

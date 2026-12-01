@@ -1,0 +1,94 @@
+{
+  "signin": [
+    {
+      "perf": 96,
+      "a11y": 100,
+      "bp": 93,
+      "lcp_ms": 2273,
+      "fcp_ms": 2102,
+      "tbt_ms": 76,
+      "cls": 0
+    },
+    {
+      "perf": 98,
+      "a11y": 100,
+      "bp": 93,
+      "lcp_ms": 2105,
+      "fcp_ms": 1953,
+      "tbt_ms": 40,
+      "cls": 0.0001124204501327437
+    },
+    {
+      "perf": 98,
+      "a11y": 100,
+      "bp": 93,
+      "lcp_ms": 2105,
+      "fcp_ms": 1953,
+      "tbt_ms": 40,
+      "cls": 0.0001137803749327366
+    }
+  ],
+  "trainee-home": [
+    {
+      "perf": 91,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 3247,
+      "fcp_ms": 1955,
+      "tbt_ms": 24,
+      "cls": 0.0021396711222724405
+    },
+    {
+      "perf": 91,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 3249,
+      "fcp_ms": 1956,
+      "tbt_ms": 24,
+      "cls": 0.0022621770654304933
+    },
+    {
+      "perf": 91,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 3325,
+      "fcp_ms": 1957,
+      "tbt_ms": 33,
+      "cls": 0.002258476690340657
+    }
+  ],
+  "manager-reports": [
+    {
+      "perf": 94,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 2798,
+      "fcp_ms": 1957,
+      "tbt_ms": 44,
+      "cls": 0.018728979755245644
+    },
+    {
+      "perf": 94,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 2799,
+      "fcp_ms": 1958,
+      "tbt_ms": 21,
+      "cls": 0.018107409462298704
+    },
+    {
+      "perf": 94,
+      "a11y": 100,
+      "bp": 96,
+      "lcp_ms": 2802,
+      "fcp_ms": 1958,
+      "tbt_ms": 21,
+      "cls": 0.018723710046645668
+    }
+  ],
+  "meta": {
+    "tool": "lighthouse 12.8.2",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "throttling": "mobile, simulated slow 4G (150ms RTT, 1.6Mbps, 4x CPU)"
+  }
+}

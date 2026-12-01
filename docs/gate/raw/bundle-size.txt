@@ -1,0 +1,10 @@
+index-TjMZKIQe.js	144472	45651
+content-hdt4x9jJ.js	23860	8420
+users-FNyxCkUv.js	15198	5848
+imports-p_ip2ZMf.js	12852	5262
+simulator-C_zmOT9L.js	11599	4368
+reports-CZoxylD3.js	11025	4145
+all JS gzip total 107436 all CSS gzip 7726
+initial index-TjMZKIQe.js 45651
+initial index-uQBOirP3.css 1927
+initial JS gzip bytes 45651 44.6 KiB

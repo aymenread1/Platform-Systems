@@ -1,0 +1,61 @@
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{kind:api}
+    ✓ 'p(95)<300' p(95)=11.33ms
+
+    http_req_duration{kind:export}
+    ✓ 'p(95)<5000' p(95)=429.38ms
+
+    limited
+    ✓ 'rate<0.001' rate=0.00%
+
+    server_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 105462  28.452736/s
+    checks_succeeded...: 100.00% 105462 out of 105462
+    checks_failed......: 0.00%   0 out of 105462
+
+    ✓ home 200
+    ✓ card rated
+    ✓ summary 200
+    ✓ quiz stored
+    ✓ run graded
+    ✓ pdf 200 or 422 (over 2,000 rows)
+    ✓ xlsx 200
+
+    CUSTOM
+    limited........................: 0.00%  0 out of 261817
+    server_errors..................: 0.00%  0 out of 261817
+
+    HTTP
+    http_req_duration..............: min=0s     med=3.19ms avg=4.92ms   p(90)=9.87ms  p(95)=11.46ms  p(99)=19.18ms max=526.48ms
+      { expected_response:true }...: min=0s     med=3.19ms avg=4.92ms   p(90)=9.87ms  p(95)=11.46ms  p(99)=19.18ms max=526.48ms
+      { kind:api }.................: min=0s     med=3.19ms avg=4.53ms   p(90)=9.78ms  p(95)=11.33ms  p(99)=18.09ms max=88.37ms 
+      { kind:export }..............: min=2.13ms med=22.6ms avg=123.08ms p(90)=315.2ms p(95)=429.38ms p(99)=497.1ms max=526.48ms
+    http_req_failed................: 0.00%  0 out of 261817
+    http_reqs......................: 261817 70.635963/s
+
+    EXECUTION
+    iteration_duration.............: min=4.06s  med=11.55s avg=11.9s    p(90)=16.8s   p(95)=18.22s   p(99)=20.29s  max=23.46s  
+    iterations.....................: 61323  16.544415/s
+    vus............................: 1      min=1           max=200
+    vus_max........................: 200    min=200         max=200
+
+    NETWORK
+    data_received..................: 658 MB 178 kB/s
+    data_sent......................: 67 MB  18 kB/s
+
+
+
+
+running (1h01m46.6s), 000/200 VUs, 61323 complete and 0 interrupted iterations
+mix  ✓ [ 100% ] 000/200 VUs  1h1m30s
+k6 soak: exit 0 → docs/gate/raw/k6-soak.json
+exit=0

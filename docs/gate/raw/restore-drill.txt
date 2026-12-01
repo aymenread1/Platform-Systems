@@ -1,0 +1,7 @@
+2026-12-01T08:01:23+03:00
+{"file":"<scratchpad>/drill/gate-080123.behbak","bytes":302197,"ms":510,"database":"beh_dev","rows":480}
+backup wall ms: 881
+{"target":"beh_test","ms":{"verify":14,"restore":762,"check":75,"total":851},"pending":[],"result":"ok"}
+restore wall ms: 1204
+--- negative: restore again without --wipe (target now non-empty)
+restore failed: OpsError: target beh_test is not empty: pass --wipe (scratch databases only)

@@ -1,0 +1,284 @@
+{
+  "metrics": {
+    "http_req_duration{kind:api,stage:s2}": {
+      "max": 522.9307,
+      "min": 12.6364,
+      "med": 329.36345,
+      "avg": 309.07607440643983,
+      "p(90)": 405.36088000000007,
+      "p(95)": 423.0444,
+      "p(99)": 478.756893,
+      "thresholds": {
+        "p(95)<300": true
+      }
+    },
+    "http_reqs{status:0}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_req_waiting": {
+      "min": 0.5047,
+      "med": 49.5827,
+      "avg": 163.50000679289968,
+      "p(90)": 382.95572,
+      "p(95)": 403.332405,
+      "p(99)": 449.312775,
+      "max": 522.9307
+    },
+    "http_req_duration": {
+      "min": 0.5382,
+      "med": 49.93365,
+      "avg": 163.7546636614202,
+      "p(90)": 383.2712400000001,
+      "p(95)": 403.62920499999996,
+      "p(99)": 449.58438600000005,
+      "max": 522.9307
+    },
+    "http_req_tls_handshaking": {
+      "min": 0,
+      "med": 0,
+      "avg": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 0
+    },
+    "http_req_receiving": {
+      "min": 0,
+      "med": 0,
+      "avg": 0.24220666354898282,
+      "p(90)": 0.7905900000000008,
+      "p(95)": 1.0400949999999998,
+      "p(99)": 1.8216970000000017,
+      "max": 8.6683
+    },
+    "http_reqs{status:200}": {
+      "count": 78750,
+      "rate": 863.8843150891875,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "min": 0.5382,
+      "med": 77.2228,
+      "avg": 183.23235299380437,
+      "p(90)": 387.6944,
+      "p(95)": 407.59685,
+      "p(99)": 454.7576199999999,
+      "max": 522.9307
+    },
+    "http_reqs{name:quiz}": {
+      "count": 15322,
+      "rate": 168.08172032757497,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "vus_max": {
+      "value": 400,
+      "min": 205,
+      "max": 400
+    },
+    "http_req_duration{kind:api,stage:s1}": {
+      "max": 94.9886,
+      "min": 0.5382,
+      "med": 35.554050000000004,
+      "avg": 33.03272159249865,
+      "p(90)": 47.62356,
+      "p(95)": 51.90514499999999,
+      "p(99)": 61.814057,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "http_reqs{status:201}": {
+      "count": 8881,
+      "rate": 97.42421082294696,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "recovery_seconds": {
+      "max": 5.147,
+      "min": 5.147,
+      "med": 5.147,
+      "avg": 5.147,
+      "p(90)": 5.147,
+      "p(95)": 5.147,
+      "p(99)": 5.147,
+      "thresholds": {
+        "max<60": false
+      }
+    },
+    "http_reqs{status:409}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_reqs": {
+      "count": 100502,
+      "rate": 1102.5028753662668
+    },
+    "http_reqs{stage:s1}": {
+      "count": 52898,
+      "rate": 580.2889206296868,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_req_failed": {
+      "passes": 12871,
+      "fails": 87631,
+      "value": 0.12806710314222602
+    },
+    "iterations": {
+      "rate": 215.04411718975672,
+      "count": 19603
+    },
+    "http_req_connecting": {
+      "med": 0,
+      "avg": 0.0022484069968756845,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 1.3939,
+      "min": 0
+    },
+    "iteration_duration": {
+      "avg": 840.3902384277914,
+      "p(90)": 2190.30664,
+      "p(95)": 2298.98625,
+      "p(99)": 2376.933068,
+      "max": 5146.5381,
+      "min": 17.8461,
+      "med": 265.5792
+    },
+    "checks": {
+      "passes": 8881,
+      "fails": 6441,
+      "value": 0.5796240699647566
+    },
+    "http_reqs{name:quiz,status:503}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_reqs{status:500}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "data_sent": {
+      "count": 28936350,
+      "rate": 317430.58921817155
+    },
+    "errors{stage:s2}": {
+      "passes": 1987,
+      "fails": 45607,
+      "thresholds": {
+        "rate<0.01": true
+      },
+      "value": 0.04174895995293525
+    },
+    "http_reqs{name:quiz,status:0}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "vus": {
+      "min": 0,
+      "max": 400,
+      "value": 1
+    },
+    "http_req_blocked": {
+      "min": 0,
+      "med": 0,
+      "avg": 0.004717105132236176,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 14.075
+    },
+    "http_reqs{status:503}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "errors{stage:s1}": {
+      "passes": 10884,
+      "fails": 42014,
+      "thresholds": {
+        "rate<0.01": true
+      },
+      "value": 0.20575447086846382
+    },
+    "data_received": {
+      "count": 288078956,
+      "rate": 3160214.496452929
+    },
+    "http_reqs{stage:s2}": {
+      "count": 47594,
+      "rate": 522.1042551410131,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_req_sending": {
+      "min": 0,
+      "med": 0,
+      "avg": 0.012450204971045382,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0.5250990000000005,
+      "max": 7.0148
+    },
+    "errors": {
+      "passes": 12871,
+      "fails": 87631,
+      "value": 0.12806710314222602
+    },
+    "http_reqs{status:429}": {
+      "count": 12871,
+      "rate": 141.19434945413246,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "http_reqs{name:quiz,status:201}": {
+      "count": 8881,
+      "rate": 97.42421082294696,
+      "thresholds": {
+        "count>=0": false
+      }
+    }
+  },
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {},
+    "checks": {
+      "quiz 201 or 503": {
+        "passes": 8881,
+        "fails": 6441,
+        "name": "quiz 201 or 503",
+        "path": "::quiz 201 or 503",
+        "id": "4d9562e328d3cac12ba797a6d4b921ea"
+      }
+    },
+    "name": "",
+    "path": ""
+  }
+}
