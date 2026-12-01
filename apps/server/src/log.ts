@@ -27,3 +27,30 @@ export function serializeReq(req: FastifyRequest) {
     remotePort: req.socket.remotePort,
   };
 }
+
+// A type alias, not an interface: the logger's serializer type needs its implicit index signature.
+export type SafeErr = {
+  type: string;
+  message: string;
+  code?: string;
+  statusCode?: number;
+  stack: string;
+};
+
+/**
+ * What an unhandled-error log line may show (gate D-32): the class, message, string code, status
+ * and stack. Never the whole object: a postgres.js error carries `detail` (Key (email)=(...)),
+ * `parameters` (the bound request values) and `query`; a thrown non-Error is named by its type.
+ */
+export function safeErr(err: unknown): SafeErr {
+  if (!(err instanceof Error))
+    return { type: err === null ? 'null' : typeof err, message: '', stack: '' };
+  const { code, statusCode } = err as { code?: unknown; statusCode?: unknown };
+  return {
+    type: err.name,
+    message: err.message,
+    ...(typeof code === 'string' && { code }),
+    ...(typeof statusCode === 'number' && { statusCode }),
+    stack: err.stack ?? '',
+  };
+}

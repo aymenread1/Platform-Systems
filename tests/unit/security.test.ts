@@ -2,7 +2,7 @@
 // The origin check is a full decision table: 7 methods × 6 Origin classes × 5 Sec-Fetch-Site
 // values = 210 cases, plus the /api vs non-/api path condition.
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -115,7 +115,52 @@ const EXPECTED_HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'x-frame-options': 'DENY',
+  // Gate D-35: powerful features off, and no cross-origin window or embedding of any response.
+  'permissions-policy':
+    'accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), ' +
+    'magnetometer=(), microphone=(), midi=(), payment=(), usb=()',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
 };
+
+// Gate D-35: the new headers must not break what the browser loads from this origin — the public
+// verify page (SPA route), a hashed asset, and PDF / XLSX attachments — so each still answers 200
+// with its body and its own content type and disposition.
+test('FR-02: added isolation headers keep the verify page, assets and PDF/XLSX downloads working', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'beh-web-'));
+  await mkdir(path.join(dir, 'assets'));
+  await writeFile(path.join(dir, 'index.html'), 'INDEX');
+  await writeFile(path.join(dir, 'assets', 'index-TjMZKIQe.js'), 'JS');
+  const app = await probeApp({ webRoot: dir });
+  const files = [
+    ['pdf', 'application/pdf', '%PDF-1.7'],
+    ['xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'PK'],
+  ] as const;
+  for (const [ext, type, body] of files) {
+    app.get(`/api/v1/file.${ext}`, async (_req, reply) =>
+      reply.type(type).header('content-disposition', `attachment; filename="r.${ext}"`).send(body),
+    );
+  }
+  try {
+    const expect: Array<[string, string, RegExp]> = [
+      ['/verify/abc123', 'INDEX', /text\/html/],
+      ['/assets/index-TjMZKIQe.js', 'JS', /javascript/],
+      ['/api/v1/file.pdf', '%PDF-1.7', /application\/pdf/],
+      ['/api/v1/file.xlsx', 'PK', /spreadsheetml/],
+    ];
+    for (const [url, body, type] of expect) {
+      const res = await app.inject({ method: 'GET', url });
+      assert.equal(res.statusCode, 200, url);
+      assert.equal(res.body, body, url);
+      assert.match(String(res.headers['content-type']), type, url);
+      for (const [name, value] of Object.entries(EXPECTED_HEADERS)) {
+        assert.equal(res.headers[name], value, `${name} on ${url}`);
+      }
+    }
+  } finally {
+    await app.close();
+  }
+});
 
 for (const hsts of [false, true]) {
   test(`FR-02: security headers on every kind of response (hsts=${hsts})`, async () => {

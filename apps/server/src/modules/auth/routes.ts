@@ -28,8 +28,13 @@ export interface AuthOptions {
 const limited = (reply: FastifyReply, retryAfter: number) =>
   sendProblem(reply.header('retry-after', String(retryAfter)), 429);
 
+// Gate D-34: the two unauthenticated writes take at most 4 KiB (a valid body is under 300 bytes);
+// Fastify's default would buffer and parse up to 1 MiB for anyone.
+export const OTP_BODY_LIMIT = 4096;
+
 export function registerAuth(app: FastifyInstance, deps: AuthDeps & { mailer: Mailer }): void {
-  app.post('/api/v1/auth/otp/request', async (req, reply) => {
+  const small = { bodyLimit: OTP_BODY_LIMIT };
+  app.post('/api/v1/auth/otp/request', small, async (req, reply) => {
     const body = otpRequestSchema.safeParse(req.body);
     if (!body.success) return sendProblem(reply, 422);
     const result = await requestOtp(deps, body.data.email, req.ip);
@@ -44,7 +49,7 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps & { mailer: Ma
     return reply.code(202).send({ status: 'accepted' });
   });
 
-  app.post('/api/v1/auth/otp/verify', async (req, reply) => {
+  app.post('/api/v1/auth/otp/verify', small, async (req, reply) => {
     const body = otpVerifySchema.safeParse(req.body);
     if (!body.success) return sendProblem(reply, 422);
     const result = await verifyOtp(deps, body.data.email, body.data.code, req.ip);

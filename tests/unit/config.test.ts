@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSmtpUrl, parseTrustProxy } from '../../apps/server/src/config.ts';
+import { checkSmtpUrl, parseHost, parseTrustProxy } from '../../apps/server/src/config.ts';
 
 const proxyCases: Array<[string, string | undefined, false | string[]]> = [
   ['unset', undefined, false],
@@ -44,3 +44,32 @@ test('FR-01: TRUST_PROXY=none means no proxy, in development and production', ()
   assert.equal(parseTrustProxy('none', true), false);
   assert.throws(() => parseTrustProxy(undefined, true), /required in production/);
 });
+
+// FIX-05 (NFR-09 deployment): HOST is the listen address. Unset or blank → 0.0.0.0 (as before:
+// the container's port is published by the platform); an IP literal or a host name otherwise.
+const hostCases: Array<[string, string | undefined, string | null]> = [
+  ['unset', undefined, '0.0.0.0'],
+  ['empty', '', '0.0.0.0'],
+  ['blank', '  ', '0.0.0.0'],
+  ['loopback IPv4', '127.0.0.1', '127.0.0.1'],
+  ['padded', ' 127.0.0.1 ', '127.0.0.1'],
+  ['any IPv4', '0.0.0.0', '0.0.0.0'],
+  ['loopback IPv6', '::1', '::1'],
+  ['any IPv6', '::', '::'],
+  ['private address', '10.1.2.3', '10.1.2.3'],
+  ['localhost', 'localhost', 'localhost'],
+  ['host name', 'app-1.internal', 'app-1.internal'],
+  ['bad IPv4', '256.1.1.1', null],
+  ['short IPv4', '1.2.3', null],
+  ['URL', 'http://localhost', null],
+  ['with port', '127.0.0.1:3000', null],
+  ['space inside', 'my host', null],
+  ['leading hyphen', '-host', null],
+  ['list', '127.0.0.1,::1', null],
+];
+for (const [label, input, expected] of hostCases) {
+  test(`NFR-09: HOST ${label} → ${expected ?? 'refused'}`, () => {
+    if (expected === null) assert.throws(() => parseHost(input), /HOST must be/);
+    else assert.equal(parseHost(input), expected);
+  });
+}

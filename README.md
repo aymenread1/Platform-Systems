@@ -40,24 +40,27 @@ npm run dev
 
 `.env.example` يحتوي أسماء المتغيرات فقط بلا قيم، ويُحمَّل `.env` تلقائيًا عبر `--env-file` في Node (بلا dotenv). لا تضع أسرارًا في الكود أو المستودع. المتغيرات:
 
-| المتغير                                             | الغرض                                                                        |
-| --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `PORT`                                              | منفذ الخادم                                                                  |
-| `DATABASE_URL`                                      | اتصال التطبيق بدور `beh_app`                                                 |
-| `MIGRATION_DATABASE_URL`                            | اتصال المالك `beh_owner` للترحيلات والمهام التشغيلية                          |
-| `TEST_DATABASE_URL` / `TEST_MIGRATION_DATABASE_URL` | قاعدة الاختبار `beh_test` (يجب أن ينتهي اسمها بـ `_test`)                     |
-| `OTP_HMAC_KEY`                                      | مفتاح رموز الدخول، 32 بايتًا عشوائية على الأقل                                 |
-| `CERT_VERIFY_KEY` / `CERT_VERIFY_KEY_PREVIOUS`      | مفتاح روابط التحقق من الشهادات (مستقل عن السابق) والمفتاح السابق عند التدوير |
-| `SMTP_URL` / `MAIL_FROM`                            | البريد الصادر لرموز الدخول                                                   |
-| `TEST_SMTP_URL` / `TEST_MAILPIT_URL`                | Mailpit للاختبارات                                                            |
-| `TRUST_PROXY`                                       | الوكلاء الموثوقون لـ `X-Forwarded-For` أو `none`؛ إلزامي في الإنتاج            |
-| `APP_ORIGIN`                                        | الأصول المسموح لها بطلبات الكتابة (فحص CSRF)                                  |
-| `PUBLIC_BASE_URL`                                   | أصل روابط التحقق المطبوعة في رمز QR على الشهادة                              |
-| `PDF_CHROMIUM_PATH`                                 | ثنائي Chromium لتوليد PDF                                                    |
-| `BACKUP_KEY`                                        | مفتاح تشفير النسخ الاحتياطية (32 بايتًا بصيغة base64)                          |
-| `RESTORE_DATABASE_URL`                              | قاعدة فارغة تُكتب فيها الاستعادة (بدور المالك)                                 |
-| `PG_BIN_DIR`                                        | مجلد `pg_dump` و`pg_restore`                                                 |
-| `AUDIT_RETENTION_MONTHS`                            | احتفاظ سجل التدقيق بالأشهر: من 12 (الافتراضي) إلى 120                          |
+| المتغير                                             | الغرض                                                                                                    |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `PORT`                                              | منفذ الخادم (فارغ = 3000)                                                                                |
+| `HOST`                                              | عنوان الاستماع (IP أو اسم مضيف)؛ فارغ = `0.0.0.0`، مثل `127.0.0.1` حين لا يصل إليه إلا وكيل على الجهاز نفسه |
+| `DATABASE_URL`                                      | اتصال التطبيق بدور `beh_app`                                                                             |
+| `MIGRATION_DATABASE_URL`                            | اتصال المالك `beh_owner` للترحيلات والمهام التشغيلية                                                      |
+| `TEST_DATABASE_URL` / `TEST_MIGRATION_DATABASE_URL` | قاعدة الاختبار `beh_test` (يجب أن ينتهي اسمها بـ `_test`)                                                 |
+| `OTP_HMAC_KEY`                                      | مفتاح رموز الدخول، 32 بايتًا عشوائية على الأقل                                                             |
+| `CERT_VERIFY_KEY` / `CERT_VERIFY_KEY_PREVIOUS`      | مفتاح روابط التحقق من الشهادات (مستقل عن السابق) والمفتاح السابق عند التدوير                             |
+| `SMTP_URL` / `MAIL_FROM`                            | البريد الصادر لرموز الدخول                                                                               |
+| `TEST_SMTP_URL` / `TEST_MAILPIT_URL`                | Mailpit للاختبارات                                                                                        |
+| `TRUST_PROXY`                                       | الوكلاء الموثوقون لـ `X-Forwarded-For` أو `none`؛ إلزامي في الإنتاج                                        |
+| `APP_ORIGIN`                                        | الأصول المسموح لها بطلبات الكتابة (فحص CSRF)                                                              |
+| `PUBLIC_BASE_URL`                                   | أصل روابط التحقق المطبوعة في رمز QR على الشهادة                                                          |
+| `PDF_CHROMIUM_PATH`                                 | ثنائي Chromium لتوليد PDF                                                                                |
+| `BACKUP_KEY`                                        | مفتاح تشفير النسخ الاحتياطية (32 بايتًا بصيغة base64)                                                      |
+| `RESTORE_DATABASE_URL`                              | قاعدة فارغة تُكتب فيها الاستعادة (بدور المالك)                                                             |
+| `PG_BIN_DIR`                                        | مجلد `pg_dump` و`pg_restore`                                                                             |
+| `AUDIT_RETENTION_MONTHS`                            | احتفاظ سجل التدقيق بالأشهر: من 12 (الافتراضي) إلى 120                                                      |
+
+صيغ القيم محليًا (أمثلة للشكل فقط، وكلمات المرور من عندك): روابط قاعدة البيانات بصيغة `postgres://<الدور>:<كلمة المرور>@localhost:5432/<القاعدة>` (`beh_dev` للتطوير و`beh_test` للاختبار)؛ و`SMTP_URL` و`TEST_SMTP_URL` لـ Mailpit بصيغة `smtp://localhost:1025`، و`TEST_MAILPIT_URL` بصيغة `http://localhost:8025`؛ و`APP_ORIGIN` مثل `http://localhost:5173`؛ و`MAIL_FROM` بصيغة `الاسم <العنوان>`. المفاتيح (`OTP_HMAC_KEY`، `CERT_VERIFY_KEY`، `BACKUP_KEY`) تُولَّد عشوائيًا: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` (لكل مفتاح قيمة مستقلة). لا شيء في الاختبارات أو السكربتات يقرأ `.env.example`.
 
 ## أوامر npm
 

@@ -4,7 +4,7 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import type { Sql } from 'postgres';
 import { conflictType } from './db/conflict.ts';
 import { registerHealth } from './health.ts';
-import { serializeReq } from './log.ts';
+import { safeErr, serializeReq } from './log.ts';
 import { registerAudit } from './modules/audit/routes.ts';
 import { type AuthOptions, registerAuth } from './modules/auth/routes.ts';
 import { NotFoundError, registerSessions } from './modules/auth/session.ts';
@@ -69,8 +69,12 @@ export interface AppOptions {
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const log = opts.logger ?? false;
   const options: FastifyServerOptions = {
-    // Request lines show the path only (no query, no verify token): see log.ts.
-    logger: log && { ...(log === true ? {} : log), serializers: { req: serializeReq } },
+    // Request lines show the path only (no query, no verify token), and any logged `err` only its
+    // safe fields (gate D-32): see log.ts.
+    logger: log && {
+      ...(log === true ? {} : log),
+      serializers: { req: serializeReq, err: safeErr },
+    },
     trustProxy: opts.trustProxy ?? false,
   };
   const app = Fastify(options);
@@ -99,7 +103,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     // Client errors raised by Fastify itself (malformed JSON, oversized body) stay 400.
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) return sendProblem(reply, 400);
-    req.log.error({ err }, 'unhandled error');
+    req.log.error({ err }, 'unhandled error'); // safe fields only: the err serializer (log.ts)
     return sendProblem(reply, 500);
   });
   registerSecurity(app, { allowedOrigins: opts.allowedOrigins ?? [], hsts: opts.hsts ?? false });
@@ -119,7 +123,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const webRoot = opts.webRoot;
   app.setNotFoundHandler((req, reply) => {
     if (webRoot && req.method === 'GET' && !isApi(req.url)) {
-      return reply.sendFile('index.html');
+      // Not returned: the reply is a thenable, and awaiting it again stacks 'close' listeners on
+      // the response (gate D-30, MaxListenersExceededWarning). sendFile sends it by itself.
+      reply.sendFile('index.html');
+      return;
     }
     return sendProblem(reply, 404);
   });

@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 /**
  * TRUST_PROXY: `none` → no proxy (the socket address is the client). Otherwise a comma-separated
  * list of the reverse proxies' addresses/CIDRs. Never `true` or a hop count: trusting any
@@ -90,4 +92,19 @@ export function parsePublicBase(value: string | undefined, fallback: string, pro
     throw new Error('PUBLIC_BASE_URL must use https:// in production');
   }
   return v;
+}
+
+const HOST_NAME =
+  /^(?=.*[a-z])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i;
+
+/**
+ * HOST: the address the server listens on. Unset → 0.0.0.0 (every interface, as before; the
+ * platform publishes the port), e.g. 127.0.0.1 when only a proxy on the same host may reach it.
+ * An IP literal or a host name; anything else (a URL, a port, a list) is refused at startup.
+ */
+export function parseHost(value: string | undefined): string {
+  const v = value?.trim();
+  if (!v) return '0.0.0.0';
+  if (isIP(v) || HOST_NAME.test(v)) return v;
+  throw new Error('HOST must be an IP address or a host name');
 }

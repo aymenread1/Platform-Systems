@@ -25,3 +25,29 @@ for (const c of cases) {
     await app.close();
   });
 }
+
+// Gate D-30: the SPA fallback used to return the reply (a thenable) from the not-found handler, so
+// Fastify awaited it once more and stacked two extra 'close' listeners on every deep-link response
+// (11 > the default 10 → MaxListenersExceededWarning in the test log).
+test('NFR-11: SPA fallback and assets are served without a MaxListenersExceededWarning', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'beh-web-'));
+  await writeFile(path.join(dir, 'index.html'), 'INDEX');
+  const warnings: string[] = [];
+  const onWarning = (w: Error) => {
+    if (w.name === 'MaxListenersExceededWarning') warnings.push(w.message);
+  };
+  process.on('warning', onWarning);
+  const app = await buildApp({ sql: (() => undefined) as unknown as Sql, webRoot: dir });
+  try {
+    for (const url of ['/', '/deep/link', '/assets/missing-TjMZKIQe.js', '/index.html']) {
+      const res = await app.inject({ method: 'GET', url });
+      assert.equal(res.statusCode, 200, url);
+      assert.equal(res.body, 'INDEX');
+    }
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(warnings, []);
+  } finally {
+    process.off('warning', onWarning);
+    await app.close();
+  }
+});

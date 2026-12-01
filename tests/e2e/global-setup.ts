@@ -43,6 +43,9 @@ export const PDPL_USER = 'pdpl@bank-a.sa';
 /** T-28: a trainee of bank A used only by the English-interface spec. */
 export const I18N_USER = 'english@bank-a.sa';
 
+/** FIX-11: a platform admin used only by the audit-log spec. */
+export const AUDIT_ADMIN = 'audit-admin@platform.sa';
+
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
@@ -79,7 +82,8 @@ export default async function globalSetup(): Promise<void> {
       dbs,
       ['users'],
       (tx) => tx`insert into users (email, full_name, role)
-                 values (${CONTENT_ADMIN}, 'محرر المحتوى', 'platform_admin')`,
+                 values (${CONTENT_ADMIN}, 'محرر المحتوى', 'platform_admin'),
+                        (${AUDIT_ADMIN}, 'مراجع التدقيق', 'platform_admin')`,
     );
     await ensureContent(dbs);
     const [fin] = await withTenant(dbs.owner, BANK_A, async (tx) => {

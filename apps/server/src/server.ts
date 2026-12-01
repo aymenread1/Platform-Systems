@@ -4,6 +4,7 @@ import { buildApp } from './app.ts';
 import {
   checkSmtpUrl,
   parseCertKeys,
+  parseHost,
   parseOrigins,
   parsePublicBase,
   parseTrustProxy,
@@ -29,6 +30,8 @@ const certKeys = parseCertKeys(
   hmacKey,
 );
 const trustProxy = parseTrustProxy(process.env.TRUST_PROXY, production);
+// HOST: the listen address, 0.0.0.0 when unset (config.ts parseHost; RUNBOOK §3).
+const host = parseHost(process.env.HOST);
 const mailer = createMailer(
   nodemailer.createTransport(checkSmtpUrl(required('SMTP_URL'), production)),
   required('MAIL_FROM'),
@@ -79,4 +82,4 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   });
 }
 
-await app.listen({ port: Number(process.env.PORT ?? 3000), host: '0.0.0.0' });
+await app.listen({ port: Number(process.env.PORT ?? 3000), host });

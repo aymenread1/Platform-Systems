@@ -48,6 +48,7 @@ const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
   import: () => import('./imports.tsx').then((m) => m.Imports),
   branch: () => import('./reports.tsx').then((m) => m.BranchBoard),
   reports: () => import('./reports.tsx').then((m) => m.Reports),
+  audit: () => import('./audit.tsx').then((m) => m.Audit),
 };
 const loaded = new Map<string, ComponentType>();
 

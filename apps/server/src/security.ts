@@ -17,6 +17,22 @@ export const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/** Features browsers recognise today (an unknown one is logged as a console error), all denied. */
+export const PERMISSIONS_POLICY = [
+  'accelerometer',
+  'camera',
+  'display-capture',
+  'geolocation',
+  'gyroscope',
+  'magnetometer',
+  'microphone',
+  'midi',
+  'payment',
+  'usb',
+]
+  .map((f) => `${f}=()`)
+  .join(', ');
+
 /** Content-hashed build output: its URL changes whenever its bytes do, so it may be kept forever. */
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 const HASHED = /[\\/]assets[\\/][\w.-]+-[\w-]{8,}\.(?:js|css|woff2|svg|png)(?:\.br|\.gz)?$/;
@@ -59,6 +75,11 @@ export function registerSecurity(app: FastifyInstance, opts: SecurityOptions): v
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'no-referrer');
     reply.header('x-frame-options', 'DENY');
+    // Gate D-35: no powerful feature is used (clipboard write and speech synthesis need none), no
+    // cross-origin window keeps a handle on ours, and no other origin may embed a response.
+    reply.header('permissions-policy', PERMISSIONS_POLICY);
+    reply.header('cross-origin-opener-policy', 'same-origin');
+    reply.header('cross-origin-resource-policy', 'same-origin');
     if (opts.hsts) reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
     // no-store unless a handler chose a policy (the static server does, for hashed assets only).
     // Never decided from the raw URL: /%61pi/... reaches the /api routes too.
