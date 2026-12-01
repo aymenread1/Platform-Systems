@@ -8,6 +8,7 @@ import { uuidSchema } from './tenant.ts';
 export const auditActionSchema = z.enum([
   'auth.login.success',
   'auth.login.failure',
+  'auth.login.failure_repeat',
   'auth.logout',
   'privacy.ack',
   'placement.submit',
@@ -43,6 +44,8 @@ export const auditActionSchema = z.enum([
   'branch.managers',
   'data.export',
   'data.erase',
+  'ops.retention',
+  'ops.purge.bank',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 

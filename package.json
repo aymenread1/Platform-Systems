@@ -19,7 +19,10 @@
     "test:load": "node --env-file-if-exists=.env tests/load/run.ts",
     "lint": "biome check . && npm run typecheck --workspaces --if-present && tsc -p tests",
     "db:migrate": "node --env-file-if-exists=.env apps/server/src/db/migrate-cli.ts",
-    "db:seed": "node --env-file-if-exists=.env apps/server/src/db/seed-cli.ts"
+    "db:seed": "node --env-file-if-exists=.env apps/server/src/db/seed-cli.ts",
+    "ops:backup": "node --env-file-if-exists=.env scripts/backup.ts",
+    "ops:restore": "node --env-file-if-exists=.env scripts/restore.ts",
+    "ops:retention": "node --env-file-if-exists=.env scripts/retention.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

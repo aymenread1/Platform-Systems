@@ -1,6 +1,8 @@
 // T-04 / FR-22 (critical): sign-in and logout are logged inside the auth functions, atomically.
-// Every verification writes exactly one row (success, or failure with a reason); unknown emails
-// leave no trace of the address; neither the code nor its hash is ever stored in the log.
+// Every success writes one row; a failure writes one row with its reason, except that repeats of
+// one address and reason within 15 minutes are counted and written as one failure_repeat row when
+// the window ends (T-26, decision table in audit-burst.test.ts). Unknown emails leave no trace of
+// the address; neither the code nor its hash is ever stored in the log.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import fc from 'fast-check';
@@ -59,6 +61,12 @@ const rows = () =>
     ['audit_log'],
     (tx) => tx`select *, host(ip) as host from audit_log order by id`,
   );
+/** The owner job's flush of every open window (T-26). */
+const flushAll = () =>
+  dbs.owner.begin(async (tx) => {
+    await tx`select set_config('app.ops', 'on', true)`;
+    await tx`select audit_login_flush(null, null, null)`;
+  });
 const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
 
 test('FR-22: a successful sign-in is logged with actor, bank, client IP and no meta', async () => {
@@ -160,12 +168,25 @@ test('FR-22: neither the code nor its hash ever appears in the audit log', async
   for (const secret of [code, wrong(code), ...hashes]) assert.ok(!text.includes(secret), secret);
 });
 
-test('FR-22: rate-limited verifies (429) are not verifications — 31 tries from one IP log 30 rows', async () => {
+test('FR-22: rate-limited verifies (429) are not verifications — 31 tries from one IP count 30', async () => {
   const statuses = [];
   for (let i = 0; i < 31; i++)
     statuses.push((await verify(USERS.admin.email, '000000', '192.0.2.50')).statusCode);
   assert.equal(statuses.at(-1), 429);
-  assert.equal((await rows()).length, 30);
+  assert.deepEqual(
+    (await rows()).map((r) => r.action),
+    ['auth.login.failure'],
+  );
+  // a sign-in (another IP) ends the window: the 29 counted repeats are written before it
+  assert.equal((await verify(USERS.admin.email, await codeFor(USERS.admin.email))).statusCode, 200);
+  const log = await rows();
+  assert.deepEqual(
+    log.map((r) => r.action),
+    ['auth.login.failure', 'auth.login.failure_repeat', 'auth.login.success'],
+  );
+  assert.deepEqual(log[1]?.meta, { reason: 'no_code', repeats: 29, firstId: Number(log[0]?.id) });
+  assert.equal(log[1]?.host, '192.0.2.50');
+  assert.equal(log[1]?.actor_id, ids.admin);
 });
 
 test('FR-22: logout is logged once, with actor and bank, even for 10 concurrent logouts', async () => {
@@ -186,7 +207,7 @@ test('FR-22: logout is logged once, with actor and bank, even for 10 concurrent 
   assert.equal(logged[0]?.tenant_id, h.BANK_B);
 });
 
-test('FR-22: property — any attempt sequence logs one row per attempt and one success per session', async () => {
+test('FR-22: property — any attempt sequence: failure rows + counted repeats = failures, one success per session', async () => {
   await fc.assert(
     fc.asyncProperty(fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }), async (rights) => {
       await h.reset(dbs);
@@ -198,8 +219,16 @@ test('FR-22: property — any attempt sequence logs one row per attempt and one 
         if ((await verify(USERS.trainee.email, right ? code : wrong(code))).statusCode === 200)
           ok++;
       }
+      await flushAll();
       const log = await rows();
-      assert.equal(log.length, rights.length);
+      const failures = log.filter((r) => r.action === 'auth.login.failure');
+      const repeats = log.filter((r) => r.action === 'auth.login.failure_repeat');
+      const counted = repeats.reduce((n, r) => n + Number(r.meta.repeats), 0);
+      assert.equal(failures.length + counted, rights.length - ok);
+      for (const r of repeats) {
+        const first = failures.find((f) => Number(f.id) === r.meta.firstId);
+        assert.equal(first?.meta.reason, r.meta.reason);
+      }
       assert.equal(log.filter((r) => r.action === 'auth.login.success').length, ok);
       assert.equal(await h.countRows(dbs, 'sessions'), ok);
       assert.ok(ok <= 1);

@@ -49,7 +49,7 @@ export async function prepare({ db, owner }: Dbs): Promise<void> {
 }
 
 export async function reset(dbs: Dbs): Promise<void> {
-  await dbs.owner`truncate sessions, otp_challenges, otp_verify_hits, privacy_acks,
+  await dbs.owner`truncate sessions, otp_challenges, otp_verify_hits, privacy_acks, audit_login_bursts,
                            branch_managers, users, branches, tenants cascade`;
   await clearAudit(dbs);
 }

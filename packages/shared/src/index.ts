@@ -162,6 +162,17 @@ export {
   importTemplate,
 } from './imports.ts';
 export {
+  AUDIT_PARTITIONS_AHEAD,
+  AUDIT_RETENTION_MIN_MONTHS,
+  auditRetentionSchema,
+  BACKUP_FORMAT,
+  type BackupManifest,
+  backupManifestSchema,
+  CERTIFICATE_RETENTION_YEARS,
+  CONTRACT_RETENTION_MONTHS,
+  OTP_RETENTION_MS,
+} from './ops.ts';
+export {
   normalizeSearch,
   PHRASE_QUERY_MAX,
   type PhraseHit,

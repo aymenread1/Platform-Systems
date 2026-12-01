@@ -319,7 +319,8 @@ for (const table of ['quiz_attempts', 'unit_completions']) {
   test(`FR-03/FR-09: ${table} — tenant_isolation pinned, RLS forced, select/insert only`, async () => {
     const pols = await owner`
       select policyname, cmd, permissive, roles::text[] as roles, qual, with_check from pg_policies
-      where schemaname = 'public' and tablename = ${table}`;
+      where schemaname = 'public' and tablename = ${table}
+        and policyname <> 'ops_read'`; // owner-job read: pinned below (T-26)
     assert.deepEqual(
       [...pols],
       [
@@ -357,7 +358,8 @@ for (const [table, fr, columns] of [
   test(`FR-03/${fr}: ${table} — tenant_isolation pinned, RLS forced, minimal grants`, async () => {
     const pols = await owner`
       select policyname, cmd, permissive, roles::text[] as roles, qual, with_check from pg_policies
-      where schemaname = 'public' and tablename = ${table}`;
+      where schemaname = 'public' and tablename = ${table}
+        and policyname <> 'ops_read'`; // owner-job read: pinned below (T-26)
     assert.deepEqual(
       [...pols],
       [
@@ -403,9 +405,11 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
   );
   const rows = await owner`
     select tablename, policyname, cmd, qual, with_check from pg_policies
-    where schemaname = 'public' and policyname <> 'tenant_isolation'
-    order by tablename, policyname`;
+    where schemaname = 'public' and policyname not in ('tenant_isolation', 'ops_read')
+    order by tablename collate "C", policyname collate "C"`;
   const purge = { qual: '(created_at < current_purge_before())', with_check: null };
+  // T-26: the owner job's direct session (ops_session(), 023) deletes expired rows.
+  const ops = { policyname: 'ops_purge', qual: 'ops_session()', with_check: null };
   assert.deepEqual(
     rows.map((r) => ({ ...r })),
     [
@@ -425,6 +429,16 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: "(current_setting('app.audit_reader'::text, true) = 'on'::text)",
         with_check: null,
       },
+      // T-26: the sign-in function counts repeated failures of the one address it verifies.
+      {
+        tablename: 'audit_login_bursts',
+        policyname: 'login_email',
+        cmd: 'ALL',
+        qual: '(email_hash = login_email_hash(current_login_email()))',
+        with_check: '(email_hash = login_email_hash(current_login_email()))',
+      },
+      { ...ops, tablename: 'audit_login_bursts', cmd: 'ALL' },
+      { ...ops, tablename: 'certificates', cmd: 'DELETE' },
       // T-20: only certificate_verify() (016) reads one certificate, by the token hash it sets.
       {
         tablename: 'certificates',
@@ -455,6 +469,7 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: '(requested_ip = current_login_ip())',
         with_check: null,
       },
+      { ...ops, tablename: 'otp_challenges', cmd: 'DELETE' },
       // T-03: cleanup may only see/delete rows older than the cutoff.
       { ...purge, tablename: 'otp_challenges', policyname: 'purge', cmd: 'DELETE' },
       { ...purge, tablename: 'otp_challenges', policyname: 'purge_read', cmd: 'SELECT' },
@@ -465,6 +480,7 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
         qual: '(ip = current_login_ip())',
         with_check: '(ip = current_login_ip())',
       },
+      { ...ops, tablename: 'otp_verify_hits', cmd: 'DELETE' },
       { ...purge, tablename: 'otp_verify_hits', policyname: 'purge', cmd: 'DELETE' },
       { ...purge, tablename: 'otp_verify_hits', policyname: 'purge_read', cmd: 'SELECT' },
       // T-05: an acknowledgement is read and written only for the session user, with their bank.
@@ -558,6 +574,30 @@ test('FR-01/FR-03: the only policies besides tenant_isolation are the reviewed l
       },
     ],
   );
+});
+
+// T-26: the owner jobs (backup, retention) read every forced table in their own session only; the
+// backup refuses to start while one lacks this policy, so none is dumped half-empty.
+test('NFR-08/FR-03: every forced-RLS table has exactly one ops_read — owner, SELECT, ops_session()', async () => {
+  const rows = await owner`
+    select c.relname, p.cmd, p.roles::text[] as roles, p.qual, p.with_check
+    from pg_class c left join pg_policies p
+      on p.schemaname = 'public' and p.tablename = c.relname and p.policyname = 'ops_read'
+    where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+      and c.relrowsecurity and c.relforcerowsecurity`;
+  assert.ok(rows.length >= TABLES.length + 2);
+  for (const r of rows) {
+    const { relname, ...pol } = r;
+    assert.deepEqual(
+      pol,
+      { cmd: 'SELECT', roles: ['beh_owner'], qual: 'ops_session()', with_check: null },
+      relname,
+    );
+  }
+  const [orphan] = await owner`select count(*)::int as n from pg_policies p
+    join pg_class c on c.relname = p.tablename and c.relnamespace = 'public'::regnamespace
+    where p.policyname = 'ops_read' and not (c.relrowsecurity and c.relforcerowsecurity)`;
+  assert.equal(orphan?.n, 0);
 });
 
 test('FR-03: neither database role is a superuser or can bypass RLS', async () => {
