@@ -40,6 +40,9 @@ export const CONTENT_USER = 'content@bank-a.sa';
 export const PDPL_ADMIN = 'pdpl-admin@bank-a.sa';
 export const PDPL_USER = 'pdpl@bank-a.sa';
 
+/** T-28: a trainee of bank A used only by the English-interface spec. */
+export const I18N_USER = 'english@bank-a.sa';
+
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
@@ -59,6 +62,7 @@ export default async function globalSetup(): Promise<void> {
         ...PHRASE_USERS,
         ...HOME_USERS,
         CONTENT_USER,
+        I18N_USER,
       ]) {
         await tx`insert into users (tenant_id, email, full_name, role, branch_id)
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;

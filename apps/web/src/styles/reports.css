@@ -51,13 +51,16 @@
   align-items: center;
   gap: 8px;
 }
-.bar {
+/* svg.bar, not .bar: the top bar's `.wrap.bar` must not pick these up once this chunk loads. */
+svg.bar {
   inline-size: 100%;
   max-inline-size: 260px;
   block-size: 12px;
 }
-/* Bars grow from the reading start (the right edge in Arabic). */
-[dir="rtl"] .bar {
+/* Bars grow from the reading start: the SVG draws from the left (English, LTR, as is), and is
+   mirrored to start at the right edge in Arabic. <html dir> follows the chosen language (FR-25)
+   and nothing in these views sets its own dir="rtl", so the rule tracks the switch. */
+[dir="rtl"] svg.bar {
   transform: scaleX(-1);
 }
 .bar-n {

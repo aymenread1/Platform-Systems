@@ -1,5 +1,6 @@
 import { type ContentKind, LEVELS } from '@beh/shared';
 import { toInt } from './form.ts';
+import { messages } from './i18n.ts';
 
 // T-23 / FR-21: the editor form as plain strings (what inputs hold) and its conversion to and
 // from a content body. The body is then checked with the shared schema (checkBody).
@@ -21,7 +22,8 @@ export interface Draft {
 
 export interface FieldDef {
   key: string;
-  label: string;
+  /** Read on render: a getter of the current language. */
+  readonly label: string;
   dir?: 'ltr';
   long?: boolean;
   choices?: ReadonlyArray<readonly [string, string]>;
@@ -35,43 +37,81 @@ export const isQuestion = (kind: ContentKind) => QUESTIONS.has(kind);
 export const MAX_OPTIONS = 6;
 export const MIN_OPTIONS = 2;
 
+const LABEL = messages(
+  {
+    unitTitleAr: 'عنوان الوحدة بالعربية',
+    unitTitleEn: 'عنوان الوحدة بالإنجليزية',
+    objectives: 'أهداف الوحدة',
+    phraseEn: 'العبارة بالإنجليزية',
+    phraseAr: 'الترجمة العربية',
+    term: 'المصطلح',
+    termAr: 'المعنى بالعربية',
+    definition: 'التعريف بالإنجليزية',
+    scenarioTitleAr: 'عنوان الموقف بالعربية',
+    scenarioTitleEn: 'عنوان الموقف بالإنجليزية',
+    slug: 'المعرّف (slug)',
+    level: 'المستوى',
+    prompt: 'كلام العميل',
+    text: 'نص السؤال',
+    weight: 'الوزن',
+    listen: 'نص الاستماع (اختياري)',
+  },
+  {
+    unitTitleAr: 'Unit title in Arabic',
+    unitTitleEn: 'Unit title in English',
+    objectives: 'Unit objectives',
+    phraseEn: 'English phrase',
+    phraseAr: 'Arabic translation',
+    term: 'Term',
+    termAr: 'Meaning in Arabic',
+    definition: 'Definition in English',
+    scenarioTitleAr: 'Scenario title in Arabic',
+    scenarioTitleEn: 'Scenario title in English',
+    slug: 'Slug',
+    level: 'Level',
+    prompt: 'Customer line',
+    text: 'Question text',
+    weight: 'Weight',
+    listen: 'Listening text (optional)',
+  },
+);
+
+/** A field whose label is read in the current language each time (a getter). */
+function def(key: string, label: keyof typeof LABEL, rest: Omit<FieldDef, 'key' | 'label'> = {}) {
+  return {
+    key,
+    ...rest,
+    get label() {
+      return LABEL[label];
+    },
+  } as FieldDef;
+}
+
+const LTR = { dir: 'ltr' } as const;
+const LONG_LTR = { dir: 'ltr', long: true } as const;
+const LEVEL = def('level', 'level', { choices: LEVEL_CHOICES });
+const WEIGHT = def('weight', 'weight', { choices: WEIGHTS });
+const TEXT = def('text', 'text', LONG_LTR);
+
 /** The plain fields of each kind, in form order (options are edited apart). */
 export const FIELDS: Readonly<Record<ContentKind, readonly FieldDef[]>> = {
   unit: [
-    { key: 'title_ar', label: 'عنوان الوحدة بالعربية' },
-    { key: 'title_en', label: 'عنوان الوحدة بالإنجليزية', dir: 'ltr' },
-    { key: 'objectives_ar', label: 'أهداف الوحدة', long: true },
+    def('title_ar', 'unitTitleAr'),
+    def('title_en', 'unitTitleEn', LTR),
+    def('objectives_ar', 'objectives', { long: true }),
   ],
-  phrase: [
-    { key: 'en', label: 'العبارة بالإنجليزية', dir: 'ltr', long: true },
-    { key: 'ar', label: 'الترجمة العربية', long: true },
-  ],
-  term: [
-    { key: 'term', label: 'المصطلح', dir: 'ltr' },
-    { key: 'ar', label: 'المعنى بالعربية' },
-    { key: 'definition', label: 'التعريف بالإنجليزية', dir: 'ltr', long: true },
-  ],
+  phrase: [def('en', 'phraseEn', LONG_LTR), def('ar', 'phraseAr', { long: true })],
+  term: [def('term', 'term', LTR), def('ar', 'termAr'), def('definition', 'definition', LONG_LTR)],
   scenario: [
-    { key: 'title_ar', label: 'عنوان الموقف بالعربية' },
-    { key: 'title_en', label: 'عنوان الموقف بالإنجليزية', dir: 'ltr' },
-    { key: 'slug', label: 'المعرّف (slug)', dir: 'ltr' },
-    { key: 'level', label: 'المستوى', choices: LEVEL_CHOICES },
+    def('title_ar', 'scenarioTitleAr'),
+    def('title_en', 'scenarioTitleEn', LTR),
+    def('slug', 'slug', LTR),
+    LEVEL,
   ],
-  step: [{ key: 'prompt', label: 'كلام العميل', dir: 'ltr', long: true }],
-  quiz_q: [
-    { key: 'text', label: 'نص السؤال', dir: 'ltr', long: true },
-    { key: 'weight', label: 'الوزن', choices: WEIGHTS },
-  ],
-  placement_q: [
-    { key: 'text', label: 'نص السؤال', dir: 'ltr', long: true },
-    { key: 'listen', label: 'نص الاستماع (اختياري)', dir: 'ltr', long: true },
-    { key: 'weight', label: 'الوزن', choices: WEIGHTS },
-  ],
-  final_q: [
-    { key: 'text', label: 'نص السؤال', dir: 'ltr', long: true },
-    { key: 'level', label: 'المستوى', choices: LEVEL_CHOICES },
-    { key: 'weight', label: 'الوزن', choices: WEIGHTS },
-  ],
+  step: [def('prompt', 'prompt', LONG_LTR)],
+  quiz_q: [TEXT, WEIGHT],
+  placement_q: [TEXT, def('listen', 'listen', LONG_LTR), WEIGHT],
+  final_q: [TEXT, LEVEL, WEIGHT],
 };
 
 const newId = () => globalThis.crypto.randomUUID();

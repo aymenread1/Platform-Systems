@@ -1,8 +1,10 @@
 import type { MeResponse } from '@beh/shared';
 import type { ComponentType } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import { CORE } from './i18n/core.ts';
 import { setUnauthorizedHandler } from './lib/api.ts';
 import { errorText, fetchMe, signOut, TEXT } from './lib/auth.ts';
+import { getLocale, onLocaleChange } from './lib/i18n.ts';
 import type { SessionControls } from './ui/top-bar.tsx';
 import { Privacy } from './views/privacy.tsx';
 import { SignIn } from './views/sign-in.tsx';
@@ -33,13 +35,13 @@ function Status({ offline, onRetry }: { offline: boolean; onRetry: () => void })
   return (
     <main id="main">
       <div class="wrap">
-        <section class="card narrow" aria-label="حالة التحميل">
+        <section class="card narrow" aria-label={CORE.loadingStatus}>
           <p role="status" aria-live="polite" class={offline ? 'status error' : 'status'}>
-            {offline ? 'تعذّر الاتصال بالخادم' : 'جارٍ التحميل…'}
+            {offline ? CORE.offline : CORE.loading}
           </p>
           {offline && (
             <button type="button" class="btn" onClick={onRetry}>
-              إعادة المحاولة
+              {CORE.retry}
             </button>
           )}
         </section>
@@ -58,13 +60,21 @@ function useSignOut(me: MeResponse | null, toSignIn: (notice: string) => void) {
     setSignOutError('');
     const res = await signOut();
     setSigningOut(false);
-    if (res.ok || res.error.kind === 'unauthorized') return toSignIn('سجّلت الخروج بنجاح.');
+    if (res.ok || res.error.kind === 'unauthorized') return toSignIn(CORE.signedOut);
     setSignOutError(errorText(res.error));
   };
   return me ? { role: me.role, onSignOut, signingOut, signOutError } : null;
 }
 
+/** FR-25: the whole tree re-renders when the language changes, so every text is re-read. */
+function useLocale() {
+  const [locale, setLocale] = useState(getLocale());
+  useEffect(() => onLocaleChange(setLocale), []);
+  return locale;
+}
+
 export function App() {
+  useLocale();
   const [phase, setPhase] = useState<Phase>({ name: 'loading' });
   const toSignIn = useCallback((notice: string) => {
     history.replaceState(null, '', location.pathname);

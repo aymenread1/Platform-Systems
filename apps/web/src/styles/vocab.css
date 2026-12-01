@@ -163,14 +163,23 @@
 .bubble.cust {
   background: var(--lav);
   border: 1px solid var(--lav-line);
-  margin-left: auto;
+  align-self: flex-start;
   border-top-right-radius: 4px;
 }
 .bubble.you {
   background: var(--teal);
   color: #141319;
-  margin-right: auto;
+  align-self: flex-end;
   border-top-left-radius: 4px;
+}
+/* FR-25: a bubble is always direction: ltr (English text), so logical properties on it cannot
+   follow the page. Its side follows .chat's direction (align-self: customer at the start, the
+   trainee at the end); the tail corner is swapped here for the English (LTR) interface. */
+[dir="ltr"] .bubble.cust {
+  border-radius: 4px 16px 16px;
+}
+[dir="ltr"] .bubble.you {
+  border-radius: 16px 4px 16px 16px;
 }
 .sim-listen {
   display: flex;

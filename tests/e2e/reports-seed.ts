@@ -9,6 +9,8 @@ export const REPORT_BANK = '7a0c4e2b-1d3f-4b5a-9c8d-2e6f0a1b3c4d';
 export const REPORT_MANAGER = 'manager@bank-r.sa';
 export const REPORT_EMPTY_MANAGER = 'empty-manager@bank-r.sa';
 export const REPORT_ADMIN = 'admin@bank-r.sa';
+/** T-28: a second manager of the same two branches, used only by the English-interface spec. */
+export const REPORT_MANAGER_EN = 'manager-en@bank-r.sa';
 const BRANCHES = ['فرع العليا', 'فرع الملز', 'فرع جدة', 'فرع الدمام'] as const;
 const NAMES = ['سارة', 'خالد', 'نورة', 'فهد', 'ريم', 'عبدالله', 'هند'] as const;
 const LEVELS = ['A2', 'B1', 'B2', 'C1'] as const;
@@ -33,6 +35,7 @@ export async function seedReports({ owner }: Dbs): Promise<void> {
              values (${REPORT_BANK}, ${REPORT_ADMIN}, 'مسؤولة التدريب', 'bank_admin')`;
     for (const [email, branches] of [
       [REPORT_MANAGER, ids.slice(0, 2)],
+      [REPORT_MANAGER_EN, ids.slice(0, 2)],
       [REPORT_EMPTY_MANAGER, ids.slice(3)],
     ] as const) {
       const [m] = await tx`insert into users (tenant_id, email, full_name, role)

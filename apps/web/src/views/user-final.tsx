@@ -1,5 +1,6 @@
 import type { AdminFinal } from '@beh/shared';
 import { useCallback, useState } from 'preact/hooks';
+import { USER_FINAL as T } from '../i18n/user-final.ts';
 import {
   finalErrorText,
   formatDate,
@@ -7,6 +8,8 @@ import {
   resetFinal,
   revokeCertificate,
 } from '../lib/final.ts';
+import { fill } from '../lib/i18n.ts';
+import { Fill } from '../ui/form.tsx';
 import { useLoad } from '../ui/use-admin.ts';
 import '../styles/final.css';
 
@@ -21,16 +24,16 @@ function RevokeForm(p: { cert: Cert; userName: string; onDone: (text: string) =>
     e.preventDefault();
     if (busy) return;
     const text = reason.trim();
-    if (text.length < 1 || text.length > 500) return setError('اكتب سبب الإلغاء (1–500 حرف).');
+    if (text.length < 1 || text.length > 500) return setError(T.reasonInvalid);
     setBusy(true);
     const res = await revokeCertificate(p.cert.id, text);
     setBusy(false);
-    if (res.ok) return p.onDone(`أُلغيت شهادة ${p.userName}.`);
+    if (res.ok) return p.onDone(fill(T.revokedNotice, { name: p.userName }));
     if (res.error.kind !== 'unauthorized') setError(finalErrorText(res.error));
   };
   return (
     <form class="field" onSubmit={(e) => void send(e)} noValidate>
-      <label for={id}>سبب الإلغاء</label>
+      <label for={id}>{T.reasonLabel}</label>
       <textarea
         id={id}
         class="input"
@@ -44,7 +47,7 @@ function RevokeForm(p: { cert: Cert; userName: string; onDone: (text: string) =>
         {error}
       </p>
       <button type="submit" class="btn ghost" aria-busy={busy}>
-        إلغاء الشهادة
+        {T.revoke}
       </button>
     </form>
   );
@@ -53,12 +56,19 @@ function RevokeForm(p: { cert: Cert; userName: string; onDone: (text: string) =>
 function CertLine({ c }: { c: Cert }) {
   return (
     <p>
-      الشهادة{' '}
-      <bdi class="en" dir="ltr">
-        {c.serial}
-      </bdi>{' '}
-      · <span class="en">{c.level}</span> · {formatDate(c.issuedAt)}
-      {c.revokedAt && <span class="pill off"> ملغاة</span>}
+      <Fill
+        text={T.certLine}
+        vars={{
+          serial: (
+            <bdi class="en" dir="ltr">
+              {c.serial}
+            </bdi>
+          ),
+          level: <span class="en">{c.level}</span>,
+          date: formatDate(c.issuedAt),
+        }}
+      />
+      {c.revokedAt && <span class="pill off"> {T.revoked}</span>}
     </p>
   );
 }
@@ -73,24 +83,22 @@ export function UserFinal(p: { userId: string; userName: string }) {
   };
   const reset = async () => {
     const res = await resetFinal(p.userId);
-    if (res.ok) done(`أُعيد تعيين محاولات ${p.userName}: ${res.value.attemptsLeft} محاولات متاحة.`);
+    if (res.ok) done(fill(T.resetNotice, { name: p.userName, n: res.value.attemptsLeft }));
     else if (res.error.kind !== 'unauthorized') setNotice(finalErrorText(res.error));
   };
   if (error) return <p class="msg err fx-panel">{error}</p>;
-  if (!data) return <p class="status fx-panel">جارٍ التحميل…</p>;
+  if (!data) return <p class="status fx-panel">{T.loading}</p>;
   const cert = data.certificate;
   return (
     <div class="fx-panel">
       <p class="msg ok" role="status">
         {notice}
       </p>
-      <p>
-        التقييم الختامي: استُخدمت {data.attemptsUsed} من 3 محاولات (المتبقي {data.attemptsLeft}).
-      </p>
+      <p>{fill(T.attempts, { used: data.attemptsUsed, left: data.attemptsLeft })}</p>
       <button type="button" class="btn ghost" onClick={() => void reset()}>
-        إعادة تعيين المحاولات
+        {T.reset}
       </button>
-      {cert ? <CertLine c={cert} /> : <p>لا توجد شهادة.</p>}
+      {cert ? <CertLine c={cert} /> : <p>{T.noCert}</p>}
       {cert && !cert.revokedAt && <RevokeForm cert={cert} userName={p.userName} onDone={done} />}
     </div>
   );

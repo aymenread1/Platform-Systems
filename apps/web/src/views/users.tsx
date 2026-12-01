@@ -1,5 +1,6 @@
 import type { Branch, User, UserList } from '@beh/shared';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import { USERS as T } from '../i18n/users.ts';
 import {
   loadBranches,
   loadUsers,
@@ -13,6 +14,7 @@ import {
   type UserFilter,
 } from '../lib/admin.ts';
 import { adminErrorText } from '../lib/form.ts';
+import { fill } from '../lib/i18n.ts';
 import { ListState, SelectField, TextField } from '../ui/form.tsx';
 import { useLoad } from '../ui/use-admin.ts';
 import { UserFinal } from './user-final.tsx';
@@ -31,36 +33,30 @@ function Filters(p: {
     p.onChange({ ...p.f, [k]: value, offset: 0 });
   return (
     <div class="filters">
-      <TextField
-        id="uf-q"
-        label="بحث بالاسم أو البريد أو الرقم الوظيفي"
-        dir="auto"
-        value={p.f.q}
-        onInput={set('q')}
-      />
+      <TextField id="uf-q" label={T.search} dir="auto" value={p.f.q} onInput={set('q')} />
       <SelectField
         id="uf-branch"
-        label="الفرع"
+        label={T.branch}
         value={p.f.branch}
         onChange={set('branch')}
-        options={[['', 'كل الفروع'], ...p.branches.map((b) => [b.id, b.name] as const)]}
+        options={[['', T.allBranches], ...p.branches.map((b) => [b.id, b.name] as const)]}
       />
       <SelectField
         id="uf-role"
-        label="الدور"
+        label={T.role}
         value={p.f.role}
         onChange={set('role')}
-        options={[['', 'كل الأدوار'], ...Object.entries(ROLE_TEXT)]}
+        options={[['', T.allRoles], ...Object.entries(ROLE_TEXT)]}
       />
       <SelectField
         id="uf-active"
-        label="الحالة"
+        label={T.status}
         value={p.f.active}
         onChange={set('active')}
         options={[
-          ['', 'الكل'],
-          ['true', 'نشط'],
-          ['false', 'معطّل'],
+          ['', T.all],
+          ['true', T.active],
+          ['false', T.inactive],
         ]}
       />
     </div>
@@ -74,7 +70,7 @@ function UserCard(p: {
   onErased: (text: string) => void;
 }) {
   const u = p.user;
-  const verb = u.active ? 'تعطيل' : 'تفعيل';
+  const verb = u.active ? T.disable : T.enable;
   const [final, setFinal] = useState(false);
   return (
     <li class="card item">
@@ -86,21 +82,21 @@ function UserCard(p: {
         <span class="pill">{ROLE_TEXT[u.role]}</span>
         {u.branchName && <span class="muted">{u.branchName}</span>}
         {u.employeeNo && <bdi class="muted">#{u.employeeNo}</bdi>}
-        <span class={u.active ? 'pill ok' : 'pill off'}>{u.active ? 'نشط' : 'معطّل'}</span>
+        <span class={u.active ? 'pill ok' : 'pill off'}>{u.active ? T.active : T.inactive}</span>
       </div>
       <div class="row">
         <button
           type="button"
           class="btn ghost"
-          aria-label={`تعديل ${u.fullName}`}
+          aria-label={fill(T.editName, { name: u.fullName })}
           onClick={p.onEdit}
         >
-          تعديل
+          {T.edit}
         </button>
         <button
           type="button"
           class="btn ghost"
-          aria-label={`${verb} ${u.fullName}`}
+          aria-label={fill(T.verbName, { verb, name: u.fullName })}
           onClick={p.onToggle}
         >
           {verb}
@@ -110,10 +106,10 @@ function UserCard(p: {
             type="button"
             class="btn ghost"
             aria-expanded={final}
-            aria-label={`التقييم الختامي والشهادة: ${u.fullName}`}
+            aria-label={fill(T.finalAria, { name: u.fullName })}
             onClick={() => setFinal(!final)}
           >
-            التقييم والشهادة
+            {T.final}
           </button>
         )}
         <UserPrivacy user={u} onErased={p.onErased} />
@@ -153,14 +149,14 @@ function Pager(p: { list: UserList; onPage: (offset: number) => void }) {
   const { offset, total, items } = p.list;
   const can = pages(offset, items.length, total);
   return (
-    <nav class="row pager" aria-label="صفحات المستخدمين">
+    <nav class="row pager" aria-label={T.pagesLabel}>
       <button
         type="button"
         class="btn ghost"
         aria-disabled={!can.prev}
         onClick={() => can.prev && p.onPage(Math.max(0, offset - PAGE_SIZE))}
       >
-        السابق
+        {T.prev}
       </button>
       <span role="status">{pageText(offset, items.length, total)}</span>
       <button
@@ -169,7 +165,7 @@ function Pager(p: { list: UserList; onPage: (offset: number) => void }) {
         aria-disabled={!can.next}
         onClick={() => can.next && p.onPage(offset + PAGE_SIZE)}
       >
-        التالي
+        {T.next}
       </button>
     </nav>
   );
@@ -180,7 +176,9 @@ function Notices(p: { seats: UserList['seats'] | undefined; notice: string }) {
   const seats = p.seats ? seatText(p.seats.used, p.seats.limit) : null;
   return (
     <>
-      {seats && <p class={seats.full ? 'msg warn' : 'msg info'}>المقاعد: {seats.text}</p>}
+      {seats && (
+        <p class={seats.full ? 'msg warn' : 'msg info'}>{fill(T.seats, { text: seats.text })}</p>
+      )}
       <p class="msg ok" role="status">
         {p.notice}
       </p>
@@ -199,22 +197,25 @@ export function Users() {
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const branchList = branches.data?.items ?? [];
+  /** `text` is a notice template with {name}. */
   const done = (u: User | null, text: string) => {
     setEditing(null);
-    if (u) setNotice(`${text} ${u.fullName}.`);
+    if (u) setNotice(fill(text, { name: u.fullName }));
     reload();
   };
   const toggle = async (u: User) => {
     const res = await setUserActive(u.id, !u.active);
     setNotice(
-      res.ok ? `${res.value.active ? 'فُعّل' : 'عُطّل'} ${u.fullName}.` : adminErrorText(res.error),
+      res.ok
+        ? fill(res.value.active ? T.enabled : T.disabled, { name: u.fullName })
+        : adminErrorText(res.error),
     );
     reload();
   };
   const row = (u: User) =>
     editing === u.id ? (
       <li key={u.id}>
-        <UserForm user={u} branches={branchList} onDone={(x) => done(x, 'حُفظ')} />
+        <UserForm user={u} branches={branchList} onDone={(x) => done(x, T.saved)} />
       </li>
     ) : (
       <UserCard
@@ -231,15 +232,15 @@ export function Users() {
   return (
     <div class="admin">
       <Notices seats={data?.seats} notice={notice} />
-      <UserForm branches={branchList} onDone={(u) => done(u, 'أُضيف')} />
+      <UserForm branches={branchList} onDone={(u) => done(u, T.added)} />
       <Filters f={filter} branches={branchList} onChange={setFilter} />
       <ListState
         loading={!data}
         error={error}
-        empty={data && !data.items.length ? 'لا يوجد مستخدمون يطابقون البحث.' : null}
+        empty={data && !data.items.length ? T.empty : null}
       />
       {data && data.items.length > 0 && (
-        <ul class="items" aria-label="المستخدمون">
+        <ul class="items" aria-label={T.listLabel}>
           {data.items.map(row)}
         </ul>
       )}

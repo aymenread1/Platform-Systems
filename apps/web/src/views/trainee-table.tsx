@@ -1,7 +1,9 @@
 import type { ReportSort, TraineePage, TraineeRow } from '@beh/shared';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { REPORTS as T } from '../i18n/reports.ts';
 import { exportPath } from '../lib/download.ts';
 import { adminErrorText } from '../lib/form.ts';
+import { fill } from '../lib/i18n.ts';
 import {
   FIRST_TABLE,
   loadTrainees,
@@ -16,13 +18,14 @@ import { DownloadButton } from '../ui/download-button.tsx';
 import { ListState, SelectField, TextField } from '../ui/form.tsx';
 
 const SEARCH_DELAY_MS = 300;
-const COLUMNS: ReadonlyArray<[ReportSort, string]> = [
-  ['name', 'الاسم'],
-  ['branch', 'الفرع'],
-  ['completion', 'الإكمال'],
-  ['average', 'المتوسط'],
-  ['before', 'قبل'],
-  ['after', 'بعد'],
+/** Sortable columns and their dictionary keys (labels are read on render). */
+const COLUMNS: ReadonlyArray<[ReportSort, keyof typeof T]> = [
+  ['name', 'colName'],
+  ['branch', 'colBranch'],
+  ['completion', 'colCompletion'],
+  ['average', 'colAverage'],
+  ['before', 'colBefore'],
+  ['after', 'colAfter'],
 ];
 
 /** One page for `filter` and `t`; a search waits for a pause in typing; older answers lose. */
@@ -79,7 +82,7 @@ function Row({ x }: { x: TraineeRow }) {
       <td>{pctText(x.average)}</td>
       <td class="en">{x.before ?? '—'}</td>
       <td class="en">{x.after ?? '—'}</td>
-      <td>{why.length ? <span class="pill warn">{why.join('، ')}</span> : '—'}</td>
+      <td>{why.length ? <span class="pill warn">{why.join(T.listSep)}</span> : '—'}</td>
     </tr>
   );
 }
@@ -90,17 +93,17 @@ function Pager(p: { page: TraineePage; onPage: (n: number) => void; onSize: (n: 
   const next = p.page.page < last;
   return (
     <div class="spread">
-      <nav class="row pager" aria-label="صفحات المتدربين">
+      <nav class="row pager" aria-label={T.pagerLabel}>
         <button
           type="button"
           class="btn ghost"
           aria-disabled={!prev}
           onClick={() => prev && p.onPage(p.page.page - 1)}
         >
-          السابق
+          {T.prev}
         </button>
         <span role="status">
-          صفحة {p.page.page} من {last} · {p.page.total} متدربًا
+          {fill(T.pageStatus, { page: p.page.page, last, total: p.page.total })}
         </span>
         <button
           type="button"
@@ -108,12 +111,12 @@ function Pager(p: { page: TraineePage; onPage: (n: number) => void; onSize: (n: 
           aria-disabled={!next}
           onClick={() => next && p.onPage(p.page.page + 1)}
         >
-          التالي
+          {T.next}
         </button>
       </nav>
       <SelectField
         id="rt-size"
-        label="صفوف في الصفحة"
+        label={T.pageSize}
         value={String(p.page.pageSize)}
         onChange={(v) => p.onSize(Number(v))}
         options={['10', '25', '50', '100'].map((n) => [n, n] as const)}
@@ -128,13 +131,13 @@ function ExportBar(p: { filter: ReportFilter; t: TableState }) {
     <div class="row export">
       <DownloadButton
         path={exportPath(p.filter, p.t, 'xlsx')}
-        label="تصدير Excel"
+        label={T.exportExcel}
         fallbackName="trainees.xlsx"
         ghost
       />
       <DownloadButton
         path={exportPath(p.filter, p.t, 'pdf')}
-        label="تصدير PDF"
+        label={T.exportPdf}
         fallbackName="trainees.pdf"
         ghost
       />
@@ -152,12 +155,12 @@ export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
   return (
     <section class="card" aria-labelledby="rt-h">
       <div class="spread">
-        <h3 id="rt-h">المتدربون</h3>
+        <h3 id="rt-h">{T.traineesTitle}</h3>
         <ExportBar filter={p.filter} t={t} />
       </div>
       <TextField
         id="rt-q"
-        label="بحث بالاسم أو البريد أو الرقم الوظيفي"
+        label={T.search}
         dir="auto"
         maxLength={100}
         value={t.q}
@@ -166,23 +169,23 @@ export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
       <ListState
         loading={!data}
         error={error}
-        empty={data && data.total === 0 ? 'لا يوجد متدربون يطابقون البحث.' : null}
+        empty={data && data.total === 0 ? T.noMatch : null}
       />
       {data && data.items.length > 0 && (
         <div class="table-wrap">
           <table class="trainees">
             <thead>
               <tr>
-                {COLUMNS.map(([col, label]) => (
+                {COLUMNS.map(([col, key]) => (
                   <SortHeader
                     key={col}
                     col={col}
-                    label={label}
+                    label={T[key]}
                     t={t}
                     onSort={() => setT(nextSort(t, col))}
                   />
                 ))}
-                <th scope="col">تنبيه</th>
+                <th scope="col">{T.colAlert}</th>
               </tr>
             </thead>
             <tbody>

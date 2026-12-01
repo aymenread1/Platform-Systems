@@ -1,5 +1,6 @@
-import type { ComponentChildren } from 'preact';
+import { type ComponentChildren, Fragment } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { UI_FORM } from '../i18n/ui-form.ts';
 import type { FieldErrors } from '../lib/form.ts';
 
 interface FieldProps {
@@ -208,9 +209,24 @@ export function ListState(p: { loading: boolean; error: string; empty: string | 
   if (p.loading) {
     return (
       <p class="status" role="status">
-        جارٍ التحميل…
+        {UI_FORM.loading}
       </p>
     );
   }
   return p.empty ? <p class="status">{p.empty}</p> : null;
+}
+
+/**
+ * A translated text whose `{name}` placeholders are markup (a <bdi>, a <code>, a number in a
+ * pill), so the words can move per language while the elements keep their semantics. O(n).
+ */
+export function Fill(p: { text: string; vars: Readonly<Record<string, ComponentChildren>> }) {
+  const parts = p.text.split(/\{(\w+)\}/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>{i % 2 === 1 ? (p.vars[part] ?? `{${part}}`) : part}</Fragment>
+      ))}
+    </>
+  );
 }

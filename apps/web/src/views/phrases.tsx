@@ -1,6 +1,8 @@
 import type { PhraseHit, PhraseList } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { PHRASES as T } from '../i18n/phrases.ts';
 import { errorText } from '../lib/auth.ts';
+import { fill } from '../lib/i18n.ts';
 import { COPY_TEXT, copyText, countText, loadPhrases, SEARCH_DELAY_MS } from '../lib/phrases.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
 import { unitNumber } from '../lib/units.ts';
@@ -22,7 +24,7 @@ function Row({ hit, unit, onCopy }: RowProps) {
         <button
           type="button"
           class="say"
-          aria-label={`استمع: ${hit.en}`}
+          aria-label={fill(T.listen, { text: hit.en })}
           onClick={() => speak(window, hit.en)}
         >
           <span aria-hidden="true">▶</span>
@@ -38,10 +40,10 @@ function Row({ hit, unit, onCopy }: RowProps) {
       <button
         type="button"
         class="btn ghost ph-copy"
-        aria-label={`نسخ: ${hit.en}`}
+        aria-label={fill(T.copyLabel, { text: hit.en })}
         onClick={() => onCopy(hit.en)}
       >
-        نسخ
+        {T.copy}
       </button>
     </li>
   );
@@ -90,27 +92,27 @@ function Filters({ query, units, onChange }: FiltersProps) {
   return (
     <div class="ph-filters">
       <div class="field">
-        <label for="ph-q">بحث في العبارات</label>
+        <label for="ph-q">{T.search}</label>
         <input
           id="ph-q"
           class="input"
           type="search"
           dir="auto"
           autocomplete="off"
-          placeholder="مثال: fee أو بطاقة أو transfer"
+          placeholder={T.placeholder}
           value={query.q}
           onInput={(e) => onChange({ ...query, q: e.currentTarget.value })}
         />
       </div>
       <div class="field">
-        <label for="ph-unit">الوحدة</label>
+        <label for="ph-unit">{T.unit}</label>
         <select
           id="ph-unit"
           class="input"
           value={query.unit}
           onChange={(e) => onChange({ ...query, unit: e.currentTarget.value })}
         >
-          <option value="">كل الوحدات</option>
+          <option value="">{T.allUnits}</option>
           {units.map((u, i) => (
             <option key={u.id} value={u.id}>
               {unitNumber(i + 1)}. {u.title_en}
@@ -132,9 +134,7 @@ export function Phrases() {
 
   return (
     <>
-      <p class="lede">
-        عبارات جاهزة لكل موقف للرجوع إليها أثناء العمل. ابحث بالعربية أو بالإنجليزية، أو اختر وحدة.
-      </p>
+      <p class="lede">{T.lede}</p>
       <Filters query={query} units={data?.units ?? []} onChange={setQuery} />
       {error && (
         <div class="card">
@@ -142,18 +142,18 @@ export function Phrases() {
             {error}
           </p>
           <button type="button" class="btn" onClick={retry}>
-            إعادة المحاولة
+            {T.retry}
           </button>
         </div>
       )}
       <p class="note ph-count" role="status" aria-live="polite">
-        {data && !busy ? countText(data.phrases.length) : 'جارٍ البحث…'}
+        {data && !busy ? countText(data.phrases.length) : T.searching}
       </p>
       <p class="msg ok" role="status">
         {copied}
       </p>
       {data && (
-        <section class="card" aria-label="نتائج البحث" aria-busy={busy}>
+        <section class="card" aria-label={T.results} aria-busy={busy}>
           <ul class="un-phrases">
             {data.phrases.map((hit) => (
               <Row

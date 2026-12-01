@@ -1,5 +1,6 @@
 import type { Certificate } from '@beh/shared';
 import { useEffect, useState } from 'preact/hooks';
+import { FINAL_UI } from '../i18n/final.ts';
 import { finalErrorText, formatDate, loadCertificate } from '../lib/final.ts';
 import { DownloadButton } from '../ui/download-button.tsx';
 
@@ -7,11 +8,11 @@ function Facts({ c, url }: { c: Certificate; url: string }) {
   return (
     <dl class="fx-facts">
       <div>
-        <dt>الاسم</dt>
+        <dt>{FINAL_UI.name}</dt>
         <dd>{c.holderName}</dd>
       </div>
       <div>
-        <dt>البرنامج</dt>
+        <dt>{FINAL_UI.program}</dt>
         <dd>
           {c.programAr}
           <br />
@@ -21,11 +22,11 @@ function Facts({ c, url }: { c: Certificate; url: string }) {
         </dd>
       </div>
       <div>
-        <dt>المستوى عند الإتمام</dt>
+        <dt>{FINAL_UI.level}</dt>
         <dd class="en">{c.level}</dd>
       </div>
       <div>
-        <dt>الرقم التسلسلي</dt>
+        <dt>{FINAL_UI.serial}</dt>
         <dd>
           <bdi class="en" dir="ltr">
             {c.serial}
@@ -33,11 +34,11 @@ function Facts({ c, url }: { c: Certificate; url: string }) {
         </dd>
       </div>
       <div>
-        <dt>تاريخ الإصدار</dt>
+        <dt>{FINAL_UI.issued}</dt>
         <dd>{formatDate(c.issuedAt)}</dd>
       </div>
       <div>
-        <dt>رابط التحقق</dt>
+        <dt>{FINAL_UI.verifyLink}</dt>
         <dd>
           <a class="en fx-link" dir="ltr" href={url} target="_blank" rel="noopener noreferrer">
             {url}
@@ -61,34 +62,32 @@ export function CertificateCard() {
   if (error) {
     return (
       <p class="status error" role="alert">
-        تعذّر تحميل الشهادة. {error}
+        {FINAL_UI.certFailed} {error}
       </p>
     );
   }
   if (!c) {
     return (
       <p class="status" role="status">
-        جارٍ تحميل الشهادة…
+        {FINAL_UI.certLoading}
       </p>
     );
   }
   const url = `${location.origin}${c.verifyPath}`;
   return (
     <section class="card hl fx-cert" aria-labelledby="fx-cert-title">
-      <h3 id="fx-cert-title">شهادة إتمام البرنامج</h3>
+      <h3 id="fx-cert-title">{FINAL_UI.certTitle}</h3>
       {c.revoked && (
         <p class="msg err" role="status">
-          ألغى مسؤول التدريب هذه الشهادة.
+          {FINAL_UI.certRevoked}
         </p>
       )}
       <Facts c={c} url={url} />
-      <p class="note">
-        يمكن لأي جهة التحقق من الشهادة عبر الرابط أعلاه، أو بمسح رمز QR المطبوع على ملف PDF.
-      </p>
+      <p class="note">{FINAL_UI.certNote}</p>
       {!c.revoked && (
         <DownloadButton
           path="/learn/certificate.pdf"
-          label="تنزيل الشهادة (PDF)"
+          label={FINAL_UI.download}
           fallbackName={`certificate-${c.serial}.pdf`}
         />
       )}

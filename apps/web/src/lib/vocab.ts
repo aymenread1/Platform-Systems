@@ -7,6 +7,7 @@ import {
 } from '@beh/shared';
 import { call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { messages } from './i18n.ts';
 
 /** GET /learn/vocab: every term with the trainee's box and the card to show next. */
 export const loadVocab = (fetchImpl?: FetchLike): Promise<Outcome<VocabView>> =>
@@ -25,8 +26,20 @@ export const rateTerm = (
     fetchImpl,
   );
 
-/** What each box means to the trainee (0 new or to review … 3 mastered). */
-export const BOX_LABELS = ['للمراجعة', 'قيد التعلم', 'جيدة', 'متقنة'] as const;
+const BOX = messages(
+  { b0: 'للمراجعة', b1: 'قيد التعلم', b2: 'جيدة', b3: 'متقنة' },
+  { b0: 'To review', b1: 'Learning', b2: 'Good', b3: 'Mastered' },
+);
+const BOX_KEYS = ['b0', 'b1', 'b2', 'b3'] as const;
+
+/**
+ * What each box means to the trainee (0 new or to review … 3 mastered). Each item is a getter,
+ * so the array reads in the current language like a `messages` record.
+ */
+export const BOX_LABELS = Object.defineProperties(
+  [] as string[],
+  Object.fromEntries(BOX_KEYS.map((key, i) => [i, { enumerable: true, get: () => BOX[key] }])),
+) as unknown as readonly [string, string, string, string];
 
 /** Cards per box 0–3. O(n). */
 export function boxCounts(cards: readonly VocabCard[]): [number, number, number, number] {

@@ -10,6 +10,10 @@ body {
   line-height: 1.65;
   margin: 0;
 }
+/* FR-25: the English interface reads in the Latin face. */
+html[lang="en"] body {
+  font-family: var(--en);
+}
 .en {
   font-family: var(--en);
   direction: ltr;

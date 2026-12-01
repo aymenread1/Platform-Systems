@@ -18,6 +18,7 @@ import {
 } from '@beh/shared';
 import { call, type FetchLike, request } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { fill, messages } from './i18n.ts';
 
 // FR-04 / FR-05 / FR-06 clients. Every answer is validated with the shared schema; the server
 // re-checks role, bank and every rule (the UI only helps).
@@ -101,16 +102,20 @@ export const setUserActive = (id: string, active: boolean, f?: FetchLike): Promi
     f,
   );
 
-export const ROLE_TEXT: Readonly<Record<BankRole, string>> = {
-  trainee: 'متدرّب',
-  manager: 'مدير فرع',
-  bank_admin: 'مسؤول البنك',
-};
+export const ROLE_TEXT = messages(
+  { trainee: 'متدرّب', manager: 'مدير فرع', bank_admin: 'مسؤول البنك' },
+  { trainee: 'Trainee', manager: 'Branch manager', bank_admin: 'Bank admin' },
+) satisfies Readonly<Record<BankRole, string>>;
+
+const TEXT = messages(
+  { none: 'لا نتائج', page: '{from}–{to} من {total}', seats: '{used} / {limit} مقعدًا مستخدمًا' },
+  { none: 'No results', page: '{from}–{to} of {total}', seats: '{used} / {limit} seats used' },
+);
 
 /** «41–60 من 75» for the page at `offset`; «لا نتائج» when empty. O(1). */
 export function pageText(offset: number, shown: number, total: number): string {
-  if (total === 0 || shown === 0) return 'لا نتائج';
-  return `${offset + 1}–${offset + shown} من ${total}`;
+  if (total === 0 || shown === 0) return TEXT.none;
+  return fill(TEXT.page, { from: offset + 1, to: offset + shown, total });
 }
 
 /** Whether there is a page before / after the one at `offset`. O(1). */
@@ -121,5 +126,5 @@ export const pages = (offset: number, shown: number, total: number) => ({
 
 /** «3 / 5 مقاعد مستخدمة» and whether the bank is full. O(1). */
 export function seatText(used: number, limit: number): { text: string; full: boolean } {
-  return { text: `${used} / ${limit} مقعدًا مستخدمًا`, full: used >= limit };
+  return { text: fill(TEXT.seats, { used, limit }), full: used >= limit };
 }

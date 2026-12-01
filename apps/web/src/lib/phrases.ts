@@ -1,6 +1,7 @@
 import { type PhraseList, phraseListSchema } from '@beh/shared';
 import { call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { fill, messages } from './i18n.ts';
 
 /** Pause after the last keystroke before the search is sent. */
 export const SEARCH_DELAY_MS = 250;
@@ -18,12 +19,29 @@ export function loadPhrases(
   return call(`/learn/phrases${query ? `?${query}` : ''}`, phraseListSchema, {}, fetchImpl);
 }
 
-/** The result count in Arabic with its grammatical number: 0, 1, 2, 3–10, 11+. O(1). */
+const COUNT = messages(
+  {
+    none: 'لا توجد عبارات مطابقة',
+    one: 'عبارة واحدة',
+    two: 'عبارتان',
+    few: '{n} عبارات',
+    many: '{n} عبارة',
+  },
+  {
+    none: 'No matching phrases',
+    one: '1 phrase',
+    two: '2 phrases',
+    few: '{n} phrases',
+    many: '{n} phrases',
+  },
+);
+
+/** The result count with its grammatical number (Arabic: 0, 1, 2, 3–10, 11+). O(1). */
 export function countText(n: number): string {
-  if (n === 0) return 'لا توجد عبارات مطابقة';
-  if (n === 1) return 'عبارة واحدة';
-  if (n === 2) return 'عبارتان';
-  return n <= 10 ? `${n} عبارات` : `${n} عبارة`;
+  if (n === 0) return COUNT.none;
+  if (n === 1) return COUNT.one;
+  if (n === 2) return COUNT.two;
+  return fill(n <= 10 ? COUNT.few : COUNT.many, { n });
 }
 
 export type CopyOutcome = 'copied' | 'unavailable' | 'failed';
@@ -47,8 +65,16 @@ export async function copyText(nav: ClipboardHost, text: string): Promise<CopyOu
   }
 }
 
-export const COPY_TEXT: Readonly<Record<CopyOutcome, string>> = {
-  copied: 'تم نسخ العبارة.',
-  unavailable: 'النسخ غير متاح في هذا المتصفح. حدّد العبارة وانسخها يدويًا.',
-  failed: 'تعذّر النسخ. حدّد العبارة وانسخها يدويًا.',
-};
+export const COPY_TEXT = messages(
+  {
+    copied: 'تم نسخ العبارة.',
+    unavailable: 'النسخ غير متاح في هذا المتصفح. حدّد العبارة وانسخها يدويًا.',
+    failed: 'تعذّر النسخ. حدّد العبارة وانسخها يدويًا.',
+  } satisfies Record<CopyOutcome, string>,
+  {
+    copied: 'Phrase copied.',
+    unavailable:
+      'Copying is not available in this browser. Select the phrase and copy it manually.',
+    failed: 'Could not copy. Select the phrase and copy it manually.',
+  },
+);

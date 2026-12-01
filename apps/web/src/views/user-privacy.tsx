@@ -1,5 +1,6 @@
 import type { User } from '@beh/shared';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { USER_PRIVACY as T } from '../i18n/user-privacy.ts';
 import {
   confirmMatches,
   eraseErrorText,
@@ -7,6 +8,7 @@ import {
   exportName,
   exportPath,
 } from '../lib/data-requests.ts';
+import { fill } from '../lib/i18n.ts';
 import { DownloadButton } from '../ui/download-button.tsx';
 
 interface EraseProps {
@@ -32,30 +34,28 @@ function EraseDialog(p: EraseProps) {
   const send = async (e: Event) => {
     e.preventDefault();
     if (busy) return;
-    if (!ok) return setError('اكتب البريد الإلكتروني للمتدرّب كما هو تمامًا للتأكيد.');
+    if (!ok) return setError(T.typeEmail);
     setBusy(true);
     const res = await eraseUser(p.user.id, typed);
     setBusy(false);
-    if (res.ok) return p.onErased(`حُذفت بيانات ${p.user.fullName} وأُخفيت هويته نهائيًا.`);
+    if (res.ok) return p.onErased(fill(T.erased, { name: p.user.fullName }));
     if (res.error.kind !== 'unauthorized') setError(eraseErrorText(res.error));
   };
   return (
     <dialog ref={ref} class="card erase" aria-labelledby={`${id}-t`} onClose={p.onClose}>
       <form onSubmit={(e) => void send(e)} noValidate>
-        <h3 id={`${id}-t`}>حذف بيانات {p.user.fullName} وإخفاء هويته</h3>
-        <p class="msg err">هذا الإجراء نهائي ولا يمكن التراجع عنه.</p>
+        <h3 id={`${id}-t`}>{fill(T.title, { name: p.user.fullName })}</h3>
+        <p class="msg err">{T.final}</p>
         <ul>
-          <li>
-            يُستبدل الاسم والبريد ويُحذف الرقم الوظيفي، ويُعطَّل الحساب وتنتهي جلساته، ويتحرر مقعده.
-          </li>
-          <li>تُحذف بطاقات المفردات والمحاولات غير المكتملة وإقرار الخصوصية ورموز الدخول.</li>
-          <li>تبقى نتائج الاختبارات في الأرقام الإجمالية دون ما يدل على صاحبها.</li>
-          <li>تبقى الشهادة الصادرة (إن وُجدت) باسمه الأصلي، وتبقى صفحة التحقق منها تعمل.</li>
-          <li>إن طلب المتدرّب نسخة من بياناته فصدّرها قبل الحذف.</li>
+          <li>{T.effect1}</li>
+          <li>{T.effect2}</li>
+          <li>{T.effect3}</li>
+          <li>{T.effect4}</li>
+          <li>{T.effect5}</li>
         </ul>
         <div class="field">
           <label for={id}>
-            للتأكيد اكتب البريد الإلكتروني للمتدرّب:{' '}
+            {T.confirmLabel}{' '}
             <bdi class="en" dir="ltr">
               {p.user.email}
             </bdi>
@@ -78,10 +78,10 @@ function EraseDialog(p: EraseProps) {
         </p>
         <div class="row">
           <button type="submit" class="btn danger" aria-disabled={!ok || busy} aria-busy={busy}>
-            حذف نهائي
+            {T.eraseNow}
           </button>
           <button type="button" class="btn ghost" onClick={() => ref.current?.close()}>
-            إلغاء
+            {T.cancel}
           </button>
         </div>
       </form>
@@ -97,9 +97,9 @@ export function UserPrivacy(p: { user: User; onErased: (text: string) => void })
     <>
       <DownloadButton
         path={exportPath(u.id)}
-        label="تصدير البيانات"
+        label={T.exportLabel}
         fallbackName={exportName(u.id)}
-        ariaLabel={`تصدير بيانات ${u.fullName}`}
+        ariaLabel={fill(T.exportAria, { name: u.fullName })}
         ghost
       />
       {u.role === 'trainee' && (
@@ -107,10 +107,10 @@ export function UserPrivacy(p: { user: User; onErased: (text: string) => void })
           type="button"
           class="btn ghost danger"
           aria-haspopup="dialog"
-          aria-label={`حذف بيانات ${u.fullName} وإخفاء هويته`}
+          aria-label={fill(T.title, { name: u.fullName })}
           onClick={() => setOpen(true)}
         >
-          حذف/إخفاء الهوية
+          {T.erase}
         </button>
       )}
       {open && (

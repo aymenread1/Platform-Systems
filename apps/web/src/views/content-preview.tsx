@@ -1,4 +1,6 @@
+import { PREVIEW as T } from '../i18n/content.ts';
 import type { ContentDetail } from '../lib/content.ts';
+import { fill } from '../lib/i18n.ts';
 
 // T-23 / FR-21: the learner's view of one saved version, from the server's toPublic projection
 // (no correct answer, weight, grade or feedback ever reaches this pane).
@@ -27,7 +29,7 @@ function Body({ d }: { d: ContentDetail }) {
     case 'final_q':
       return (
         <>
-          {s(p.listen) && <p class="muted">يتضمن السؤال مقطع استماع.</p>}
+          {s(p.listen) && <p class="muted">{T.hasListening}</p>}
           <p class="en ce-pv-q" lang="en" dir="ltr">
             {s(p.text)}
           </p>
@@ -49,7 +51,9 @@ function Body({ d }: { d: ContentDetail }) {
           <p class="en ce-pv-q" lang="en" dir="ltr">
             {s(p.en)}
           </p>
-          <p>{s(p.ar)}</p>
+          <p lang="ar" dir="rtl">
+            {s(p.ar)}
+          </p>
         </>
       );
     case 'term':
@@ -58,18 +62,26 @@ function Body({ d }: { d: ContentDetail }) {
           <p class="en ce-pv-q" lang="en" dir="ltr">
             {s(p.term)} — {s(p.definition)}
           </p>
-          <p>{s(p.ar)}</p>
+          <p lang="ar" dir="rtl">
+            {s(p.ar)}
+          </p>
         </>
       );
     default:
       return (
         <>
-          <p class="ce-pv-q">{s(p.title_ar)}</p>
+          <p class="ce-pv-q" lang="ar" dir="rtl">
+            {s(p.title_ar)}
+          </p>
           <p class="en muted" lang="en" dir="ltr">
             {s(p.title_en)}
             {s(p.level) && ` · ${s(p.level)}`}
           </p>
-          {s(p.objectives_ar) && <p>{s(p.objectives_ar)}</p>}
+          {s(p.objectives_ar) && (
+            <p lang="ar" dir="rtl">
+              {s(p.objectives_ar)}
+            </p>
+          )}
         </>
       );
   }
@@ -79,13 +91,9 @@ function Body({ d }: { d: ContentDetail }) {
 export function ContentPreview({ d, dirty }: { d: ContentDetail; dirty: boolean }) {
   return (
     <section class="card ce-preview" aria-labelledby="ce-pv-h">
-      <h3 id="ce-pv-h">معاينة كما يراها المتدرّب (النسخة {d.version})</h3>
-      {dirty && <p class="msg warn">لديك تعديلات غير محفوظة. احفظ المسودة لتحديث المعاينة.</p>}
-      {d.preview ? (
-        <Body d={d} />
-      ) : (
-        <p class="msg err">لا تستوفي هذه النسخة قواعد المحتوى، فلا معاينة لها.</p>
-      )}
+      <h3 id="ce-pv-h">{fill(T.title, { v: d.version })}</h3>
+      {dirty && <p class="msg warn">{T.unsaved}</p>}
+      {d.preview ? <Body d={d} /> : <p class="msg err">{T.invalid}</p>}
     </section>
   );
 }

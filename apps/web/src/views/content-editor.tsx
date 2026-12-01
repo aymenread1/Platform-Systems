@@ -1,5 +1,6 @@
 import { CONTENT_PARENT, type ContentKind } from '@beh/shared';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { CONTENT, EDITOR as T } from '../i18n/content.ts';
 import type { Outcome } from '../lib/auth.ts';
 import {
   archiveContent,
@@ -16,6 +17,7 @@ import {
 } from '../lib/content.ts';
 import { type Draft, emptyDraft, toBody, toDraft } from '../lib/content-form.ts';
 import type { FieldErrors } from '../lib/form.ts';
+import { fill } from '../lib/i18n.ts';
 import { ErrorSummary, SelectField } from '../ui/form.tsx';
 import { ContentFields } from './content-fields.tsx';
 import { ContentPreview } from './content-preview.tsx';
@@ -32,23 +34,18 @@ export interface EditorProps {
 }
 
 type Confirmable = 'publish' | 'archive' | 'delete';
-const CONFIRM_TEXT: Readonly<Record<Confirmable, [string, string]>> = {
-  publish: [
-    'يصبح هذا الإصدار ما يراه المتدرّبون، وتبقى المحاولات السابقة على نسختها.',
-    'تأكيد النشر',
-  ],
-  archive: [
-    'يختفي العنصر (وعناصره الفرعية) عن المتدرّبين، وتبقى المحاولات السابقة كما هي.',
-    'تأكيد الأرشفة',
-  ],
-  delete: ['تُحذف هذه المسودة نهائيًا.', 'تأكيد حذف المسودة'],
-};
+/** [explanation, confirm label] of an action, in the current language (read on render). */
+function confirmText(what: Confirmable): [string, string] {
+  if (what === 'publish') return [T.publishText, T.publishLabel];
+  if (what === 'archive') return [T.archiveText, T.archiveLabel];
+  return [T.deleteText, T.deleteLabel];
+}
 
 /** Inline confirmation of an irreversible action; its confirm button takes focus. */
 function Confirm(p: { what: Confirmable; busy: boolean; onYes: () => void; onNo: () => void }) {
   const yes = useRef<HTMLButtonElement>(null);
   useEffect(() => yes.current?.focus(), []);
-  const [text, label] = CONFIRM_TEXT[p.what];
+  const [text, label] = confirmText(p.what);
   return (
     <fieldset class="msg warn ce-confirm">
       <legend>{label}</legend>
@@ -58,7 +55,7 @@ function Confirm(p: { what: Confirmable; busy: boolean; onYes: () => void; onNo:
           {label}
         </button>
         <button type="button" class="btn ghost" onClick={p.onNo}>
-          إلغاء
+          {T.cancel}
         </button>
       </div>
     </fieldset>
@@ -120,11 +117,15 @@ function Versions(p: { d: ContentDetail; onPick: (v: number) => void }) {
   return (
     <SelectField
       id="ce-version"
-      label="النسخة المعروضة في المعاينة"
+      label={T.versionShown}
       value={String(p.d.version)}
       onChange={(v) => p.onPick(Number(v))}
       options={p.d.versions.map(
-        (v) => [String(v.version), `النسخة ${v.version} · ${STATUS_TEXT[v.status]}`] as const,
+        (v) =>
+          [
+            String(v.version),
+            fill(T.versionOption, { v: v.version, status: STATUS_TEXT[v.status] }),
+          ] as const,
       )}
     />
   );
@@ -151,13 +152,13 @@ function useActions(p: EditorProps, e: Editor, parent: string) {
     const d = e.detail as ContentDetail;
     if (what === 'delete') {
       const ok = await e.run(() => deleteDraft(p.kind, d.id));
-      if (ok !== null) p.onDone(`حُذفت مسودة النسخة ${d.version}.`);
+      if (ok !== null) p.onDone(fill(T.deleted, { v: d.version }));
       return;
     }
     const out = await e.run(() =>
       what === 'publish' ? publishContent(d.id, d.version) : archiveContent(p.kind, d.id),
     );
-    if (out) p.onDone(what === 'publish' ? `نُشرت النسخة ${out.version}.` : 'أُرشف العنصر.');
+    if (out) p.onDone(what === 'publish' ? fill(T.published, { v: out.version }) : T.archived);
   };
   const pick = async (v: number) => {
     const out = await e.run(() => getContent(p.kind, (e.detail as ContentDetail).id, v));
@@ -180,16 +181,16 @@ function Side(p: { e: Editor; act: (w: Confirmable) => Promise<void>; pick: (v: 
         {canPublish && (
           <>
             <button type="button" class="btn" onClick={() => setConfirm('publish')}>
-              نشر النسخة {latest.version}
+              {fill(T.publish, { v: latest.version })}
             </button>
             <button type="button" class="btn ghost" onClick={() => setConfirm('delete')}>
-              حذف المسودة
+              {T.deleteDraft}
             </button>
           </>
         )}
         {latest?.status !== 'archived' && (
           <button type="button" class="btn ghost" onClick={() => setConfirm('archive')}>
-            أرشفة
+            {T.archive}
           </button>
         )}
       </div>
@@ -214,12 +215,12 @@ export function ContentEditor(p: EditorProps) {
   return (
     <div class="ce-editor">
       <form class="card admin-form" onSubmit={save} noValidate>
-        <h3>{e.detail ? `تحرير: ${KIND_TEXT[p.kind]}` : `إضافة إلى ${KIND_TEXT[p.kind]}`}</h3>
+        <h3>{fill(e.detail ? T.editTitle : T.addTitle, { kind: KIND_TEXT[p.kind] })}</h3>
         <ErrorSummary errors={e.errors} message={e.message} prefix="ce" seq={e.seq} />
         {!e.detail && CONTENT_PARENT[p.kind] && (
           <SelectField
             id="ce-parent"
-            label={CONTENT_PARENT[p.kind] === 'unit' ? 'الوحدة' : 'الموقف'}
+            label={CONTENT_PARENT[p.kind] === 'unit' ? CONTENT.unit : CONTENT.scenario}
             value={parent}
             onChange={setParent}
             options={p.parents}
@@ -228,10 +229,10 @@ export function ContentEditor(p: EditorProps) {
         <ContentFields kind={p.kind} d={e.draft} errors={e.errors} set={e.setDraft} />
         <div class="row">
           <button type="submit" class="btn" aria-disabled={e.busy}>
-            {published ? 'حفظ كنسخة جديدة (مسودة)' : 'حفظ المسودة'}
+            {published ? T.saveNewVersion : T.saveDraft}
           </button>
           <button type="button" class="btn ghost" onClick={() => p.onDone('')}>
-            إغلاق
+            {T.close}
           </button>
         </div>
       </form>

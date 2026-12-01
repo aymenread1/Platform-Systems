@@ -1,6 +1,8 @@
 import type { QuizPublicQuestion, QuizResult, UnitDetail } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { UNITS as T } from '../i18n/units.ts';
 import { errorText } from '../lib/auth.ts';
+import { DIR, fill, getLocale } from '../lib/i18n.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
 import {
   type Answers,
@@ -24,7 +26,7 @@ function Phrases({ unit }: { unit: UnitDetail }) {
   const speech = canSpeak(window);
   return (
     <section class="card" aria-labelledby="un-phrases">
-      <h3 id="un-phrases">عبارات أساسية</h3>
+      <h3 id="un-phrases">{T.keyPhrases}</h3>
       <ul class="un-phrases">
         {unit.phrases.map((p) => (
           <li key={p.id} class="phrase">
@@ -32,7 +34,7 @@ function Phrases({ unit }: { unit: UnitDetail }) {
               <button
                 type="button"
                 class="say"
-                aria-label={`استمع: ${p.en}`}
+                aria-label={fill(T.listen, { text: p.en })}
                 onClick={() => speak(window, p.en)}
               >
                 <span aria-hidden="true">▶</span>
@@ -51,7 +53,15 @@ function Phrases({ unit }: { unit: UnitDetail }) {
   );
 }
 
-const MARK_TEXT = { right: ' ✓ الإجابة الصحيحة', wrong: ' ✗ إجابتك', none: '' } as const;
+/** The note after a graded option, in the interface language (inside an English button). */
+function MarkNote({ mark }: { mark: 'right' | 'wrong' }) {
+  const locale = getLocale();
+  return (
+    <span class="un-mark" lang={locale} dir={DIR[locale]}>
+      {mark === 'right' ? T.markRight : T.markWrong}
+    </span>
+  );
+}
 
 interface QuestionProps {
   q: QuizPublicQuestion;
@@ -80,11 +90,7 @@ function Question({ q, index, chosen, correction, onPick }: QuestionProps) {
             onClick={() => onPick(j)}
           >
             {o}
-            {mark !== 'none' && (
-              <span class="un-mark" lang="ar" dir="rtl">
-                {MARK_TEXT[mark]}
-              </span>
-            )}
+            {mark !== 'none' && <MarkNote mark={mark} />}
           </button>
         );
       })}
@@ -102,7 +108,7 @@ function Feedback({ result, onRetry }: { result: QuizResult; onRetry: () => void
       </p>
       {!result.passed && (
         <button type="button" class="btn ghost" onClick={onRetry}>
-          أعد المحاولة
+          {T.tryAgain}
         </button>
       )}
     </div>
@@ -136,7 +142,7 @@ function Quiz({ unit, reload }: { unit: UnitDetail; reload: (notice: string) => 
     setResult(null);
   };
 
-  if (qs.length === 0) return <p class="note">لا يوجد اختبار منشور لهذه الوحدة حاليًا.</p>;
+  if (qs.length === 0) return <p class="note">{T.noQuiz}</p>;
   return (
     <>
       {qs.map((q, i) => (
@@ -163,7 +169,7 @@ function Quiz({ unit, reload }: { unit: UnitDetail; reload: (notice: string) => 
             disabled={!payload}
             onClick={submit}
           >
-            {sending ? 'جارٍ الإرسال…' : 'إرسال الإجابات'}
+            {sending ? T.sending : T.send}
           </button>
         </>
       )}
@@ -178,13 +184,13 @@ function Unit({ unit, notice, reload }: { unit: UnitDetail; notice: string; relo
     <>
       <h3 ref={heading} tabIndex={-1} class="un-title">
         <span class="en un-num">{unitNumber(unit.position)}</span> {unit.title_ar}
-        {unit.completed && <span class="pill p-good">مكتملة</span>}
+        {unit.completed && <span class="pill p-good">{T.completed}</span>}
       </h3>
       <p class="lede en un-sub" lang="en">
         {unit.title_en}
       </p>
       <p class="un-obj">
-        <strong>الأهداف:</strong> {unit.objectives_ar}
+        <strong>{T.objectives}</strong> {unit.objectives_ar}
       </p>
       {notice && (
         <p class="status" role="status">
@@ -194,7 +200,7 @@ function Unit({ unit, notice, reload }: { unit: UnitDetail; notice: string; relo
       <div class="un-cols">
         <Phrases unit={unit} />
         <section class="card" aria-labelledby="un-quiz">
-          <h3 id="un-quiz">اختبار قصير</h3>
+          <h3 id="un-quiz">{T.quiz}</h3>
           <Quiz key={`${unit.id}:${notice}`} unit={unit} reload={reload} />
         </section>
       </div>
@@ -222,11 +228,11 @@ export function UnitView({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <>
       <button type="button" class="btn ghost" onClick={onClose}>
-        <span aria-hidden="true">→</span> كل الوحدات
+        <span aria-hidden="true">{T.backArrow}</span> {T.allUnits}
       </button>
       {state.phase === 'loading' && (
         <p class="status" role="status" aria-live="polite">
-          جارٍ تحميل الوحدة…
+          {T.loadingUnit}
         </p>
       )}
       {state.phase === 'error' && (

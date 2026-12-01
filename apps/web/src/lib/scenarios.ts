@@ -18,6 +18,7 @@ import {
 } from '@beh/shared';
 import { type ApiError, call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { messages } from './i18n.ts';
 
 const base = (id: string) => `/learn/scenarios/${encodeURIComponent(id)}`;
 
@@ -94,10 +95,50 @@ export function submitBody(play: Play): ScenarioSubmit | null {
   return { idemKey: play.idemKey, runId: play.run.runId };
 }
 
+const SIM = messages(
+  {
+    good: 'ممتاز',
+    fair: 'مقبول',
+    poor: 'يحتاج تحسين',
+    verdictHigh: 'أداء ممتاز على الكاونتر.',
+    verdictMid: 'أداء جيد؛ راجع الردود المقبولة لتصبح ممتازة.',
+    verdictLow: 'أعد المحاولة بعد مراجعة عبارات الوحدة المرتبطة.',
+    stale: 'تم تحديث هذا الموقف. ابدأه من جديد.',
+    runClosed: 'انتهت هذه المحاولة أو بدأت محاولة أحدث. ابدأ الموقف من جديد.',
+    conflict: 'تعذّر حفظ الموقف. ابدأه من جديد.',
+    notFound: 'لم يعد هذا الموقف متاحًا.',
+    invalid: 'الاختيار غير صالح. ابدأ الموقف من جديد.',
+    network: 'تعذّر الاتصال بالخادم. اختياراتك محفوظة، أعد المحاولة.',
+    other: 'حدث خطأ غير متوقع. أعد المحاولة بعد قليل.',
+  },
+  {
+    good: 'Excellent',
+    fair: 'Acceptable',
+    poor: 'Needs improvement',
+    verdictHigh: 'Excellent performance at the counter.',
+    verdictMid: 'Good performance; review the acceptable replies to make them excellent.',
+    verdictLow: 'Try again after reviewing the phrases of the related unit.',
+    stale: 'This scenario has been updated. Start it again.',
+    runClosed: 'This attempt has ended or a newer one has started. Start the scenario again.',
+    conflict: 'The scenario could not be saved. Start it again.',
+    notFound: 'This scenario is no longer available.',
+    invalid: 'Invalid choice. Start the scenario again.',
+    network: 'Could not reach the server. Your choices are saved; try again.',
+    other: 'Something went wrong. Try again shortly.',
+  },
+);
+
+/** Grade labels, read in the current language on each access. */
 export const GRADE_TEXT: Readonly<Record<Grade, string>> = {
-  2: 'ممتاز',
-  1: 'مقبول',
-  0: 'يحتاج تحسين',
+  get 2() {
+    return SIM.good;
+  },
+  get 1() {
+    return SIM.fair;
+  },
+  get 0() {
+    return SIM.poor;
+  },
 };
 export const GRADE_CLASS: Readonly<Record<Grade, string>> = {
   2: 'p-good',
@@ -107,32 +148,25 @@ export const GRADE_CLASS: Readonly<Record<Grade, string>> = {
 
 /** The line under the score (the prototype's thresholds). */
 export function verdict(percent: number): string {
-  if (percent >= 85) return 'أداء ممتاز على الكاونتر.';
-  if (percent >= 60) return 'أداء جيد؛ راجع الردود المقبولة لتصبح ممتازة.';
-  return 'أعد المحاولة بعد مراجعة عبارات الوحدة المرتبطة.';
+  if (percent >= 85) return SIM.verdictHigh;
+  if (percent >= 60) return SIM.verdictMid;
+  return SIM.verdictLow;
 }
 
 /** What to tell the trainee after a failed check or submission, and whether to reload. */
 export function simError(error: ApiError): { text: string; reload: boolean } {
   switch (error.kind) {
     case 'conflict':
-      if (error.type === SCENARIO_STALE) {
-        return { text: 'تم تحديث هذا الموقف. ابدأه من جديد.', reload: true };
-      }
-      if (error.type === SCENARIO_RUN_CLOSED) {
-        return {
-          text: 'انتهت هذه المحاولة أو بدأت محاولة أحدث. ابدأ الموقف من جديد.',
-          reload: true,
-        };
-      }
-      return { text: 'تعذّر حفظ الموقف. ابدأه من جديد.', reload: true };
+      if (error.type === SCENARIO_STALE) return { text: SIM.stale, reload: true };
+      if (error.type === SCENARIO_RUN_CLOSED) return { text: SIM.runClosed, reload: true };
+      return { text: SIM.conflict, reload: true };
     case 'notFound':
-      return { text: 'لم يعد هذا الموقف متاحًا.', reload: true };
+      return { text: SIM.notFound, reload: true };
     case 'invalid':
-      return { text: 'الاختيار غير صالح. ابدأ الموقف من جديد.', reload: true };
+      return { text: SIM.invalid, reload: true };
     case 'network':
-      return { text: 'تعذّر الاتصال بالخادم. اختياراتك محفوظة، أعد المحاولة.', reload: false };
+      return { text: SIM.network, reload: false };
     default:
-      return { text: 'حدث خطأ غير متوقع. أعد المحاولة بعد قليل.', reload: false };
+      return { text: SIM.other, reload: false };
   }
 }

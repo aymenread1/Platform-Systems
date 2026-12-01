@@ -1,6 +1,17 @@
+import { importTemplate } from '@beh/shared';
 import { useState } from 'preact/hooks';
 import { fetchMe } from '../lib/auth.ts';
 import { precheck, type UploadOutcome, uploadOutcome } from '../lib/imports.ts';
+
+/** Saves the CSV template (UTF-8 with BOM, so Excel shows Arabic correctly). */
+export function downloadTemplate() {
+  const url = URL.createObjectURL(new Blob([importTemplate()], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'users-template.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /**
  * FR-07 upload with progress. fetch() cannot report upload progress, so this one call uses

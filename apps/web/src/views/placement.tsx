@@ -5,7 +5,9 @@ import type {
   PlacementView,
 } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { PLACEMENT as T } from '../i18n/placement.ts';
 import { errorText } from '../lib/auth.ts';
+import { fill } from '../lib/i18n.ts';
 import {
   answeredCount,
   back,
@@ -57,12 +59,9 @@ function StatusCard({ status, count, onStart }: StatusProps) {
   if (!official || !latest) {
     return (
       <div class="card">
-        <p class="lede">
-          اختبار قصير من {count} سؤالًا يقدّر مستواك وفق الإطار الأوروبي (CEFR). النتيجة تقديرية؛
-          يؤكدها المدرب في أول جلسة.
-        </p>
+        <p class="lede">{fill(T.intro, { count })}</p>
         <button type="button" class="btn" onClick={onStart}>
-          ابدأ الاختبار
+          {T.start}
         </button>
       </div>
     );
@@ -70,19 +69,18 @@ function StatusCard({ status, count, onStart }: StatusProps) {
   return (
     <div class="card hl">
       <h3>
-        مستواك: <span class="en">{latest.level}</span>
+        {T.yourLevel} <span class="en">{latest.level}</span>
       </h3>
       <p>{LEVEL_TEXT[latest.level]}</p>
-      <ResultLine r={official} label="النتيجة الرسمية (قبل البرنامج)" />
-      {latest.id !== official.id && <ResultLine r={latest} label="آخر محاولة" />}
+      <ResultLine r={official} label={T.official} />
+      {latest.id !== official.id && <ResultLine r={latest} label={T.latest} />}
       {status.canAttempt && count > 0 ? (
         <button type="button" class="btn ghost" onClick={onStart}>
-          إعادة الاختبار
+          {T.retake}
         </button>
       ) : (
         <p class="note">
-          يمكنك إعادة الاختبار مرة واحدة كل 30 يومًا. المحاولة التالية متاحة في{' '}
-          {formatDate(status.nextAttemptAt ?? latest.at)}.
+          {fill(T.retakeNote, { date: formatDate(status.nextAttemptAt ?? latest.at) })}
         </p>
       )}
     </div>
@@ -105,16 +103,16 @@ function QuestionStep({ q, index, total, chosen, onChoose, onBack }: StepProps) 
     <div class="card">
       <div class="pl-progress">
         <h3 ref={heading} tabIndex={-1} id="pl-q-title">
-          سؤال {index + 1} من {total}
+          {fill(T.questionOf, { n: index + 1, total })}
         </h3>
-        <progress max={total} value={index} aria-label="التقدّم في الاختبار" />
+        <progress max={total} value={index} aria-label={T.progress} />
       </div>
       {listen && canSpeak(window) && (
         <div class="pl-listen">
           <button type="button" class="btn ghost" onClick={() => speak(window, listen)}>
-            استمع للمقطع
+            {T.listenClip}
           </button>
-          <span class="note">استمع ثم أجب.</span>
+          <span class="note">{T.listenThenAnswer}</span>
         </div>
       )}
       <fieldset class="pl-options" aria-describedby="pl-q-title">
@@ -137,7 +135,7 @@ function QuestionStep({ q, index, total, chosen, onChoose, onBack }: StepProps) 
       </fieldset>
       {index > 0 && (
         <button type="button" class="btn link" onClick={onBack}>
-          السؤال السابق
+          {T.previous}
         </button>
       )}
     </div>
@@ -158,21 +156,18 @@ function Review({ sheet, ready, sending, error, onSubmit, onBack }: ReviewProps)
   return (
     <div class="card">
       <h3 ref={heading} tabIndex={-1}>
-        مراجعة قبل الإرسال
+        {T.review}
       </h3>
-      <p>
-        أجبت عن {answeredCount(sheet)} من {sheet.answers.length} سؤالًا. بعد الإرسال يُحسب مستواك ولا
-        يمكن تعديل الإجابات.
-      </p>
+      <p>{fill(T.reviewText, { answered: answeredCount(sheet), total: sheet.answers.length })}</p>
       <p class="msg err" role="alert">
         {error}
       </p>
       <div class="pl-actions">
         <button type="button" class="btn" aria-busy={sending} disabled={!ready} onClick={onSubmit}>
-          {sending ? 'جارٍ الإرسال…' : 'إرسال الإجابات'}
+          {sending ? T.sending : T.send}
         </button>
         <button type="button" class="btn ghost" onClick={onBack}>
-          السؤال السابق
+          {T.previous}
         </button>
       </div>
     </div>
@@ -184,12 +179,13 @@ function Done({ result, official }: { result: PlacementResult; official: boolean
   return (
     <div class="card hl">
       <h3 ref={heading} tabIndex={-1}>
-        نتيجتك: <span class="en">{result.level}</span> <span class="en">({result.score}%)</span>
+        {T.yourResult} <span class="en">{result.level}</span>{' '}
+        <span class="en">({result.score}%)</span>
       </h3>
       <p>{LEVEL_TEXT[result.level]}</p>
-      {official && <p class="note">هذه نتيجتك الرسمية قبل البرنامج.</p>}
+      {official && <p class="note">{T.officialNote}</p>}
       <a class="btn" href="#/units">
-        ابدأ الوحدات
+        {T.startUnits}
       </a>
     </div>
   );
@@ -248,7 +244,7 @@ function Ready({
   onStart: () => void;
 }) {
   if (view.questions.length === 0 && view.status.attempts === 0) {
-    return <p class="status">لا توجد أسئلة منشورة لاختبار تحديد المستوى حاليًا.</p>;
+    return <p class="status">{T.noQuestions}</p>;
   }
   return (
     <>
@@ -276,7 +272,7 @@ export function Placement() {
   if (state.phase === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ تحميل الاختبار…
+        {T.loading}
       </p>
     );
   }
@@ -287,7 +283,7 @@ export function Placement() {
           {state.text}
         </p>
         <button type="button" class="btn" onClick={() => void load()}>
-          إعادة المحاولة
+          {T.retry}
         </button>
       </div>
     );

@@ -1,6 +1,7 @@
 import { type MeResponse, meResponseSchema, PRIVACY_VERSION } from '@beh/shared';
 import { type ApiError, type FetchLike, request } from './api.ts';
 import { formatClock } from './countdown.ts';
+import { fill, messages } from './i18n.ts';
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: ApiError };
 
@@ -52,20 +53,32 @@ export async function signOut(fetchImpl?: FetchLike): Promise<Outcome<null>> {
   return res.ok ? done(null) : res;
 }
 
-export const TEXT = {
-  wrongCode: 'الرمز غير صحيح أو انتهت صلاحيته. تحقّق منه أو اطلب رمزًا جديدًا.',
-  network: 'تعذّر الاتصال بالخادم. تحقّق من اتصالك وحاول مجددًا.',
-  server: 'حدث خطأ غير متوقع. حاول مجددًا بعد قليل.',
-  invalid: 'تحقّق من البيانات المدخلة وحاول مجددًا.',
-  expired: 'انتهت جلستك. سجّل الدخول مجددًا.',
-  forbidden: 'ليست لديك صلاحية لهذا الإجراء.',
-} as const;
+export const TEXT = messages(
+  {
+    wrongCode: 'الرمز غير صحيح أو انتهت صلاحيته. تحقّق منه أو اطلب رمزًا جديدًا.',
+    network: 'تعذّر الاتصال بالخادم. تحقّق من اتصالك وحاول مجددًا.',
+    server: 'حدث خطأ غير متوقع. حاول مجددًا بعد قليل.',
+    invalid: 'تحقّق من البيانات المدخلة وحاول مجددًا.',
+    expired: 'انتهت جلستك. سجّل الدخول مجددًا.',
+    forbidden: 'ليست لديك صلاحية لهذا الإجراء.',
+    limited: 'محاولات كثيرة. حاول مجددًا بعد {time}.',
+  },
+  {
+    wrongCode: 'The code is wrong or has expired. Check it or request a new code.',
+    network: 'Could not reach the server. Check your connection and try again.',
+    server: 'Something went wrong. Please try again shortly.',
+    invalid: 'Check the data you entered and try again.',
+    expired: 'Your session has ended. Please sign in again.',
+    forbidden: 'You do not have permission for this action.',
+    limited: 'Too many attempts. Try again in {time}.',
+  },
+);
 
-/** Arabic message for an API error; `limited` shows the wait as m:ss. O(1). */
+/** Message (current language) for an API error; `limited` shows the wait as m:ss. O(1). */
 export function errorText(error: ApiError): string {
   switch (error.kind) {
     case 'limited':
-      return `محاولات كثيرة. حاول مجددًا بعد ${formatClock(error.retryAfter)}.`;
+      return fill(TEXT.limited, { time: formatClock(error.retryAfter) });
     case 'unauthorized':
       return TEXT.wrongCode;
     case 'network':

@@ -13,9 +13,27 @@ import {
 } from '@beh/shared';
 import { call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { fill, messages } from './i18n.ts';
 
 // FR-15 / FR-16 clients. The server computes every measure and checks every scope; the UI only
 // builds the query, validates the period early and formats what comes back.
+
+export const REPORT_TEXT = messages(
+  {
+    periodPair: 'اختر تاريخي البداية والنهاية معًا، أو اتركهما فارغين.',
+    periodOrder: 'يجب أن تسبق البداية النهاية، وألا تزيد الفترة على 366 يومًا.',
+    noResult: 'بلا نتيجة',
+    lowCompletion: 'إكمال أقل من {pct}',
+    lowAverage: 'متوسط أقل من {pct}',
+  },
+  {
+    periodPair: 'Choose both the start and end dates, or leave both empty.',
+    periodOrder: 'The start must come before the end, and the period must not exceed 366 days.',
+    noResult: 'No result',
+    lowCompletion: 'Completion below {pct}',
+    lowAverage: 'Average below {pct}',
+  },
+);
 
 export interface ReportFilter {
   branch: string;
@@ -43,8 +61,8 @@ export const FIRST_TABLE: TableState = {
 export function periodError(f: ReportFilter): string {
   const period = { from: f.from || undefined, to: f.to || undefined };
   if (periodOk(period)) return '';
-  if (!period.from || !period.to) return 'اختر تاريخي البداية والنهاية معًا، أو اتركهما فارغين.';
-  return 'يجب أن تسبق البداية النهاية، وألا تزيد الفترة على 366 يومًا.';
+  if (!period.from || !period.to) return REPORT_TEXT.periodPair;
+  return REPORT_TEXT.periodOrder;
 }
 
 /** The query string of a summary (empty filters are left out). O(fields). */
@@ -105,13 +123,18 @@ export function nextSort(t: TableState, sort: ReportSort): TableState {
   return { ...t, sort, dir, page: 1 };
 }
 
-export const LEVEL_ROWS: ReadonlyArray<[keyof LevelCounts, string]> = [
-  ['A2', 'A2'],
-  ['B1', 'B1'],
-  ['B2', 'B2'],
-  ['C1', 'C1'],
-  ['none', 'بلا نتيجة'],
+/** The level rows in order; each label is read on render, so it follows the language. */
+export const LEVEL_ROWS: ReadonlyArray<readonly [keyof LevelCounts]> = [
+  ['A2'],
+  ['B1'],
+  ['B2'],
+  ['C1'],
+  ['none'],
 ];
+
+/** A row's label: the CEFR code, or «no result» in the current language. O(1). */
+export const levelLabel = (k: keyof LevelCounts): string =>
+  k === 'none' ? REPORT_TEXT.noResult : k;
 
 /** Bar length as a percent of the largest count (0 when every count is 0, never NaN). O(1). */
 export const barPercent = (count: number, max: number) =>
@@ -120,8 +143,8 @@ export const barPercent = (count: number, max: number) =>
 /** The alert reasons of a laggard, in words. O(1). */
 export function reasons(x: { lowCompletion: boolean; lowAverage: boolean }): string[] {
   const out: string[] = [];
-  if (x.lowCompletion) out.push(`إكمال أقل من ${pct(LAGGARD_COMPLETION)}`);
-  if (x.lowAverage) out.push(`متوسط أقل من ${pct(LAGGARD_AVERAGE)}`);
+  if (x.lowCompletion) out.push(fill(REPORT_TEXT.lowCompletion, { pct: pct(LAGGARD_COMPLETION) }));
+  if (x.lowAverage) out.push(fill(REPORT_TEXT.lowAverage, { pct: pct(LAGGARD_AVERAGE) }));
   return out;
 }
 

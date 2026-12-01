@@ -171,3 +171,24 @@ main h2 + .card {
     margin-inline-start: auto;
   }
 }
+/* FR-25 language switch: a fieldset only for its (visually hidden) legend. */
+.lang-switch {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.lang-switch legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lang-toggle:lang(ar) {
+  font-family: var(--ar);
+}
+.lang-toggle:lang(en) {
+  font-family: var(--en);
+}

@@ -1,5 +1,6 @@
 import { type Branch, branchInputSchema, type User } from '@beh/shared';
 import { useState } from 'preact/hooks';
+import { BRANCHES as T } from '../i18n/branches.ts';
 import {
   archiveBranch,
   createBranch,
@@ -10,11 +11,10 @@ import {
   updateBranch,
 } from '../lib/admin.ts';
 import { adminErrorText, checkForm, FIELD_TEXT, orNull } from '../lib/form.ts';
+import { fill } from '../lib/i18n.ts';
 import { ErrorSummary, FormCard, ListState, TextField } from '../ui/form.tsx';
 import { useLoad, useSubmit } from '../ui/use-admin.ts';
 import '../styles/admin.css';
-
-const TEXT = { name: FIELD_TEXT.branchName, code: FIELD_TEXT.code };
 
 /** Add (no `branch`) or edit one branch: name and optional code. */
 function BranchForm(p: { branch?: Branch; onDone: (b: Branch | null) => void }) {
@@ -23,7 +23,8 @@ function BranchForm(p: { branch?: Branch; onDone: (b: Branch | null) => void }) 
   const prefix = p.branch ? 'be' : 'bn';
   const submit = async (e: Event) => {
     e.preventDefault();
-    const checked = checkForm(branchInputSchema, { name: v.name, code: orNull(v.code) }, TEXT);
+    const text = { name: FIELD_TEXT.branchName, code: FIELD_TEXT.code };
+    const checked = checkForm(branchInputSchema, { name: v.name, code: orNull(v.code) }, text);
     const id = p.branch?.id;
     const b = await form.run(checked, (body) => (id ? updateBranch(id, body) : createBranch(body)));
     if (!b) return;
@@ -31,19 +32,22 @@ function BranchForm(p: { branch?: Branch; onDone: (b: Branch | null) => void }) 
     p.onDone(b);
   };
   return (
-    <FormCard title={p.branch ? `تعديل ${p.branch.name}` : 'إضافة فرع'} onSubmit={submit}>
+    <FormCard
+      title={p.branch ? fill(T.editName, { name: p.branch.name }) : T.addTitle}
+      onSubmit={submit}
+    >
       <ErrorSummary errors={form.errors} message={form.message} prefix={prefix} seq={form.seq} />
       <div class="grid2">
         <TextField
           id={`${prefix}-name`}
-          label="اسم الفرع"
+          label={T.nameLabel}
           value={v.name}
           error={form.errors.name}
           onInput={(name) => setV({ ...v, name })}
         />
         <TextField
           id={`${prefix}-code`}
-          label="رمز الفرع (اختياري)"
+          label={T.codeLabel}
           dir="ltr"
           value={v.code}
           error={form.errors.code}
@@ -52,11 +56,11 @@ function BranchForm(p: { branch?: Branch; onDone: (b: Branch | null) => void }) 
       </div>
       <div class="row">
         <button type="submit" class="btn" aria-disabled={form.busy}>
-          {p.branch ? 'حفظ' : 'إضافة الفرع'}
+          {p.branch ? T.save : T.addSubmit}
         </button>
         {p.branch && (
           <button type="button" class="btn ghost" onClick={() => p.onDone(null)}>
-            إلغاء
+            {T.cancel}
           </button>
         )}
       </div>
@@ -85,16 +89,14 @@ function Managers(p: { branch: Branch; onDone: (b: Branch | null) => void }) {
     if (res.error.kind !== 'unauthorized') setError(adminErrorText(res.error));
   };
   return (
-    <FormCard title={`مدراء ${p.branch.name}`} onSubmit={save}>
+    <FormCard title={fill(T.managersOf, { name: p.branch.name })} onSubmit={save}>
       <p class="msg err" role="alert">
         {error}
       </p>
       <ListState loading={!list.data} error={list.error} empty={null} />
-      {list.data && managers.length === 0 && (
-        <p class="status">لا يوجد مستخدمون بدور مدير فرع بعد. أضفهم من «المستخدمون».</p>
-      )}
+      {list.data && managers.length === 0 && <p class="status">{T.noManagers}</p>}
       <fieldset class="checks">
-        <legend>المدراء المسندون</legend>
+        <legend>{T.assigned}</legend>
         {managers.map((m) => (
           <label key={m.id} class="check">
             <input type="checkbox" checked={chosen.has(m.id)} onChange={() => flip(m.id)} />
@@ -104,10 +106,10 @@ function Managers(p: { branch: Branch; onDone: (b: Branch | null) => void }) {
       </fieldset>
       <div class="row">
         <button type="submit" class="btn">
-          حفظ المدراء
+          {T.saveManagers}
         </button>
         <button type="button" class="btn ghost" onClick={() => p.onDone(null)}>
-          إلغاء
+          {T.cancel}
         </button>
       </div>
     </FormCard>
@@ -115,6 +117,9 @@ function Managers(p: { branch: Branch; onDone: (b: Branch | null) => void }) {
 }
 
 type Mode = { id: string; kind: 'edit' | 'managers' } | null;
+
+const managerList = (b: Branch) =>
+  b.managers.length ? b.managers.map((m) => m.fullName).join(T.listSep) : T.nobody;
 
 function BranchCard(p: { branch: Branch; onMode: (m: Mode) => void; onArchive: () => void }) {
   const b = p.branch;
@@ -127,35 +132,33 @@ function BranchCard(p: { branch: Branch; onMode: (m: Mode) => void; onArchive: (
             {b.code}
           </bdi>
         )}
-        <span class="pill">{b.trainees} متدرّب نشط</span>
-        <span class="muted">
-          المدراء: {b.managers.length ? b.managers.map((m) => m.fullName).join('، ') : 'لا أحد'}
-        </span>
+        <span class="pill">{fill(T.trainees, { n: b.trainees })}</span>
+        <span class="muted">{fill(T.managersLine, { list: managerList(b) })}</span>
       </div>
       <div class="row">
         <button
           type="button"
           class="btn ghost"
-          aria-label={`تعديل ${b.name}`}
+          aria-label={fill(T.editName, { name: b.name })}
           onClick={() => p.onMode({ id: b.id, kind: 'edit' })}
         >
-          تعديل
+          {T.edit}
         </button>
         <button
           type="button"
           class="btn ghost"
-          aria-label={`مدراء ${b.name}`}
+          aria-label={fill(T.managersOf, { name: b.name })}
           onClick={() => p.onMode({ id: b.id, kind: 'managers' })}
         >
-          المدراء
+          {T.managers}
         </button>
         <button
           type="button"
           class="btn ghost"
-          aria-label={`أرشفة ${b.name}`}
+          aria-label={fill(T.archiveName, { name: b.name })}
           onClick={p.onArchive}
         >
-          أرشفة
+          {T.archive}
         </button>
       </div>
     </li>
@@ -167,6 +170,7 @@ interface RowProps {
   mode: 'edit' | 'managers' | null;
   onMode: (m: Mode) => void;
   onArchive: () => void;
+  /** `text` is a notice template with {name}. */
   onDone: (b: Branch | null, text: string) => void;
 }
 
@@ -177,9 +181,9 @@ function BranchRow(p: RowProps) {
   return (
     <li>
       {p.mode === 'edit' ? (
-        <BranchForm branch={b} onDone={(x) => p.onDone(x, 'حُفظ')} />
+        <BranchForm branch={b} onDone={(x) => p.onDone(x, T.saved)} />
       ) : (
-        <Managers branch={b} onDone={(x) => p.onDone(x, 'حُفظ مدراء')} />
+        <Managers branch={b} onDone={(x) => p.onDone(x, T.managersSaved)} />
       )}
     </li>
   );
@@ -192,14 +196,12 @@ export function Branches() {
   const [notice, setNotice] = useState('');
   const done = (b: Branch | null, text: string) => {
     setMode(null);
-    if (b) setNotice(`${text} ${b.name}.`);
+    if (b) setNotice(fill(text, { name: b.name }));
     void reload();
   };
   const archive = async (b: Branch) => {
     const res = await archiveBranch(b.id);
-    setNotice(
-      res.ok ? `أُرشف ${b.name}. يبقى في التقارير ولا يظهر في القوائم.` : adminErrorText(res.error),
-    );
+    setNotice(res.ok ? fill(T.archived, { name: b.name }) : adminErrorText(res.error));
     void reload();
   };
   const row = (b: Branch) => (
@@ -217,14 +219,14 @@ export function Branches() {
       <p class="msg ok" role="status">
         {notice}
       </p>
-      <BranchForm onDone={(b) => done(b, 'أُضيف')} />
+      <BranchForm onDone={(b) => done(b, T.added)} />
       <ListState
         loading={!data}
         error={error}
-        empty={data && !data.items.length ? 'لا توجد فروع نشطة بعد. أضف أول فرع.' : null}
+        empty={data && !data.items.length ? T.empty : null}
       />
       {data && data.items.length > 0 && (
-        <ul class="items" aria-label="الفروع">
+        <ul class="items" aria-label={T.listLabel}>
           {data.items.map(row)}
         </ul>
       )}

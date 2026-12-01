@@ -1,4 +1,5 @@
 import type { ContentKind } from '@beh/shared';
+import { FIELDS_TEXT as T } from '../i18n/content.ts';
 import {
   addOption,
   type Draft,
@@ -11,15 +12,18 @@ import {
   setOption,
 } from '../lib/content-form.ts';
 import type { FieldErrors } from '../lib/form.ts';
+import { fill } from '../lib/i18n.ts';
 import { SelectField, TextField } from '../ui/form.tsx';
 
 // T-23 / FR-21: the editor's fields per kind. Ids are `ce-<field>` (the error summary's targets).
 
-const GRADES = [
-  ['2', '2 — ممتاز'],
-  ['1', '1 — مقبول'],
-  ['0', '0 — خطأ'],
-] as const;
+/** Step grades (A-08), labelled in the current language (read on render). */
+const grades = () =>
+  [
+    ['2', T.gradeExcellent],
+    ['1', T.gradeAcceptable],
+    ['0', T.gradeWrong],
+  ] as const;
 
 /** A labelled multi-line input with its error tied by aria-describedby. */
 function LongField(p: {
@@ -83,11 +87,11 @@ function QuestionOptions(p: { d: Draft; errors: FieldErrors; set: (d: Draft) => 
               checked={d.correct === i}
               onChange={() => p.set({ ...d, correct: i })}
             />
-            <span>الإجابة الصحيحة</span>
+            <span>{T.correct}</span>
           </label>
           <TextField
             id={`ce-opt-${i}`}
-            label={`الخيار ${i + 1}`}
+            label={fill(T.option, { n: i + 1 })}
             dir="ltr"
             value={o.text}
             error={p.errors[`opt-${i}`]}
@@ -109,7 +113,7 @@ function StepOptions(p: { d: Draft; errors: FieldErrors; set: (d: Draft) => void
         <div class="ce-opt" key={o.id || i}>
           <TextField
             id={`ce-opt-${i}`}
-            label={`رد الموظف ${i + 1}`}
+            label={fill(T.reply, { n: i + 1 })}
             dir="ltr"
             value={o.text}
             error={p.errors[`opt-${i}`]}
@@ -117,15 +121,15 @@ function StepOptions(p: { d: Draft; errors: FieldErrors; set: (d: Draft) => void
           />
           <SelectField
             id={`ce-grade-${i}`}
-            label={`درجة الرد ${i + 1}`}
+            label={fill(T.replyGrade, { n: i + 1 })}
             value={o.grade}
             error={p.errors[`grade-${i}`]}
-            options={GRADES}
+            options={grades()}
             onChange={(grade) => p.set(setOption(d, i, { grade }))}
           />
           <TextField
             id={`ce-fb-${i}`}
-            label={`التعليق على الرد ${i + 1}`}
+            label={fill(T.replyFeedback, { n: i + 1 })}
             value={o.feedback_ar}
             error={p.errors[`fb-${i}`]}
             onInput={(feedback_ar) => p.set(setOption(d, i, { feedback_ar }))}
@@ -141,7 +145,7 @@ function RemoveButton(p: { d: Draft; i: number; set: (d: Draft) => void }) {
   if (p.d.options.length <= MIN_OPTIONS) return null;
   return (
     <button type="button" class="btn ghost" onClick={() => p.set(removeOption(p.d, p.i))}>
-      حذف الخيار {p.i + 1}
+      {fill(T.removeOption, { n: p.i + 1 })}
     </button>
   );
 }
@@ -163,13 +167,13 @@ export function ContentFields(p: {
       </div>
       {hasOptions && (
         <fieldset id="ce-options" class="checks ce-options" tabIndex={-1}>
-          <legend>الخيارات (من 2 إلى 6)</legend>
+          <legend>{T.options}</legend>
           {p.errors.correct && <p class="field-err">{p.errors.correct}</p>}
           {p.errors.options && <p class="field-err">{p.errors.options}</p>}
           {p.kind === 'step' ? <StepOptions {...p} /> : <QuestionOptions {...p} />}
           {p.d.options.length < MAX_OPTIONS && (
             <button type="button" class="btn ghost" onClick={() => p.set(addOption(p.kind, p.d))}>
-              إضافة خيار
+              {T.addOption}
             </button>
           )}
         </fieldset>

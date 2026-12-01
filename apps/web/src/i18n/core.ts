@@ -1,0 +1,91 @@
+// FR-25: strings of the app frame — status screen, top bar, shell, sign-in and privacy views.
+import { messages } from '../lib/i18n.ts';
+
+export const CORE = messages(
+  {
+    loadingStatus: 'حالة التحميل',
+    offline: 'تعذّر الاتصال بالخادم',
+    loading: 'جارٍ التحميل…',
+    retry: 'إعادة المحاولة',
+    signedOut: 'سجّلت الخروج بنجاح.',
+    tagline: 'الإنجليزية المصرفية للصفوف الأمامية',
+    signingOut: 'جارٍ الخروج…',
+    signOut: 'تسجيل الخروج',
+    language: 'لغة الواجهة',
+    soonPill: 'قريبًا',
+    soonText: 'هذا القسم قيد الإعداد وسيتوفر قريبًا.',
+    sectionFailed: 'تعذّر تحميل هذا القسم.',
+    reloadPage: 'إعادة تحميل الصفحة',
+    sections: 'أقسام المنصة',
+  },
+  {
+    loadingStatus: 'Loading status',
+    offline: 'Could not reach the server',
+    loading: 'Loading…',
+    retry: 'Try again',
+    signedOut: 'You have signed out.',
+    tagline: 'Banking English for front-line staff',
+    signingOut: 'Signing out…',
+    signOut: 'Sign out',
+    language: 'Interface language',
+    soonPill: 'Coming soon',
+    soonText: 'This section is being prepared and will be available soon.',
+    sectionFailed: 'This section could not be loaded.',
+    reloadPage: 'Reload the page',
+    sections: 'Platform sections',
+  },
+);
+
+export const SIGN_IN = messages(
+  {
+    title: 'تسجيل الدخول',
+    emailLede: 'أدخل بريدك الإلكتروني للعمل وسنرسل إليك رمز دخول.',
+    codeLede: 'أدخل الرمز المرسل إلى بريدك.',
+    emailLabel: 'البريد الإلكتروني للعمل',
+    sending: 'جارٍ الإرسال…',
+    send: 'إرسال رمز الدخول',
+    tryAfter: 'حاول بعد {time}',
+    resent: 'أرسلنا رمزًا جديدًا. استخدم أحدث رمز وصلك.',
+    changeEmail: 'تغيير البريد',
+    hintBefore: 'إذا كان',
+    hintAfter: 'مسجّلًا لدينا فسيصله رمز من 6 أرقام صالح لمدة 10 دقائق.',
+    codeLabel: 'رمز الدخول',
+    verifying: 'جارٍ التحقق…',
+    enter: 'دخول',
+    resendIn: 'إعادة الإرسال بعد {time}',
+    resend: 'إعادة إرسال الرمز',
+  },
+  {
+    title: 'Sign in',
+    emailLede: 'Enter your work email and we will send you a sign-in code.',
+    codeLede: 'Enter the code sent to your email.',
+    emailLabel: 'Work email',
+    sending: 'Sending…',
+    send: 'Send sign-in code',
+    tryAfter: 'Try again in {time}',
+    resent: 'We sent a new code. Use the latest code you received.',
+    changeEmail: 'Change email',
+    hintBefore: 'If',
+    hintAfter: 'is registered with us, it will receive a 6-digit code valid for 10 minutes.',
+    codeLabel: 'Sign-in code',
+    verifying: 'Verifying…',
+    enter: 'Sign in',
+    resendIn: 'Resend in {time}',
+    resend: 'Resend code',
+  },
+);
+
+export const PRIVACY = messages(
+  {
+    lede: 'اقرأ هذا الإشعار وأقرّ بالاطلاع عليه قبل استخدام المنصة.',
+    langNote: 'إشعار الخصوصية معتمد بالعربية ويُعرض بها.',
+    saving: 'جارٍ الحفظ…',
+    ack: 'أقرّ بأنني اطّلعت على إشعار الخصوصية',
+  },
+  {
+    lede: 'Read this notice and acknowledge it before using the platform.',
+    langNote: 'The privacy notice is the approved Arabic text and is shown in Arabic.',
+    saving: 'Saving…',
+    ack: 'I acknowledge that I have read the privacy notice',
+  },
+);

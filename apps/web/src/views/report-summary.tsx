@@ -4,9 +4,12 @@ import {
   type ReportBranch,
   type ReportSummary,
 } from '@beh/shared';
+import { REPORTS as T } from '../i18n/reports.ts';
+import { fill } from '../lib/i18n.ts';
 import {
   barPercent,
   LEVEL_ROWS,
+  levelLabel,
   pct,
   pctText,
   type ReportFilter,
@@ -38,22 +41,25 @@ export function Filters(p: {
   );
   return (
     <fieldset class="card report-filters">
-      <legend>التصفية</legend>
+      <legend>{T.filters}</legend>
       <div class="filters">
         {p.branches.length > 1 && (
           <SelectField
             id="rf-branch"
-            label="الفرع"
+            label={T.branch}
             value={p.filter.branch}
             onChange={set('branch')}
             options={[
-              ['', 'كل الفروع'],
-              ...p.branches.map((b) => [b.id, b.archived ? `${b.name} (مؤرشف)` : b.name] as const),
+              ['', T.allBranches],
+              ...p.branches.map(
+                (b) =>
+                  [b.id, b.archived ? fill(T.archivedBranch, { name: b.name }) : b.name] as const,
+              ),
             ]}
           />
         )}
-        {date('from', 'من تاريخ')}
-        {date('to', 'إلى تاريخ')}
+        {date('from', T.from)}
+        {date('to', T.to)}
       </div>
       {p.error ? (
         <p id="rf-err" class="field-err" role="alert">
@@ -61,7 +67,7 @@ export function Filters(p: {
         </p>
       ) : (
         <p id="rf-hint" class="hint">
-          الفترة اختيارية (366 يومًا كحد أقصى) وتشمل يومي البداية والنهاية بتوقيت الرياض.
+          {T.periodHint}
         </p>
       )}
     </fieldset>
@@ -99,23 +105,21 @@ function LevelChart({ levels }: { levels: ReportSummary['levels'] }) {
   );
   return (
     <section class="card" aria-labelledby="lv-h">
-      <h3 id="lv-h">توزيع المستويات</h3>
+      <h3 id="lv-h">{T.levelsTitle}</h3>
       <table class="levels">
-        <caption class="hint">
-          عدد المتدربين في كل مستوى قبل البرنامج (أول تحديد مستوى) وبعده (التقييم الختامي).
-        </caption>
+        <caption class="hint">{T.levelsCaption}</caption>
         <thead>
           <tr>
-            <th scope="col">المستوى</th>
-            <th scope="col">قبل البرنامج</th>
-            <th scope="col">بعد البرنامج</th>
+            <th scope="col">{T.level}</th>
+            <th scope="col">{T.beforeProgram}</th>
+            <th scope="col">{T.afterProgram}</th>
           </tr>
         </thead>
         <tbody>
-          {LEVEL_ROWS.map(([k, label]) => (
+          {LEVEL_ROWS.map(([k]) => (
             <tr key={k}>
               <th scope="row" class={k === 'none' ? '' : 'en'}>
-                {label}
+                {levelLabel(k)}
               </th>
               {cell(levels.before[k], 'before')}
               {cell(levels.after[k], 'after')}
@@ -130,23 +134,29 @@ function LevelChart({ levels }: { levels: ReportSummary['levels'] }) {
 function Laggards({ laggards }: { laggards: ReportSummary['laggards'] }) {
   return (
     <section class="card" aria-labelledby="lg-h">
-      <h3 id="lg-h">تنبيهات المتأخرين ({laggards.total})</h3>
+      <h3 id="lg-h">{fill(T.laggardsTitle, { n: laggards.total })}</h3>
       <p class="hint">
-        إكمال أقل من {pct(LAGGARD_COMPLETION)} أو متوسط اختبارات أقل من {pct(LAGGARD_AVERAGE)}.
+        {fill(T.laggardsRule, {
+          completion: pct(LAGGARD_COMPLETION),
+          average: pct(LAGGARD_AVERAGE),
+        })}
         {laggards.total > laggards.items.length &&
-          ` تظهر أول ${laggards.items.length}، والبقية في جدول المتدربين.`}
+          fill(T.laggardsMore, { n: laggards.items.length })}
       </p>
       {laggards.items.length === 0 ? (
-        <p class="msg ok">لا يوجد متأخرون.</p>
+        <p class="msg ok">{T.noLaggards}</p>
       ) : (
-        <ul class="items" aria-label="المتأخرون">
+        <ul class="items" aria-label={T.laggardsList}>
           {laggards.items.map((x) => (
             <li key={x.id} class="item lag">
               <div class="item-main">
                 <strong>{x.fullName}</strong>
                 <span class="muted">{x.branchName}</span>
                 <span class="muted">
-                  الإكمال {pctText(x.completion)} · المتوسط {pctText(x.average)}
+                  {fill(T.laggardScores, {
+                    completion: pctText(x.completion),
+                    average: pctText(x.average),
+                  })}
                 </span>
               </div>
               <div class="row">
@@ -169,17 +179,21 @@ export function Summary({ data }: { data: ReportSummary }) {
   if (data.trainees === 0) {
     return (
       <p class="card status" role="status">
-        لا يوجد متدربون نشطون في هذا النطاق بعد، فلا توجد أرقام لعرضها.
+        {T.noTrainees}
       </p>
     );
   }
   return (
     <>
       <div class="kpis">
-        <Kpi value={String(data.trainees)} label="عدد المتدربين" />
-        <Kpi value={pctText(data.completion)} label="متوسط الإكمال" />
-        <Kpi value={pctText(data.average)} label="متوسط نتائج الاختبارات" />
-        <Kpi value={String(data.laggards.total)} label="متأخرون" warn={data.laggards.total > 0} />
+        <Kpi value={String(data.trainees)} label={T.kpiTrainees} />
+        <Kpi value={pctText(data.completion)} label={T.kpiCompletion} />
+        <Kpi value={pctText(data.average)} label={T.kpiAverage} />
+        <Kpi
+          value={String(data.laggards.total)}
+          label={T.kpiLaggards}
+          warn={data.laggards.total > 0}
+        />
       </div>
       <LevelChart levels={data.levels} />
       <Laggards laggards={data.laggards} />

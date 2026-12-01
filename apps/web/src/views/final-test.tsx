@@ -1,7 +1,9 @@
 import type { FinalAttempt, FinalResult } from '@beh/shared';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { FINAL_UI } from '../i18n/final.ts';
 import { formatClock, remainingSeconds } from '../lib/countdown.ts';
 import { finalErrorText, localDeadline, sendFinal, toFinalPayload } from '../lib/final.ts';
+import { fill } from '../lib/i18n.ts';
 
 /** Seconds left until the server's deadline (device clock offset applied), ticking each second. */
 function useTimeLeft(attempt: FinalAttempt): number {
@@ -18,13 +20,13 @@ function Timer({ left }: { left: number }) {
   const low = left <= 300;
   return (
     <p class={low ? 'fx-timer low' : 'fx-timer'}>
-      الوقت المتبقي:{' '}
+      {FINAL_UI.timeLeft}{' '}
       <span class="en" dir="ltr">
         {formatClock(left)}
       </span>
       {low && (
         <span class="sr-only" role="status">
-          بقيت أقل من 5 دقائق.
+          {FINAL_UI.lowTime}
         </span>
       )}
     </p>
@@ -47,9 +49,9 @@ function Question({ attempt, index, chosen, onChoose }: QuestionProps) {
     <>
       <div class="pl-progress">
         <h3 ref={heading} tabIndex={-1} id="fx-q-title">
-          سؤال {index + 1} من {total}
+          {fill(FINAL_UI.question, { n: index + 1, total })}
         </h3>
-        <progress max={total} value={index + 1} aria-label="التقدّم في التقييم" />
+        <progress max={total} value={index + 1} aria-label={FINAL_UI.progress} />
       </div>
       <fieldset class="pl-options" aria-describedby="fx-q-title">
         <legend class="en pl-question" lang="en">
@@ -81,7 +83,7 @@ function Nav(p: { index: number; total: number; onGo: (i: number) => void }) {
         disabled={p.index === 0}
         onClick={() => p.onGo(p.index - 1)}
       >
-        السابق
+        {FINAL_UI.previous}
       </button>
       <button
         type="button"
@@ -89,7 +91,7 @@ function Nav(p: { index: number; total: number; onGo: (i: number) => void }) {
         disabled={p.index === p.total - 1}
         onClick={() => p.onGo(p.index + 1)}
       >
-        التالي
+        {FINAL_UI.next}
       </button>
     </div>
   );
@@ -141,9 +143,7 @@ export function FinalTest({ attempt, onDone, onClosed }: TestProps) {
       <Timer left={left} />
       <Question attempt={attempt} index={index} chosen={answers[index] ?? null} onChoose={choose} />
       <Nav index={index} total={total} onGo={setIndex} />
-      <p>
-        أجبت عن {answered} من {total}. الأسئلة بلا إجابة تُحتسب خاطئة.
-      </p>
+      <p>{fill(FINAL_UI.answered, { n: answered, total })}</p>
       <p class="msg err" role="alert">
         {error}
       </p>
@@ -154,7 +154,7 @@ export function FinalTest({ attempt, onDone, onClosed }: TestProps) {
         disabled={sending}
         onClick={() => void submit()}
       >
-        {sending ? 'جارٍ الإرسال…' : 'إرسال التقييم'}
+        {sending ? FINAL_UI.sending : FINAL_UI.submit}
       </button>
     </div>
   );

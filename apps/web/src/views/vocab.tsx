@@ -1,6 +1,8 @@
 import type { VocabCard, VocabView } from '@beh/shared';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import { VOCAB as T } from '../i18n/vocab.ts';
 import { errorText } from '../lib/auth.ts';
+import { fill } from '../lib/i18n.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
 import {
   applyRating,
@@ -23,7 +25,7 @@ type State =
 function Boxes({ cards }: { cards: readonly VocabCard[] }) {
   const counts = boxCounts(cards);
   return (
-    <ul class="vc-boxes" aria-label="تقدّمك حسب الصندوق">
+    <ul class="vc-boxes" aria-label={T.boxes}>
       {BOX_LABELS.map((label, box) => (
         <li key={label} class={`vc-box b${box}`}>
           <span class="vc-n en">{counts[box]}</span>
@@ -55,7 +57,7 @@ function Flash({
           <span class="term en" lang="en">
             {card.term}
           </span>
-          <span class="note">اضغط لرؤية المعنى</span>
+          <span class="note">{T.tapToFlip}</span>
         </span>
         <span class="face back" aria-hidden={!flipped}>
           <span class="term en small" lang="en">
@@ -84,17 +86,17 @@ function Actions({ card, busy, onRate }: ActionsProps) {
         <button
           type="button"
           class="say"
-          aria-label={`استمع: ${card.term}`}
+          aria-label={fill(T.listen, { text: card.term })}
           onClick={() => speak(window, `${card.term}. ${card.definition}`)}
         >
           <span aria-hidden="true">▶</span>
         </button>
       )}
       <button type="button" class="btn ghost" disabled={busy} onClick={() => onRate(false)}>
-        لا أعرفها
+        {T.unknown}
       </button>
       <button type="button" class="btn" disabled={busy} onClick={() => onRate(true)}>
-        أعرفها
+        {T.known}
       </button>
     </div>
   );
@@ -105,7 +107,7 @@ function Deck({ view, onRated }: { view: VocabView; onRated: (v: VocabView) => v
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = currentCard(view);
-  if (!current) return <p class="status">لا توجد مفردات منشورة حاليًا.</p>;
+  if (!current) return <p class="status">{T.none}</p>;
   const { card, place } = current;
 
   const rate = async (known: boolean) => {
@@ -124,15 +126,13 @@ function Deck({ view, onRated }: { view: VocabView; onRated: (v: VocabView) => v
   return (
     <>
       <div class="vc-head">
-        <span class="pill p-lav">
-          بطاقة {place} من {view.cards.length}
-        </span>
-        <span class="note">تتقن {masteredCount(view.cards)} مصطلحًا</span>
+        <span class="pill p-lav">{fill(T.cardOf, { n: place, total: view.cards.length })}</span>
+        <span class="note">{fill(T.mastered, { n: masteredCount(view.cards) })}</span>
       </div>
       <Flash key={card.id} card={card} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
       <Actions card={card} busy={busy} onRate={(known) => void rate(known)} />
       <p class="note vc-level" role="status">
-        مستوى هذه البطاقة: {BOX_LABELS[card.box]}
+        {fill(T.cardLevel, { level: BOX_LABELS[card.box] ?? '' })}
       </p>
       <p class="msg err" role="alert">
         {error}
@@ -156,7 +156,7 @@ export function Vocab() {
   if (state.phase === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ تحميل المفردات…
+        {T.loading}
       </p>
     );
   }
@@ -167,17 +167,14 @@ export function Vocab() {
           {state.text}
         </p>
         <button type="button" class="btn" onClick={() => void load()}>
-          إعادة المحاولة
+          {T.retry}
         </button>
       </div>
     );
   }
   return (
     <>
-      <p class="lede">
-        قاموس مصرفي ثنائي اللغة. اضغط البطاقة لقلبها، ثم قيّم معرفتك؛ تعود البطاقات الصعبة أكثر من
-        غيرها، وتُحفظ صناديقك على الخادم فتظهر نفسها على أي جهاز.
-      </p>
+      <p class="lede">{T.lede}</p>
       <Deck view={state.view} onRated={(view) => setState({ phase: 'ready', view })} />
     </>
   );

@@ -11,6 +11,7 @@ import {
 } from '@beh/shared';
 import { type ApiError, call, type FetchLike } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { fill, messages } from './i18n.ts';
 
 /** GET /learn/units: the units with the trainee's progress. */
 export const loadUnits = (fetchImpl?: FetchLike): Promise<Outcome<UnitList>> =>
@@ -75,29 +76,52 @@ export function markOf(c: QuizResult['corrections'][number] | undefined, j: numb
 /** «01» … «10»: the unit number as the prototype shows it. */
 export const unitNumber = (position: number) => String(position).padStart(2, '0');
 
+const T = messages(
+  {
+    score: '{right} من {total} إجابات صحيحة.',
+    passed: '{score} أُضيفت الوحدة إلى المكتملة.',
+    completed: '{score} الوحدة مكتملة من محاولة سابقة.',
+    failed: '{score} راجع العبارات وأعد المحاولة.',
+    stale: 'تم تحديث أسئلة الوحدة. أجب عن الاختبار من جديد.',
+    conflict: 'تعذّر حفظ الإجابات. أعد تحميل الوحدة.',
+    notFound: 'لم تعد هذه الوحدة متاحة.',
+    invalid: 'الإجابات غير مكتملة أو غير صالحة. أعد تحميل الوحدة.',
+    network: 'تعذّر الاتصال بالخادم. إجاباتك محفوظة، أعد الإرسال.',
+    other: 'حدث خطأ غير متوقع. أعد الإرسال بعد قليل.',
+  },
+  {
+    score: '{right} of {total} answers correct.',
+    passed: '{score} The unit has been added to your completed units.',
+    completed: '{score} The unit is already complete from an earlier attempt.',
+    failed: '{score} Review the phrases and try again.',
+    stale: 'The unit questions have been updated. Answer the quiz again.',
+    conflict: 'Your answers could not be saved. Reload the unit.',
+    notFound: 'This unit is no longer available.',
+    invalid: 'The answers are incomplete or invalid. Reload the unit.',
+    network: 'Could not reach the server. Your answers are kept; send them again.',
+    other: 'Something went wrong. Send your answers again in a moment.',
+  },
+);
+
 /** The feedback line after grading. */
 export function resultText(r: QuizResult): string {
-  const score = `${r.right} من ${r.total} إجابات صحيحة.`;
-  if (r.passed) return `${score} أُضيفت الوحدة إلى المكتملة.`;
-  if (r.completed) return `${score} الوحدة مكتملة من محاولة سابقة.`;
-  return `${score} راجع العبارات وأعد المحاولة.`;
+  const score = fill(T.score, { right: r.right, total: r.total });
+  const line = r.passed ? T.passed : r.completed ? T.completed : T.failed;
+  return fill(line, { score });
 }
 
 /** What to tell the trainee after a failed submission, and whether to reload the unit. */
 export function quizError(error: ApiError): { text: string; reload: boolean } {
   switch (error.kind) {
     case 'conflict':
-      if (error.type === QUIZ_STALE) {
-        return { text: 'تم تحديث أسئلة الوحدة. أجب عن الاختبار من جديد.', reload: true };
-      }
-      return { text: 'تعذّر حفظ الإجابات. أعد تحميل الوحدة.', reload: true };
+      return { text: error.type === QUIZ_STALE ? T.stale : T.conflict, reload: true };
     case 'notFound':
-      return { text: 'لم تعد هذه الوحدة متاحة.', reload: true };
+      return { text: T.notFound, reload: true };
     case 'invalid':
-      return { text: 'الإجابات غير مكتملة أو غير صالحة. أعد تحميل الوحدة.', reload: true };
+      return { text: T.invalid, reload: true };
     case 'network':
-      return { text: 'تعذّر الاتصال بالخادم. إجاباتك محفوظة، أعد الإرسال.', reload: false };
+      return { text: T.network, reload: false };
     default:
-      return { text: 'حدث خطأ غير متوقع. أعد الإرسال بعد قليل.', reload: false };
+      return { text: T.other, reload: false };
   }
 }

@@ -1,5 +1,6 @@
 import type { FinalAttempt, FinalResult, FinalView } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { FINAL_UI } from '../i18n/final.ts';
 import {
   blockedText,
   finalErrorText,
@@ -8,6 +9,7 @@ import {
   shownScore,
   startFinal,
 } from '../lib/final.ts';
+import { fill } from '../lib/i18n.ts';
 import { LEVEL_TEXT } from '../lib/placement.ts';
 import { CertificateCard } from './certificate-card.tsx';
 import { FinalTest } from './final-test.tsx';
@@ -24,7 +26,7 @@ type State =
 function LastResult({ r }: { r: FinalResult }) {
   return (
     <p class="pl-line">
-      آخر نتيجة: <strong class="en">{r.level}</strong>{' '}
+      {FINAL_UI.lastResult} <strong class="en">{r.level}</strong>{' '}
       <span class="en" dir="ltr">
         ({shownScore(r.score)})
       </span>{' '}
@@ -44,19 +46,16 @@ function Status({ view, notice, onStart, starting }: StatusProps) {
   const reason = blockedText(view);
   return (
     <div class="card">
-      <p class="lede">
-        20 سؤالًا من مستويات مختلفة خلال 40 دقيقة. النجاح بنسبة 70% فأكثر مع إكمال 7 وحدات يمنحك
-        شهادة إتمام البرنامج. لديك 3 محاولات، بين كل محاولتين 24 ساعة.
-      </p>
+      <p class="lede">{FINAL_UI.lede}</p>
       <ul class="fx-stats">
         <li>
-          الوحدات المكتملة:{' '}
+          {FINAL_UI.unitsDone}{' '}
           <strong>
-            {view.completedUnits} من {view.requiredUnits}
+            {fill(FINAL_UI.ofTotal, { n: view.completedUnits, total: view.requiredUnits })}
           </strong>
         </li>
         <li>
-          المحاولات المتبقية: <strong>{view.attemptsLeft}</strong>
+          {FINAL_UI.attemptsLeft} <strong>{view.attemptsLeft}</strong>
         </li>
       </ul>
       {view.last && <LastResult r={view.last} />}
@@ -73,7 +72,7 @@ function Status({ view, notice, onStart, starting }: StatusProps) {
           disabled={starting}
           onClick={onStart}
         >
-          {starting ? 'جارٍ التحضير…' : 'ابدأ التقييم الختامي'}
+          {starting ? FINAL_UI.preparing : FINAL_UI.start}
         </button>
       )}
     </div>
@@ -87,17 +86,13 @@ function Done({ result }: { result: FinalResult }) {
     <>
       <div class={result.passed ? 'card hl' : 'card'}>
         <h3 ref={heading} tabIndex={-1}>
-          نتيجتك: <span class="en">{result.level}</span>{' '}
+          {FINAL_UI.yourResult} <span class="en">{result.level}</span>{' '}
           <span class="en" dir="ltr">
             ({shownScore(result.score)})
           </span>
         </h3>
         <p>{LEVEL_TEXT[result.level]}</p>
-        {result.passed ? (
-          <p>مبروك، اجتزت التقييم الختامي.</p>
-        ) : (
-          <p>لم تبلغ 70%. يمكنك المحاولة مجددًا بعد 24 ساعة إن بقيت لك محاولات.</p>
-        )}
+        {result.passed ? <p>{FINAL_UI.passed}</p> : <p>{FINAL_UI.notPassed}</p>}
       </div>
       {result.certificate && <CertificateCard />}
     </>
@@ -111,7 +106,7 @@ function Failed(p: { text: string; onRetry: () => void }) {
         {p.text}
       </p>
       <button type="button" class="btn" onClick={p.onRetry}>
-        إعادة المحاولة
+        {FINAL_UI.retry}
       </button>
     </div>
   );
@@ -144,7 +139,7 @@ export function Final() {
   if (state.phase === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ التحميل…
+        {FINAL_UI.loading}
       </p>
     );
   }

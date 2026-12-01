@@ -1,7 +1,9 @@
 import type { Home as HomeData } from '@beh/shared';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import { HOME } from '../i18n/home.ts';
 import { errorText } from '../lib/auth.ts';
 import { completionText, loadHome, stepView } from '../lib/home.ts';
+import { fill } from '../lib/i18n.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
 import { Ring } from '../ui/ring.tsx';
 import '../styles/placement.css';
@@ -15,11 +17,9 @@ type State =
 
 function Level({ level }: { level: HomeData['level'] }) {
   return (
-    <section class="card kpi" aria-label="مستواك">
+    <section class="card kpi" aria-label={HOME.levelLabel}>
       <div class="n en">{level ? level.level : '—'}</div>
-      <div class="l">
-        {level ? `مستواك (CEFR) · ${level.score}%` : 'مستواك (CEFR): لم يُحدَّد بعد'}
-      </div>
+      <div class="l">{level ? fill(HOME.levelScore, { score: level.score }) : HOME.levelNone}</div>
     </section>
   );
 }
@@ -30,7 +30,7 @@ function NextStep({ home }: { home: HomeData }) {
     <section class="card home-next" aria-labelledby="home-next-h">
       <Ring percent={home.completion.percent} />
       <div class="home-next-body">
-        <h3 id="home-next-h">الخطوة التالية</h3>
+        <h3 id="home-next-h">{HOME.nextStep}</h3>
         <p class="note">{completionText(home.completion)}</p>
         <p>
           {step.text}{' '}
@@ -52,12 +52,12 @@ function PhraseOfDay({ phrase }: { phrase: HomeData['phraseOfDay'] }) {
   return (
     <section class="card hl" aria-labelledby="home-pod-h">
       <div class="home-pod-head">
-        <h3 id="home-pod-h">عبارة اليوم</h3>
+        <h3 id="home-pod-h">{HOME.phraseOfDay}</h3>
         {phrase && canSpeak(window) && (
           <button
             type="button"
             class="say"
-            aria-label={`استمع: ${phrase.en}`}
+            aria-label={fill(HOME.listen, { text: phrase.en })}
             onClick={() => speak(window, phrase.en)}
           >
             <span aria-hidden="true">▶</span>
@@ -72,7 +72,7 @@ function PhraseOfDay({ phrase }: { phrase: HomeData['phraseOfDay'] }) {
           <p class="note">{phrase.ar}</p>
         </>
       ) : (
-        <p class="note">لا توجد عبارات منشورة حاليًا.</p>
+        <p class="note">{HOME.noPhrases}</p>
       )}
     </section>
   );
@@ -92,7 +92,7 @@ export function Home() {
   if (state.phase === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ تحميل صفحتك…
+        {HOME.loading}
       </p>
     );
   }
@@ -103,7 +103,7 @@ export function Home() {
           {state.text}
         </p>
         <button type="button" class="btn" onClick={() => void load()}>
-          إعادة المحاولة
+          {HOME.retry}
         </button>
       </div>
     );
@@ -111,7 +111,7 @@ export function Home() {
   const { home } = state;
   return (
     <>
-      <p class="lede">تابع تقدّمك في برنامج الإنجليزية المصرفية. كل ما تنجزه هنا يُحفظ على حسابك.</p>
+      <p class="lede">{HOME.lede}</p>
       <div class="home-grid">
         <Level level={home.level} />
         <NextStep home={home} />

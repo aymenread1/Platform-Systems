@@ -1,4 +1,5 @@
 import type { Role } from '@beh/shared';
+import { messages } from './i18n.ts';
 
 export interface Tab {
   /** Hash route, e.g. `units` for `#/units`. */
@@ -6,35 +7,74 @@ export interface Tab {
   label: string;
 }
 
-const t = (key: string, label: string): Tab => ({ key, label });
+const NAV = messages(
+  {
+    home: 'الرئيسية',
+    placement: 'تحديد المستوى',
+    units: 'الوحدات',
+    vocab: 'المفردات',
+    sim: 'المحاكي',
+    phrases: 'العبارات',
+    final: 'الاختبار الختامي',
+    branch: 'لوحة الفرع',
+    reports: 'التقارير',
+    branches: 'الفروع',
+    users: 'المستخدمون',
+    import: 'الاستيراد',
+    tenants: 'البنوك',
+    content: 'المحتوى',
+    audit: 'سجل التدقيق',
+  },
+  {
+    home: 'Home',
+    placement: 'Placement',
+    units: 'Units',
+    vocab: 'Vocabulary',
+    sim: 'Simulator',
+    phrases: 'Phrases',
+    final: 'Final assessment',
+    branch: 'Branch board',
+    reports: 'Reports',
+    branches: 'Branches',
+    users: 'Users',
+    import: 'Import',
+    tenants: 'Banks',
+    content: 'Content',
+    audit: 'Audit log',
+  },
+);
+type NavKey = keyof typeof NAV;
+
+/** A tab whose label is read in the current language each time it is shown. */
+const t = (key: NavKey): Tab => ({
+  key,
+  get label() {
+    return NAV[key];
+  },
+});
 
 /** The sections each role sees, in display order; the first is the role's home. */
 export const ROLE_TABS: Readonly<Record<Role, readonly Tab[]>> = {
-  trainee: [
-    t('home', 'الرئيسية'),
-    t('placement', 'تحديد المستوى'),
-    t('units', 'الوحدات'),
-    t('vocab', 'المفردات'),
-    t('sim', 'المحاكي'),
-    t('phrases', 'العبارات'),
-    t('final', 'الاختبار الختامي'),
-  ],
-  manager: [t('branch', 'لوحة الفرع'), t('reports', 'التقارير')],
-  bank_admin: [
-    t('branches', 'الفروع'),
-    t('users', 'المستخدمون'),
-    t('import', 'الاستيراد'),
-    t('reports', 'التقارير'),
-  ],
-  platform_admin: [t('tenants', 'البنوك'), t('content', 'المحتوى'), t('audit', 'سجل التدقيق')],
+  trainee: [t('home'), t('placement'), t('units'), t('vocab'), t('sim'), t('phrases'), t('final')],
+  manager: [t('branch'), t('reports')],
+  bank_admin: [t('branches'), t('users'), t('import'), t('reports')],
+  platform_admin: [t('tenants'), t('content'), t('audit')],
 };
 
-export const ROLE_LABEL: Readonly<Record<Role, string>> = {
-  trainee: 'متدرّب',
-  manager: 'مدير فرع',
-  bank_admin: 'مسؤول البنك',
-  platform_admin: 'مسؤول المنصة',
-};
+export const ROLE_LABEL: Readonly<Record<Role, string>> = messages(
+  {
+    trainee: 'متدرّب',
+    manager: 'مدير فرع',
+    bank_admin: 'مسؤول البنك',
+    platform_admin: 'مسؤول المنصة',
+  },
+  {
+    trainee: 'Trainee',
+    manager: 'Branch manager',
+    bank_admin: 'Bank admin',
+    platform_admin: 'Platform admin',
+  },
+);
 
 /** `#/units` or `#units` → `units`; anything else → ''. O(n) in the hash length. */
 export function hashKey(hash: string): string {

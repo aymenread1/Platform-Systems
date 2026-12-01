@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { CORE } from '../i18n/core.ts';
 import { fetchMe } from '../lib/auth.ts';
 import { hrefFor, ROLE_TABS, resolveTab } from '../lib/router.ts';
 import { type SessionControls, TopBar } from '../ui/top-bar.tsx';
@@ -25,8 +26,8 @@ function useHash(): string {
 function Soon() {
   return (
     <div class="card soon">
-      <span class="pill">قريبًا</span>
-      <p class="soon-text">هذا القسم قيد الإعداد وسيتوفر قريبًا.</p>
+      <span class="pill">{CORE.soonPill}</span>
+      <p class="soon-text">{CORE.soonText}</p>
     </div>
   );
 }
@@ -75,7 +76,7 @@ function Section({ tabKey }: { tabKey: string }) {
   if (View === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ التحميل…
+        {CORE.loading}
       </p>
     );
   }
@@ -83,10 +84,10 @@ function Section({ tabKey }: { tabKey: string }) {
     return (
       <div class="card">
         <p class="status error" role="alert">
-          تعذّر تحميل هذا القسم.
+          {CORE.sectionFailed}
         </p>
         <button type="button" class="btn" onClick={() => location.reload()}>
-          إعادة تحميل الصفحة
+          {CORE.reloadPage}
         </button>
       </div>
     );
@@ -118,7 +119,7 @@ export function Shell({ session }: { session: SessionControls }) {
   return (
     <>
       <TopBar session={session} />
-      <nav class="tabs" aria-label="أقسام المنصة">
+      <nav class="tabs" aria-label={CORE.sections}>
         <div class="wrap">
           {tabs.map((t) => (
             <a

@@ -57,7 +57,7 @@
 }
 .un-head h3 {
   margin: 0;
-  text-align: right;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 .un-ar {
@@ -82,7 +82,7 @@
   min-width: 0;
 }
 .un-sub {
-  text-align: right;
+  text-align: start;
 }
 .un-obj {
   margin: 0 0 16px;
@@ -154,7 +154,7 @@
   font-family: var(--ar);
   font-size: 13px;
   font-weight: 700;
-  text-align: right;
+  text-align: start;
 }
 .opt.right .un-mark {
   color: var(--good);

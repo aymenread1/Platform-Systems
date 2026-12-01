@@ -1,6 +1,8 @@
 import type { UnitSummary } from '@beh/shared';
 import { useCallback, useEffect, useState } from 'preact/hooks';
+import { UNITS as T } from '../i18n/units.ts';
 import { errorText } from '../lib/auth.ts';
+import { fill } from '../lib/i18n.ts';
 import { loadUnits, unitNumber } from '../lib/units.ts';
 import { UnitView } from './unit-detail.tsx';
 import '../styles/placement.css';
@@ -12,11 +14,11 @@ type State =
   | { phase: 'list'; units: UnitSummary[] };
 
 function Progress({ u }: { u: UnitSummary }) {
-  if (!u.last) return <p class="note un-score">لم تحاول اختبار الوحدة بعد.</p>;
+  if (!u.last) return <p class="note un-score">{T.notTried}</p>;
   return (
     <p class="note un-score">
-      آخر محاولة: {u.last.right} من {u.last.total}
-      {u.best && ` · الأفضل: ${u.best.right} من ${u.best.total}`}
+      {fill(T.lastTry, { right: u.last.right, total: u.last.total })}
+      {u.best && fill(T.best, { right: u.best.right, total: u.best.total })}
     </p>
   );
 }
@@ -33,9 +35,9 @@ function UnitCard({ u, onOpen }: { u: UnitSummary; onOpen: (id: string) => void 
             {u.title_en}
           </h3>
           {u.completed ? (
-            <span class="pill p-good">مكتملة</span>
+            <span class="pill p-good">{T.completed}</span>
           ) : (
-            <span class="pill p-lav">غير مكتملة</span>
+            <span class="pill p-lav">{T.notCompleted}</span>
           )}
         </div>
         <p class="un-ar">{u.title_ar}</p>
@@ -47,7 +49,7 @@ function UnitCard({ u, onOpen }: { u: UnitSummary; onOpen: (id: string) => void 
           aria-describedby={`un-${u.id}`}
           onClick={() => onOpen(u.id)}
         >
-          {u.completed ? 'مراجعة الوحدة' : 'ابدأ الوحدة'}
+          {u.completed ? T.review : T.start}
         </button>
       </div>
     </li>
@@ -55,16 +57,13 @@ function UnitCard({ u, onOpen }: { u: UnitSummary; onOpen: (id: string) => void 
 }
 
 function List({ units, onOpen }: { units: UnitSummary[]; onOpen: (id: string) => void }) {
-  if (units.length === 0) return <p class="status">لا توجد وحدات منشورة حاليًا.</p>;
+  if (units.length === 0) return <p class="status">{T.none}</p>;
   const done = units.filter((u) => u.completed).length;
   return (
     <>
-      <p class="lede">
-        وحدات تغطي مواقف العمل المصرفي. افتح الوحدة لتستمع للعبارات وتحل الاختبار القصير؛ تكتمل
-        الوحدة عند الإجابة الصحيحة عن ثلثي الأسئلة على الأقل.
-      </p>
+      <p class="lede">{T.lede}</p>
       <p class="un-total" role="status">
-        أكملت {done} من {units.length} وحدات.
+        {fill(T.total, { done, total: units.length })}
       </p>
       <ul class="un-grid">
         {units.map((u) => (
@@ -97,7 +96,7 @@ export function Units() {
   if (state.phase === 'loading') {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ تحميل الوحدات…
+        {T.loadingList}
       </p>
     );
   }
@@ -108,7 +107,7 @@ export function Units() {
           {state.text}
         </p>
         <button type="button" class="btn" onClick={() => void load()}>
-          إعادة المحاولة
+          {T.retry}
         </button>
       </div>
     );

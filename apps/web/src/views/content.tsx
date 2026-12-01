@@ -1,5 +1,6 @@
 import { CONTENT_KINDS, CONTENT_PARENT, type ContentKind, type ContentListItem } from '@beh/shared';
 import { useCallback, useState } from 'preact/hooks';
+import { CONTENT as T } from '../i18n/content.ts';
 import { pages, pageText } from '../lib/admin.ts';
 import {
   badges,
@@ -9,6 +10,7 @@ import {
   PAGE,
   STATUS_TEXT,
 } from '../lib/content.ts';
+import { fill } from '../lib/i18n.ts';
 import { ListState, SelectField } from '../ui/form.tsx';
 import { useLoad } from '../ui/use-admin.ts';
 import { ContentEditor } from './content-editor.tsx';
@@ -16,13 +18,16 @@ import '../styles/admin.css';
 import '../styles/content.css';
 
 const NO_FILTER: ListFilter = { status: '', parent: '', offset: 0 };
-const CHILDREN: Partial<Record<ContentKind, ReadonlyArray<readonly [ContentKind, string]>>> = {
-  unit: [
-    ['phrase', 'العبارات'],
-    ['quiz_q', 'أسئلة الاختبار'],
-  ],
-  scenario: [['step', 'الخطوات']],
-};
+/** Child lists of a unit or scenario, labelled in the current language (read on render). */
+function children(kind: ContentKind): ReadonlyArray<readonly [ContentKind, string]> {
+  if (kind === 'unit') {
+    return [
+      ['phrase', T.phrases],
+      ['quiz_q', T.quizQs],
+    ];
+  }
+  return kind === 'scenario' ? [['step', T.steps]] : [];
+}
 
 /** Units or scenarios as [id, label] for the parent filter and the new-child form. */
 function useParents(kind: ContentKind | undefined) {
@@ -51,16 +56,21 @@ function Row(p: {
         ))}
       </div>
       <div class="row">
-        <button type="button" class="btn ghost" onClick={p.onEdit} aria-label={`تحرير ${label}`}>
-          تحرير
+        <button
+          type="button"
+          class="btn ghost"
+          onClick={p.onEdit}
+          aria-label={fill(T.editName, { name: label })}
+        >
+          {T.edit}
         </button>
-        {(CHILDREN[p.kind] ?? []).map(([child, text]) => (
+        {children(p.kind).map(([child, text]) => (
           <button
             key={child}
             type="button"
             class="btn ghost"
             onClick={() => p.onOpen(child)}
-            aria-label={`${text}: ${label}`}
+            aria-label={fill(T.childOf, { child: text, name: label })}
           >
             {text}
           </button>
@@ -82,7 +92,7 @@ function Filters(p: {
     <div class="filters">
       <SelectField
         id="cf-kind"
-        label="نوع المحتوى"
+        label={T.kind}
         value={p.kind}
         onChange={(k) => p.onKind(k as ContentKind)}
         options={CONTENT_KINDS.map((k) => [k, KIND_TEXT[k]] as const)}
@@ -90,18 +100,18 @@ function Filters(p: {
       {CONTENT_PARENT[p.kind] && (
         <SelectField
           id="cf-parent"
-          label={CONTENT_PARENT[p.kind] === 'unit' ? 'الوحدة' : 'الموقف'}
+          label={CONTENT_PARENT[p.kind] === 'unit' ? T.unit : T.scenario}
           value={p.f.parent}
           onChange={(parent) => p.onFilter({ ...p.f, parent, offset: 0 })}
-          options={[['', 'الكل'], ...p.parents]}
+          options={[['', T.all], ...p.parents]}
         />
       )}
       <SelectField
         id="cf-status"
-        label="الحالة"
+        label={T.status}
         value={p.f.status}
         onChange={(s) => p.onFilter({ ...p.f, status: s as ListFilter['status'], offset: 0 })}
-        options={[['', 'كل الحالات'], ...statuses]}
+        options={[['', T.allStatuses], ...statuses]}
       />
     </div>
   );
@@ -123,7 +133,7 @@ function Pager(p: {
         disabled={!pg.prev}
         onClick={() => go(p.f.offset - PAGE)}
       >
-        السابق
+        {T.prev}
       </button>
       <span class="muted">{pageText(p.f.offset, p.shown, p.total)}</span>
       <button
@@ -132,7 +142,7 @@ function Pager(p: {
         disabled={!pg.next}
         onClick={() => go(p.f.offset + PAGE)}
       >
-        التالي
+        {T.next}
       </button>
     </div>
   );
@@ -181,14 +191,10 @@ export function Content() {
         />
       ) : (
         <button type="button" class="btn" onClick={() => setEditing({ id: null })}>
-          إضافة إلى {KIND_TEXT[kind]}
+          {fill(T.addTo, { kind: KIND_TEXT[kind] })}
         </button>
       )}
-      <ListState
-        loading={!data}
-        error={error}
-        empty={data && !items.length ? 'لا توجد عناصر.' : null}
-      />
+      <ListState loading={!data} error={error} empty={data && !items.length ? T.empty : null} />
       {items.length > 0 && (
         <ul class="items" aria-label={KIND_TEXT[kind]}>
           {items.map((it) => (

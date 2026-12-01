@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { SIGN_IN } from '../i18n/core.ts';
 import type { ApiError } from '../lib/api.ts';
 import { errorText, requestCode, verifyCode } from '../lib/auth.ts';
 import { DEFAULT_WAIT_S, formatClock } from '../lib/countdown.ts';
+import { fill } from '../lib/i18n.ts';
 import { checkCode, checkEmail, MSG } from '../lib/validate.ts';
 import { TopBar } from '../ui/top-bar.tsx';
 import { useCountdown } from '../ui/use-countdown.ts';
@@ -36,7 +38,7 @@ interface SubmitProps {
 function Submit({ busy, wait, busyLabel, label }: SubmitProps) {
   return (
     <button type="submit" class="btn block" aria-disabled={busy || wait > 0} aria-busy={busy}>
-      {busy ? busyLabel : wait > 0 ? `حاول بعد ${formatClock(wait)}` : label}
+      {busy ? busyLabel : wait > 0 ? fill(SIGN_IN.tryAfter, { time: formatClock(wait) }) : label}
     </button>
   );
 }
@@ -65,7 +67,7 @@ function EmailStep({ initial, onSent }: { initial: string; onSent: (email: strin
   return (
     <form onSubmit={submit} noValidate>
       <div class="field">
-        <label for="email">البريد الإلكتروني للعمل</label>
+        <label for="email">{SIGN_IN.emailLabel}</label>
         <input
           ref={input}
           id="email"
@@ -85,7 +87,7 @@ function EmailStep({ initial, onSent }: { initial: string; onSent: (email: strin
       <p id="email-msg" class="msg err" role="alert">
         {form.error}
       </p>
-      <Submit busy={form.busy} wait={wait} busyLabel="جارٍ الإرسال…" label="إرسال رمز الدخول" />
+      <Submit busy={form.busy} wait={wait} busyLabel={SIGN_IN.sending} label={SIGN_IN.send} />
     </form>
   );
 }
@@ -127,7 +129,7 @@ function useCodeActions(email: string, onSignedIn: () => void) {
     form.setBusy(false);
     if (!res.ok) return onError(res.error, startResend);
     form.clear();
-    setInfo('أرسلنا رمزًا جديدًا. استخدم أحدث رمز وصلك.');
+    setInfo(SIGN_IN.resent);
     startResend(DEFAULT_WAIT_S);
   };
   return { form, info, lock, resendWait, verify, resend };
@@ -145,7 +147,7 @@ function CodeLinks({ onBack, onResend, locked, children }: CodeLinksProps) {
   return (
     <div class="spread">
       <button type="button" class="btn link" onClick={onBack}>
-        تغيير البريد
+        {SIGN_IN.changeEmail}
       </button>
       <button type="button" class="btn link" aria-disabled={locked} onClick={onResend}>
         {children}
@@ -166,10 +168,10 @@ function CodeStep({ email, onBack, onSignedIn }: CodeStepProps) {
   return (
     <form onSubmit={submit} noValidate>
       <p id="code-hint" class="msg info">
-        إذا كان <bdi class="en">{email}</bdi> مسجّلًا لدينا فسيصله رمز من 6 أرقام صالح لمدة 10 دقائق.
+        {SIGN_IN.hintBefore} <bdi class="en">{email}</bdi> {SIGN_IN.hintAfter}
       </p>
       <div class="field">
-        <label for="code">رمز الدخول</label>
+        <label for="code">{SIGN_IN.codeLabel}</label>
         <input
           ref={input}
           id="code"
@@ -192,9 +194,11 @@ function CodeStep({ email, onBack, onSignedIn }: CodeStepProps) {
       <p id="code-info" class="msg ok" role="status">
         {info}
       </p>
-      <Submit busy={form.busy} wait={lock} busyLabel="جارٍ التحقق…" label="دخول" />
+      <Submit busy={form.busy} wait={lock} busyLabel={SIGN_IN.verifying} label={SIGN_IN.enter} />
       <CodeLinks onBack={onBack} onResend={resend} locked={form.busy || resendWait > 0}>
-        {resendWait > 0 ? `إعادة الإرسال بعد ${formatClock(resendWait)}` : 'إعادة إرسال الرمز'}
+        {resendWait > 0
+          ? fill(SIGN_IN.resendIn, { time: formatClock(resendWait) })
+          : SIGN_IN.resend}
       </CodeLinks>
     </form>
   );
@@ -210,12 +214,8 @@ export function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: () 
       <main id="main">
         <div class="wrap">
           <section class="card narrow" aria-labelledby="signin-title">
-            <h2 id="signin-title">تسجيل الدخول</h2>
-            <p class="lede">
-              {step === 'email'
-                ? 'أدخل بريدك الإلكتروني للعمل وسنرسل إليك رمز دخول.'
-                : 'أدخل الرمز المرسل إلى بريدك.'}
-            </p>
+            <h2 id="signin-title">{SIGN_IN.title}</h2>
+            <p class="lede">{step === 'email' ? SIGN_IN.emailLede : SIGN_IN.codeLede}</p>
             <p class="msg info" role="status">
               {step === 'email' ? notice : ''}
             </p>

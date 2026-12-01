@@ -1,5 +1,6 @@
 import type { ScenarioDetail, ScenarioResult, ScenarioSubmit } from '@beh/shared';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { SIM_UI } from '../i18n/simulator.ts';
 import { errorText } from '../lib/auth.ts';
 import {
   checkStep,
@@ -82,7 +83,7 @@ function Starting({ error, onRetry }: { error: string; onRetry: () => void }) {
   if (!error) {
     return (
       <p class="status" role="status" aria-live="polite">
-        جارٍ بدء الموقف…
+        {SIM_UI.starting}
       </p>
     );
   }
@@ -92,7 +93,7 @@ function Starting({ error, onRetry }: { error: string; onRetry: () => void }) {
         {error}
       </p>
       <button type="button" class="btn" onClick={onRetry}>
-        إعادة المحاولة
+        {SIM_UI.retry}
       </button>
     </>
   );
@@ -138,7 +139,7 @@ function Play({
       )}
       {canNext && (
         <button type="button" class="btn" onClick={() => p.setShown(p.shown + 1)}>
-          الخطوة التالية
+          {SIM_UI.nextStep}
         </button>
       )}
       <p class="msg err" role="alert">
@@ -146,12 +147,12 @@ function Play({
       </p>
       {p.pending && !p.result && p.error && (
         <button type="button" class="btn" disabled={p.busy} onClick={p.retry}>
-          إعادة الإرسال
+          {SIM_UI.resend}
         </button>
       )}
       {p.pending && !p.result && !p.error && (
         <p class="status" role="status">
-          جارٍ احتساب النتيجة…
+          {SIM_UI.scoring}
         </p>
       )}
       {p.result && <Score result={p.result} onAgain={() => reload('')} onClose={onClose} />}
@@ -214,11 +215,11 @@ export function ScenarioRun({ id, onClose }: { id: string; onClose: () => void }
   return (
     <>
       <button type="button" class="btn ghost" onClick={onClose}>
-        <span aria-hidden="true">→</span> كل المواقف
+        <span aria-hidden="true">{SIM_UI.backArrow}</span> {SIM_UI.allScenarios}
       </button>
       {state.phase === 'loading' && (
         <p class="status" role="status" aria-live="polite">
-          جارٍ تحميل الموقف…
+          {SIM_UI.loadingOne}
         </p>
       )}
       {state.phase === 'error' && (

@@ -1,13 +1,22 @@
 import { emailSchema, otpCodeSchema } from '@beh/shared';
+import { messages } from './i18n.ts';
 
 export type Checked = { ok: true; value: string } | { ok: false; message: string };
 
-export const MSG = {
-  emailEmpty: 'أدخل بريدك الإلكتروني.',
-  emailInvalid: 'أدخل بريدًا إلكترونيًا صحيحًا، مثل name@bank.sa.',
-  codeEmpty: 'أدخل الرمز المرسل إلى بريدك.',
-  codeInvalid: 'الرمز 6 أرقام بالضبط.',
-} as const;
+export const MSG = messages(
+  {
+    emailEmpty: 'أدخل بريدك الإلكتروني.',
+    emailInvalid: 'أدخل بريدًا إلكترونيًا صحيحًا، مثل name@bank.sa.',
+    codeEmpty: 'أدخل الرمز المرسل إلى بريدك.',
+    codeInvalid: 'الرمز 6 أرقام بالضبط.',
+  },
+  {
+    emailEmpty: 'Enter your email address.',
+    emailInvalid: 'Enter a valid email address, such as name@bank.sa.',
+    codeEmpty: 'Enter the code sent to your email.',
+    codeInvalid: 'The code is exactly 6 digits.',
+  },
+);
 
 /** Arabic-Indic (٠–٩) and Persian (۰–۹) digits → ASCII, so a code typed on an Arabic keyboard works. */
 export function toAsciiDigits(s: string): string {

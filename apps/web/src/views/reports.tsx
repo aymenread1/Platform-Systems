@@ -1,5 +1,6 @@
 import type { ReportSummary } from '@beh/shared';
 import { useEffect, useState } from 'preact/hooks';
+import { REPORTS } from '../i18n/reports.ts';
 import { adminErrorText } from '../lib/form.ts';
 import { loadSummary, NO_REPORT_FILTER, periodError, type ReportFilter } from '../lib/reports.ts';
 import { ListState } from '../ui/form.tsx';
@@ -54,14 +55,10 @@ function ReportPage(p: { lede: string; table: boolean }) {
 
 /** FR-15 (manager): the dashboard of the branches assigned to the signed-in manager. */
 export function BranchBoard() {
-  return (
-    <ReportPage lede="أرقام فروعك المسندة إليك فقط: التقدم والمستويات والمتأخرون." table={false} />
-  );
+  return <ReportPage lede={REPORTS.boardLede} table={false} />;
 }
 
 /** FR-16 (bank_admin: the bank; manager: own branches): summary and the trainee table. */
 export function Reports() {
-  return (
-    <ReportPage lede="المؤشرات نفسها مع التصفية حسب الفرع والفترة، وجدول المتدربين." table={true} />
-  );
+  return <ReportPage lede={REPORTS.reportsLede} table={true} />;
 }

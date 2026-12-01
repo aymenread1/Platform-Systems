@@ -1,5 +1,10 @@
 import { useState } from 'preact/hooks';
-import { type DownloadedFile, downloadErrorText, fetchFile } from '../lib/download.ts';
+import {
+  DOWNLOAD_TEXT,
+  type DownloadedFile,
+  downloadErrorText,
+  fetchFile,
+} from '../lib/download.ts';
 
 /** Hands a fetched file to the browser's download (an object URL freed right after). */
 function save(file: DownloadedFile): void {
@@ -50,7 +55,7 @@ export function DownloadButton(p: Props) {
         aria-label={p.ariaLabel}
         onClick={onClick}
       >
-        {busy ? 'جارٍ التجهيز…' : p.label}
+        {busy ? DOWNLOAD_TEXT.preparing : p.label}
       </button>
       {error && (
         <p class="msg err" role="alert">

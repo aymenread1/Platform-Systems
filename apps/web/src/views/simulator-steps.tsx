@@ -1,5 +1,6 @@
 import type { ScenarioRun as RunInfo, StepResult } from '@beh/shared';
 import { useEffect, useRef } from 'preact/hooks';
+import { SIM_UI } from '../i18n/simulator.ts';
 import { GRADE_CLASS, GRADE_TEXT } from '../lib/scenarios.ts';
 import { canSpeak, speak } from '../lib/speech.ts';
 
@@ -45,16 +46,16 @@ export function Pick({ step, focus, busy, onPick }: PickProps) {
           <button
             type="button"
             class="say"
-            aria-label="استمع للعميل"
+            aria-label={SIM_UI.listen}
             onClick={() => speak(window, step.prompt)}
           >
             <span aria-hidden="true">▶</span>
           </button>
-          <span class="note">استمع للعميل</span>
+          <span class="note">{SIM_UI.listen}</span>
         </div>
       )}
       <fieldset class="pl-options">
-        <legend class="sim-pick">اختر ردك:</legend>
+        <legend class="sim-pick">{SIM_UI.pick}</legend>
         {step.options.map((o, j) => (
           <button
             type="button"

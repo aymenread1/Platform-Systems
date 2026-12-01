@@ -1,10 +1,37 @@
 import { CERTIFICATE_REVOKED, EXPORT_MAX_ROWS, EXPORT_TOO_LARGE, PDF_BUSY } from '@beh/shared';
 import { classify, type FetchLike, sessionEnded } from './api.ts';
 import { parseRetryAfter } from './countdown.ts';
+import { fill, formatNumber, messages } from './i18n.ts';
 import { type ReportFilter, type TableState, tableParams } from './reports.ts';
 
 // FR-17 / FR-19 downloads: the file is fetched (so a refusal shows as a message, not as a JSON
 // page), then handed to the browser as a blob. The server checks scope, size and role.
+
+export const DOWNLOAD_TEXT = messages(
+  {
+    preparing: 'جارٍ التجهيز…',
+    busy: 'الخادم مشغول بتوليد ملفات أخرى. حاول بعد {s} ثوانٍ.',
+    tooLargePdf:
+      'النتائج أكثر من {max} صف، وهو حد ملف PDF. صدّر Excel (حتى {excel} صف) أو ضيّق التصفية.',
+    tooLarge: 'النتائج أكثر من {max} صف. ضيّق التصفية (فرع أو فترة أو بحث) ثم صدّر.',
+    revoked: 'هذه الشهادة ملغاة، فلا يمكن تنزيلها.',
+    network: 'تعذّر الاتصال بالخادم. تحقق من الشبكة وحاول مجددًا.',
+    forbidden: 'لا تملك صلاحية تنزيل هذا الملف.',
+    failed: 'تعذّر تنزيل الملف. حاول مجددًا.',
+  },
+  {
+    preparing: 'Preparing…',
+    busy: 'The server is busy generating other files. Try again in {s} seconds.',
+    tooLargePdf:
+      'The results exceed {max} rows, the PDF limit. Export to Excel (up to {excel} rows) or narrow the filters.',
+    tooLarge:
+      'The results exceed {max} rows. Narrow the filters (branch, period or search), then export.',
+    revoked: 'This certificate has been revoked, so it cannot be downloaded.',
+    network: 'Could not reach the server. Check your connection and try again.',
+    forbidden: 'You do not have permission to download this file.',
+    failed: 'Could not download the file. Try again.',
+  },
+);
 
 export interface DownloadedFile {
   blob: Blob;
@@ -93,19 +120,22 @@ export function exportPath(f: ReportFilter, t: TableState, format: 'xlsx' | 'pdf
 export function downloadErrorText(e: DownloadError): string {
   switch (e.kind) {
     case 'busy':
-      return `الخادم مشغول بتوليد ملفات أخرى. حاول بعد ${e.retryAfter} ثوانٍ.`;
-    case 'tooLarge':
-      return e.maxRows < EXPORT_MAX_ROWS
-        ? `النتائج أكثر من ${e.maxRows.toLocaleString('en-US')} صف، وهو حد ملف PDF. صدّر Excel (حتى ${EXPORT_MAX_ROWS.toLocaleString('en-US')} صف) أو ضيّق التصفية.`
-        : `النتائج أكثر من ${e.maxRows.toLocaleString('en-US')} صف. ضيّق التصفية (فرع أو فترة أو بحث) ثم صدّر.`;
+      return fill(DOWNLOAD_TEXT.busy, { s: e.retryAfter });
+    case 'tooLarge': {
+      const vars = { max: formatNumber(e.maxRows), excel: formatNumber(EXPORT_MAX_ROWS) };
+      return fill(
+        e.maxRows < EXPORT_MAX_ROWS ? DOWNLOAD_TEXT.tooLargePdf : DOWNLOAD_TEXT.tooLarge,
+        vars,
+      );
+    }
     case 'revoked':
-      return 'هذه الشهادة ملغاة، فلا يمكن تنزيلها.';
+      return DOWNLOAD_TEXT.revoked;
     case 'network':
-      return 'تعذّر الاتصال بالخادم. تحقق من الشبكة وحاول مجددًا.';
+      return DOWNLOAD_TEXT.network;
     case 'forbidden':
     case 'notFound':
-      return 'لا تملك صلاحية تنزيل هذا الملف.';
+      return DOWNLOAD_TEXT.forbidden;
     default:
-      return 'تعذّر تنزيل الملف. حاول مجددًا.';
+      return DOWNLOAD_TEXT.failed;
   }
 }

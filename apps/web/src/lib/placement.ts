@@ -10,6 +10,7 @@ import {
 } from '@beh/shared';
 import { type ApiError, type FetchLike, request } from './api.ts';
 import type { Outcome } from './auth.ts';
+import { formatDate as formatLocaleDate, messages } from './i18n.ts';
 
 /** GET /learn/placement, validated; a malformed answer counts as a server error. */
 export async function loadPlacement(fetchImpl?: FetchLike): Promise<Outcome<PlacementView>> {
@@ -76,38 +77,62 @@ export function toPayload(
 
 // ---- Texts ------------------------------------------------------------------------------------
 
-export const LEVEL_TEXT: Readonly<Record<Level, string>> = {
-  A2: 'ننصح بالالتحاق أولًا بمستوى مناسب من برنامج الإنجليزية العام، ثم الانضمام للبرنامج.',
-  B1: 'مستوى مناسب للبرنامج. ركّز على الأرقام والعبارات الوظيفية في الوحدات 1–5.',
-  B2: 'مستوى جيد. ركّز على المحادثات الصعبة والمراسلات والمنتجات.',
-  C1: 'مستوى متقدم. ركّز على عرض المنتجات والتدريب الفردي.',
-};
+export const LEVEL_TEXT = messages(
+  {
+    A2: 'ننصح بالالتحاق أولًا بمستوى مناسب من برنامج الإنجليزية العام، ثم الانضمام للبرنامج.',
+    B1: 'مستوى مناسب للبرنامج. ركّز على الأرقام والعبارات الوظيفية في الوحدات 1–5.',
+    B2: 'مستوى جيد. ركّز على المحادثات الصعبة والمراسلات والمنتجات.',
+    C1: 'مستوى متقدم. ركّز على عرض المنتجات والتدريب الفردي.',
+  } satisfies Record<Level, string>,
+  {
+    A2: 'We recommend first joining a suitable level of the general English programme, then this programme.',
+    B1: 'A suitable level for the programme. Focus on numbers and functional phrases in units 1–5.',
+    B2: 'A good level. Focus on difficult conversations, correspondence and products.',
+    C1: 'An advanced level. Focus on presenting products and one-to-one coaching.',
+  },
+);
 
-/** A date such as «31 ديسمبر 2026» (Gregorian, Western digits). O(1). */
+const ERR = messages(
+  {
+    stale: 'تم تحديث أسئلة الاختبار. أعد تحميله وأجب من جديد.',
+    conflict: 'تعذّر حفظ الإجابات. أعد تحميل الاختبار.',
+    limited: 'لا يمكن إعادة الاختبار الآن.',
+    invalid: 'الإجابات غير مكتملة أو غير صالحة. أعد تحميل الاختبار.',
+    network: 'تعذّر الاتصال بالخادم. إجاباتك محفوظة، أعد الإرسال.',
+    other: 'حدث خطأ غير متوقع. أعد الإرسال بعد قليل.',
+  },
+  {
+    stale: 'The test questions have been updated. Reload the test and answer again.',
+    conflict: 'Your answers could not be saved. Reload the test.',
+    limited: 'You cannot retake the test right now.',
+    invalid: 'The answers are incomplete or invalid. Reload the test.',
+    network: 'Could not reach the server. Your answers are kept; send them again.',
+    other: 'Something went wrong. Send your answers again in a moment.',
+  },
+);
+
+/** A date such as «31 ديسمبر 2026» or «31 December 2026» (Gregorian, Western digits). O(1). */
 export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', {
+  return formatLocaleDate(new Date(iso), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'Asia/Riyadh',
-  }).format(new Date(iso));
+  });
 }
 
 /** What to tell the trainee after a failed submission, and whether to reload the test. */
 export function submitError(error: ApiError): { text: string; reload: boolean } {
   switch (error.kind) {
     case 'conflict':
-      if (error.type === PLACEMENT_STALE) {
-        return { text: 'تم تحديث أسئلة الاختبار. أعد تحميله وأجب من جديد.', reload: true };
-      }
-      return { text: 'تعذّر حفظ الإجابات. أعد تحميل الاختبار.', reload: true };
+      return { text: error.type === PLACEMENT_STALE ? ERR.stale : ERR.conflict, reload: true };
     case 'limited':
-      return { text: 'لا يمكن إعادة الاختبار الآن.', reload: true };
+      return { text: ERR.limited, reload: true };
     case 'invalid':
-      return { text: 'الإجابات غير مكتملة أو غير صالحة. أعد تحميل الاختبار.', reload: true };
+      return { text: ERR.invalid, reload: true };
     case 'network':
-      return { text: 'تعذّر الاتصال بالخادم. إجاباتك محفوظة، أعد الإرسال.', reload: false };
+      return { text: ERR.network, reload: false };
     default:
-      return { text: 'حدث خطأ غير متوقع. أعد الإرسال بعد قليل.', reload: false };
+      return { text: ERR.other, reload: false };
   }
 }
