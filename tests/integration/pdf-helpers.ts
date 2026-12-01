@@ -4,8 +4,14 @@
 // Skia maps each shaped Arabic glyph to its presentation form, e.g. U+FECB for an initial ع).
 import { inflateSync } from 'node:zlib';
 import { buildApp } from '../../apps/server/src/app.ts';
-import type { PdfEngine, PdfJob, PdfRenderer } from '../../apps/server/src/pdf/renderer.ts';
-import type * as h from './helpers.ts';
+import {
+  PDF_LIMITS,
+  type PdfEngine,
+  type PdfJob,
+  type PdfLimits,
+  type PdfRenderer,
+} from '../../apps/server/src/pdf/renderer.ts';
+import * as h from './helpers.ts';
 import type * as p from './placement-helpers.ts';
 
 export interface PdfInfo {
@@ -68,6 +74,9 @@ export function pdfInfo(buf: Buffer): PdfInfo {
 export const letters = (text: Iterable<string>) =>
   new Set([...text].flatMap((t) => [...t.normalize('NFKC')]));
 
+/** T-25: the shared queue's limits without the per-bank cap (for tests of the queue itself). */
+export const QUEUE_ONLY: PdfLimits = { ...PDF_LIMITS, perOwner: Number.MAX_SAFE_INTEGER };
+
 /** A promise and its resolve / reject (Promise.withResolvers is not in the tests' lib). */
 export function deferred<T>() {
   let resolve: (v: T) => void = () => undefined;
@@ -101,6 +110,7 @@ export function gatedEngine() {
 export function buildServer(dbs: h.Dbs, clock: p.Clock, pdf?: PdfRenderer) {
   return buildApp({
     sql: dbs.db,
+    rateLimits: h.UNLIMITED,
     auth: {
       hmacKey: Buffer.alloc(32, 7),
       certKeys: { current: Buffer.alloc(32, 9) },

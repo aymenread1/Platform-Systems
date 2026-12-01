@@ -173,9 +173,17 @@ export type TraineePage = z.infer<typeof traineePageSchema>;
 
 /** FR-17: the most rows one export may hold; a larger result is refused (narrow the filters). */
 export const EXPORT_MAX_ROWS = 10_000;
+/**
+ * FR-17 / T-25: the most rows of a PDF export (≈ 70 A4 pages), so it renders within NFR-04's 5 s;
+ * a larger result is refused with EXPORT_TOO_LARGE and `maxRows` (use XLSX or narrow the filters).
+ */
+export const PDF_MAX_ROWS = 2_000;
+/** The most rows of an export in `format`. O(1). */
+export const exportMaxRows = (format: 'xlsx' | 'pdf') =>
+  format === 'pdf' ? PDF_MAX_ROWS : EXPORT_MAX_ROWS;
 export const EXPORT_FORMATS = ['xlsx', 'pdf'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
-/** 422 type of an export whose filters match more than EXPORT_MAX_ROWS trainees. */
+/** 422 type of an export whose filters match more rows than its format allows (`maxRows`). */
 export const EXPORT_TOO_LARGE = 'urn:beh:problem:export-too-large';
 /** 503 type of a PDF refused because the renderer's queue is full (Retry-After is set). */
 export const PDF_BUSY = 'urn:beh:problem:pdf-busy';

@@ -1,4 +1,4 @@
-import { CERTIFICATE_REVOKED, EXPORT_TOO_LARGE, PDF_BUSY } from '@beh/shared';
+import { CERTIFICATE_REVOKED, EXPORT_MAX_ROWS, EXPORT_TOO_LARGE, PDF_BUSY } from '@beh/shared';
 import { classify, type FetchLike, sessionEnded } from './api.ts';
 import { parseRetryAfter } from './countdown.ts';
 import { type ReportFilter, type TableState, tableParams } from './reports.ts';
@@ -13,7 +13,7 @@ export interface DownloadedFile {
 
 export type DownloadError =
   | { kind: 'busy'; retryAfter: number }
-  | { kind: 'tooLarge' }
+  | { kind: 'tooLarge'; maxRows: number }
   | { kind: 'revoked' }
   | { kind: 'unauthorized' | 'forbidden' | 'notFound' | 'invalid' | 'server' | 'network' };
 
@@ -27,26 +27,33 @@ export function attachmentName(header: string | null, fallback: string): string 
   return m ? (m[1] as string) : fallback;
 }
 
-/** The problem type of a JSON error body; a body that is not JSON has none. */
-async function problemType(res: Response): Promise<string | undefined> {
-  if (!/json/.test(res.headers.get('content-type') ?? '')) return undefined;
+/** The problem type (and row cap) of a JSON error body; a body that is not JSON has neither. */
+async function problemOf(res: Response): Promise<{ type?: string; maxRows?: number }> {
+  if (!/json/.test(res.headers.get('content-type') ?? '')) return {};
   const body = (await res.json().then(
     (x: unknown) => x,
     () => null,
-  )) as { type?: unknown } | null;
-  return typeof body?.type === 'string' ? body.type : undefined;
+  )) as { type?: unknown; maxRows?: unknown } | null;
+  return {
+    ...(typeof body?.type === 'string' ? { type: body.type } : {}),
+    ...(Number.isInteger(body?.maxRows) ? { maxRows: body?.maxRows as number } : {}),
+  };
 }
 
 /** What a refused download means for the user. O(1). */
 export async function downloadError(res: Response, nowMs: number): Promise<DownloadError> {
-  const type = await problemType(res);
-  if (res.status === 503 && type === PDF_BUSY) {
-    return { kind: 'busy', retryAfter: parseRetryAfter(res.headers.get('retry-after'), nowMs) };
+  const { type, maxRows = EXPORT_MAX_ROWS } = await problemOf(res);
+  // T-25: a full PDF queue, another export of this session still running, the bank's export rate
+  // or a saturated server (429 / 503 with Retry-After) all mean «wait and try again».
+  const wait = res.headers.get('retry-after');
+  if (res.status === 503 && (type === PDF_BUSY || wait !== null)) {
+    return { kind: 'busy', retryAfter: parseRetryAfter(wait, nowMs) };
   }
-  if (res.status === 422 && type === EXPORT_TOO_LARGE) return { kind: 'tooLarge' };
+  if (res.status === 422 && type === EXPORT_TOO_LARGE) return { kind: 'tooLarge', maxRows };
   if (res.status === 409 && type === CERTIFICATE_REVOKED) return { kind: 'revoked' };
-  const e = classify(res.status, null, type, nowMs);
-  if (e.kind === 'privacy' || e.kind === 'conflict' || e.kind === 'limited') {
+  const e = classify(res.status, wait, type, nowMs);
+  if (e.kind === 'limited') return { kind: 'busy', retryAfter: e.retryAfter };
+  if (e.kind === 'privacy' || e.kind === 'conflict') {
     return { kind: e.kind === 'privacy' ? 'forbidden' : 'invalid' };
   }
   return { kind: e.kind };
@@ -88,7 +95,9 @@ export function downloadErrorText(e: DownloadError): string {
     case 'busy':
       return `الخادم مشغول بتوليد ملفات أخرى. حاول بعد ${e.retryAfter} ثوانٍ.`;
     case 'tooLarge':
-      return 'النتائج أكثر من 10,000 صف. ضيّق التصفية (فرع أو فترة أو بحث) ثم صدّر.';
+      return e.maxRows < EXPORT_MAX_ROWS
+        ? `النتائج أكثر من ${e.maxRows.toLocaleString('en-US')} صف، وهو حد ملف PDF. صدّر Excel (حتى ${EXPORT_MAX_ROWS.toLocaleString('en-US')} صف) أو ضيّق التصفية.`
+        : `النتائج أكثر من ${e.maxRows.toLocaleString('en-US')} صف. ضيّق التصفية (فرع أو فترة أو بحث) ثم صدّر.`;
     case 'revoked':
       return 'هذه الشهادة ملغاة، فلا يمكن تنزيلها.';
     case 'network':

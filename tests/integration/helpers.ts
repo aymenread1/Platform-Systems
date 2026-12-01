@@ -8,6 +8,7 @@ import postgres, { type TransactionSql } from 'postgres';
 import { readSeed, seedContent } from '../../apps/server/src/db/content-seed.ts';
 import { migrate } from '../../apps/server/src/db/migrate.ts';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
+import type { RateLimits } from '../../apps/server/src/rate-limit.ts';
 
 export const appUrl = process.env.TEST_DATABASE_URL ?? '';
 export const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL ?? '';
@@ -171,3 +172,22 @@ export async function countRows(dbs: Dbs, table: string): Promise<number> {
 export async function ensureContent({ owner }: Dbs): Promise<number> {
   return seedContent(owner, await readSeed());
 }
+
+const NO_LIMIT = { limit: Number.MAX_SAFE_INTEGER, windowMs: 60_000 };
+/**
+ * T-25: request limits no test reaches. The functional suites fire hundreds of requests from one
+ * address, user and session in seconds (property and worst-case runs), far beyond real use; they
+ * test behaviour, not limits. The limits themselves are tested at their boundaries in
+ * limits-*.test.ts and tests/unit/rate-limit.test.ts.
+ */
+export const UNLIMITED: Partial<RateLimits> = {
+  cookieIp: NO_LIMIT,
+  badSessionIp: NO_LIMIT,
+  learnWrite: NO_LIMIT,
+  adminWrite: NO_LIMIT,
+  userSearch: NO_LIMIT,
+  importUpload: NO_LIMIT,
+  exportTenant: NO_LIMIT,
+  certificatePdfTenant: NO_LIMIT,
+  sessionExports: Number.MAX_SAFE_INTEGER,
+};

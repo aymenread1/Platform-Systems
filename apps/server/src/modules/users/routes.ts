@@ -30,7 +30,8 @@ function idOf(req: FastifyRequest): string {
 export function registerUsers(app: FastifyInstance): void {
   const guard = { preHandler: requireRole('bank_admin'), bodyLimit: 4096 };
 
-  app.get('/api/v1/admin/users', guard, async (req, reply) => {
+  const search = { ...guard, config: { rateLimit: 'userSearch' as const } };
+  app.get('/api/v1/admin/users', search, async (req, reply) => {
     const q = userQuerySchema.safeParse(req.query);
     if (!q.success) return sendProblem(reply, 422);
     const out = await inTenant(req, async (tx) => {

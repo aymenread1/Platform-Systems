@@ -29,9 +29,20 @@ export interface PdfLimits {
   timeoutMs: number;
   /** Seconds a refused client is told to wait. */
   retryAfterS: number;
+  /**
+   * T-25: jobs one owner (bank) may have rendering or waiting at once, so no bank can fill the
+   * shared queue; one more is refused like a full queue. Unset → no per-owner cap.
+   */
+  perOwner?: number;
 }
 
-export const PDF_LIMITS: PdfLimits = { pages: 2, queue: 20, timeoutMs: 30_000, retryAfterS: 5 };
+export const PDF_LIMITS: PdfLimits = {
+  pages: 2,
+  queue: 20,
+  timeoutMs: 30_000,
+  retryAfterS: 5,
+  perOwner: 6,
+};
 
 /** The renderer cannot produce this document now; the route answers 503 with Retry-After. */
 export class PdfUnavailableError extends Error {
@@ -72,6 +83,8 @@ export class PdfRenderer {
   #closed = false;
   readonly #waiting: Waiter[] = [];
   readonly #idle: Array<() => void> = [];
+  /** Jobs rendering or waiting, per owner (only owners with at least one). */
+  readonly #owned = new Map<string, number>();
 
   constructor(launch: () => Promise<PdfEngine>, limits: PdfLimits = PDF_LIMITS) {
     this.#launch = launch;
@@ -88,14 +101,37 @@ export class PdfRenderer {
     };
   }
 
-  /** Waits for a page (or is refused), renders, frees the page. O(1) besides the render. */
-  async render(job: PdfJob): Promise<Buffer> {
-    await this.#acquire();
+  /**
+   * Waits for a page (or is refused), renders, frees the page. `owner` (the bank) counts against
+   * the per-owner cap. O(1) besides the render.
+   */
+  async render(job: PdfJob, owner?: string): Promise<Buffer> {
+    const leave = this.#enter(owner);
     try {
-      return await this.#run(job);
+      await this.#acquire();
+      try {
+        return await this.#run(job);
+      } finally {
+        this.#release();
+      }
     } finally {
-      this.#release();
+      leave();
     }
+  }
+
+  /** Counts the job against its owner's cap, or refuses it (PdfBusyError). O(1). */
+  #enter(owner: string | undefined): () => void {
+    const cap = this.#limits.perOwner;
+    if (owner === undefined || cap === undefined) return () => undefined;
+    const n = this.#owned.get(owner) ?? 0;
+    if (n >= cap)
+      throw new PdfBusyError('pdf renderer busy for this owner', this.#limits.retryAfterS);
+    this.#owned.set(owner, n + 1);
+    return () => {
+      const left = (this.#owned.get(owner) ?? 1) - 1;
+      if (left > 0) this.#owned.set(owner, left);
+      else this.#owned.delete(owner);
+    };
   }
 
   /** Refuses new and queued jobs, lets running ones finish (up to their deadline), then closes. */

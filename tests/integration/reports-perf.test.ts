@@ -123,16 +123,18 @@ test('NFR-04 / FR-17: XLSX export of ~10,000 trainees — p95 < 5 s', async () =
   assert.ok(p95(ms) < 5000, `p95 ${p95(ms)}`);
 });
 
-test('NFR-04 / FR-17: PDF export of a printable report (~1,100 rows) p95 < 5 s; ~10,000 rows measured', async () => {
-  // «موظف 1…»: 1,000–1,999 and 100–199 and so on — about 1,100 trainees, ≈ 37 A4 pages. The
-  // full bank (≈ 330 pages) is measured for the record: on the dev machine it is above NFR-04 and
-  // is carried to T-25 (ADR-0004: a separate PDF service if the load needs it).
+test('NFR-04 / FR-17: PDF export of ~1,100 rows p95 < 5 s; the whole bank (9,948 > 2,000) → 422', async () => {
+  // «موظف 1…»: 1,000–1,999 and 100–199 and so on — about 1,100 trainees, ≈ 37 A4 pages. T-25: the
+  // full bank (≈ 330 pages, ≈ 7.3 s here) is over the PDF cap of 2,000 rows, chosen so a PDF meets
+  // NFR-04; it is refused at once (XLSX keeps 10,000). The cap itself: limits-export.test.ts.
   const q = encodeURIComponent('موظف 1');
   await exportTimes(`${EXPORT}?format=pdf&q=${q}`, 1); // the browser launch is not part of it
   const { ms: small } = await exportTimes(`${EXPORT}?format=pdf&q=${q}`, 5);
-  const { ms: big, bytes } = await exportTimes(`${EXPORT}?format=pdf`, 3);
-  console.log(
-    `NFR-04 PDF ~1,100 rows: p95 ${Math.round(p95(small))} ms; PDF 9,948 rows: max ${Math.round(Math.max(...big))} ms, ${bytes} bytes`,
-  );
+  console.log(`NFR-04 PDF ~1,100 rows: p95 ${Math.round(p95(small))} ms`);
   assert.ok(p95(small) < 5000, `p95 ${p95(small)}`);
+  const start = performance.now();
+  const whole = await a.call(server, 'GET', `${EXPORT}?format=pdf`, admin);
+  assert.equal(whole.statusCode, 422);
+  assert.equal(whole.json().maxRows, 2000);
+  assert.ok(performance.now() - start < 1000, 'refused without rendering');
 });

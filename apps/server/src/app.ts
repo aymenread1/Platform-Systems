@@ -26,9 +26,11 @@ import { registerTenants } from './modules/tenants/routes.ts';
 import { registerUnits } from './modules/units/routes.ts';
 import { registerUsers } from './modules/users/routes.ts';
 import { registerVocab } from './modules/vocab/routes.ts';
+import { OverloadGuard, type OverloadOptions, registerOverload } from './overload.ts';
 import { launchChromium } from './pdf/chromium.ts';
 import { PdfRenderer, PdfUnavailableError } from './pdf/renderer.ts';
 import { sendProblem } from './problem.ts';
+import { Limiters, type RateLimits } from './rate-limit.ts';
 import { isApi, registerSecurity } from './security.ts';
 
 export interface AppOptions {
@@ -54,6 +56,12 @@ export interface AppOptions {
   chromiumPath?: string;
   /** PUBLIC_BASE_URL: origin of the public verify links printed on certificates (QR). */
   publicBaseUrl?: string;
+  /** T-25 request limits (ADR-0007); a test may raise or lower any of them. Default RATE_LIMITS. */
+  rateLimits?: Partial<RateLimits>;
+  /** T-25 / NFR-06 load shedding (overload.ts). Default OVERLOAD. */
+  overload?: Partial<OverloadOptions>;
+  /** Clock of the limiters and the load shedder (ms). Default: real time. */
+  limitClock?: () => number;
 }
 
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
@@ -64,6 +72,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     trustProxy: opts.trustProxy ?? false,
   };
   const app = Fastify(options);
+  // First hook of all: a saturated instance refuses before any other work (NFR-06).
+  registerOverload(app, new OverloadGuard(opts.overload, opts.limitClock));
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof NotFoundError) return sendProblem(reply, 404);
@@ -77,7 +87,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     }
     // A deadlock or serialization failure between concurrent writers: safe to retry at once.
     const code = (err as { code?: unknown }).code;
-    if (code === '40P01' || code === '40001') {
+    // T-25: so is a statement cancelled by statement_timeout (57014) under load: it rolled back.
+    if (code === '40P01' || code === '40001' || code === '57014') {
       return sendProblem(reply.header('retry-after', '1'), 503);
     }
     // A refused admin write (FR-04/05/06): the rule broken, never the conflicting row.
@@ -105,7 +116,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   registerHealth(app, opts.sql, opts.healthTimeoutMs ?? 2000);
   if (opts.auth) {
     const { hmacKey, mailer, certKeys, now = () => new Date() } = opts.auth;
-    registerSessions(app, { sql: opts.sql, now });
+    const limits = new Limiters(opts.rateLimits, opts.limitClock);
+    registerSessions(app, { sql: opts.sql, now, limits });
     registerAuth(app, { sql: opts.sql, hmacKey, mailer, now });
     registerPrivacy(app, { sql: opts.sql });
     registerAudit(app, { sql: opts.sql });

@@ -18,6 +18,12 @@ const problem = (status: number, type: string, extra: Record<string, string> = {
     ...extra,
   });
 
+/** T-25: the 422 of an export over its format's cap names the cap. */
+const tooLarge = (maxRows: unknown) =>
+  answer(422, JSON.stringify({ type: EXPORT_TOO_LARGE, status: 422, maxRows }), {
+    'content-type': 'application/problem+json',
+  });
+
 test('FR-17/FR-19: a file — its bytes and the server-given name (else the fallback)', async () => {
   const ok = await d.fetchFile(
     '/learn/certificate.pdf',
@@ -39,14 +45,19 @@ test('FR-17/FR-19: a file — its bytes and the server-given name (else the fall
 test('FR-17/FR-19: refusals — busy (Retry-After), too large, revoked, roles, session, network', async () => {
   const cases: Array<[FetchLike, d.DownloadError]> = [
     [problem(503, PDF_BUSY, { 'retry-after': '5' }), { kind: 'busy', retryAfter: 5 }],
-    [problem(422, EXPORT_TOO_LARGE), { kind: 'tooLarge' }],
+    [problem(422, EXPORT_TOO_LARGE), { kind: 'tooLarge', maxRows: 10_000 }],
+    [tooLarge(2000), { kind: 'tooLarge', maxRows: 2000 }],
+    [tooLarge(10_000), { kind: 'tooLarge', maxRows: 10_000 }],
+    [tooLarge('2000'), { kind: 'tooLarge', maxRows: 10_000 }],
     [problem(409, CERTIFICATE_REVOKED), { kind: 'revoked' }],
     [problem(422, 'about:blank'), { kind: 'invalid' }],
     [problem(409, 'urn:other'), { kind: 'invalid' }],
     [problem(403, 'urn:beh:problem:privacy-ack-required'), { kind: 'forbidden' }],
     [problem(403, 'about:blank'), { kind: 'forbidden' }],
     [problem(404, 'about:blank'), { kind: 'notFound' }],
-    [problem(429, 'about:blank', { 'retry-after': '3' }), { kind: 'invalid' }],
+    // T-25: another export of the session running, the bank's export rate, a saturated server.
+    [problem(429, 'about:blank', { 'retry-after': '3' }), { kind: 'busy', retryAfter: 3 }],
+    [problem(503, 'about:blank', { 'retry-after': '7' }), { kind: 'busy', retryAfter: 7 }],
     [problem(503, 'about:blank'), { kind: 'server' }],
     [answer(500, 'oops', { 'content-type': 'text/plain' }), { kind: 'server' }],
     [answer(500, '{bad json', { 'content-type': 'application/json' }), { kind: 'server' }],
@@ -72,7 +83,7 @@ test('FR-17/FR-19: refusals — busy (Retry-After), too large, revoked, roles, s
 test('FR-17/FR-19: every refusal has a message in Arabic', () => {
   const kinds: d.DownloadError[] = [
     { kind: 'busy', retryAfter: 5 },
-    { kind: 'tooLarge' },
+    { kind: 'tooLarge', maxRows: 10_000 },
     { kind: 'revoked' },
     { kind: 'network' },
     { kind: 'forbidden' },
@@ -84,6 +95,12 @@ test('FR-17/FR-19: every refusal has a message in Arabic', () => {
   for (const t of texts) assert.match(t, /[؀-ۿ]/);
   assert.ok(texts[0]?.includes('5'));
   assert.ok(texts[1]?.includes('10,000'));
+  assert.ok(!texts[1]?.includes('PDF'));
+  // T-25 / FR-17: a PDF over its 2,000-row cap points to Excel (10,000) or narrower filters.
+  const pdfText = d.downloadErrorText({ kind: 'tooLarge', maxRows: 2000 });
+  for (const part of ['2,000', 'PDF', 'Excel', '10,000', 'ضيّق التصفية']) {
+    assert.ok(pdfText.includes(part), part);
+  }
 });
 
 test('FR-17: the export URL is the table on screen — filters, search, sort; no paging', () => {

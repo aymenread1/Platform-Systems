@@ -2,11 +2,12 @@ import { CERTIFICATE_REVOKED, revokeResultSchema, revokeSchema, uuidSchema } fro
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
+import { WindowLimiter } from '../../rate-limit.ts';
 import { audit } from '../audit/service.ts';
+import { holdExportSlot } from '../auth/limits.ts';
 import { rateKey } from '../auth/service.ts';
 import { currentSession, inTenant, NotFoundError, requireRole } from '../auth/session.ts';
 import { certificateHtml } from './pdf.ts';
-import { WindowLimiter } from './rate-limit.ts';
 import * as repo from './repo.ts';
 import * as service from './service.ts';
 import { type CertKeys, tokenHash } from './token.ts';
@@ -62,9 +63,11 @@ function registerVerify(app: FastifyInstance): void {
 function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): void {
   app.get(
     '/api/v1/learn/certificate.pdf',
-    { preHandler: requireRole('trainee') },
+    { preHandler: requireRole('trainee'), config: { rateLimit: 'certificatePdfTenant' } },
     async (req, reply) => {
-      const { userId } = currentSession(req);
+      const session = currentSession(req);
+      if (!holdExportSlot(req, reply, session)) return reply;
+      const { userId } = session;
       const found = await inTenant(req, (tx) => service.ofHolder(tx, userId, deps.keys));
       if (!found) throw new NotFoundError();
       const c = found.certificate;
@@ -74,7 +77,8 @@ function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): vo
         issuedAt: new Date(c.issuedAt),
         verifyUrl: `${deps.publicBaseUrl}${c.verifyPath}`,
       });
-      const file = await deps.pdf.render({ html, landscape: true, pageNumbers: false });
+      const job = { html, landscape: true, pageNumbers: false };
+      const file = await deps.pdf.render(job, session.tenantId ?? undefined);
       const meta = { serial: c.serial };
       await inTenant(req, (tx) =>
         audit(tx, req, { action: 'certificate.download', target: `certificate:${found.id}`, meta }),

@@ -19,6 +19,7 @@ export interface Clock {
 export function buildServer(dbs: h.Dbs, clock: Clock): Promise<FastifyInstance> {
   return buildApp({
     sql: dbs.db,
+    rateLimits: h.UNLIMITED,
     auth: {
       hmacKey: Buffer.alloc(32, 7),
       certKeys: { current: Buffer.alloc(32, 9) },

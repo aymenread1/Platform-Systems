@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import { certificateSchema, revokeSchema } from '@beh/shared';
 import fc from 'fast-check';
 import { conflictType } from '../../apps/server/src/db/conflict.ts';
-import { WindowLimiter } from '../../apps/server/src/modules/certificates/rate-limit.ts';
 import {
   TOKEN_RE,
   tokenHash,
@@ -20,6 +19,7 @@ import {
   VERIFY_CSS,
   verifiedPage,
 } from '../../apps/server/src/modules/certificates/verify-page.ts';
+import { WindowLimiter } from '../../apps/server/src/rate-limit.ts';
 
 const KEY = Buffer.alloc(32, 7);
 

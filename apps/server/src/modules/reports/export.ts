@@ -1,6 +1,6 @@
 import type { Writable } from 'node:stream';
 import {
-  EXPORT_MAX_ROWS,
+  exportMaxRows,
   FORMULA_START,
   periodBounds,
   type ReportExportQuery,
@@ -33,18 +33,19 @@ const SORT_NAMES: Readonly<Record<ReportSort, string>> = {
 };
 
 /**
- * The rows to export, or 'tooLarge' when the filters match more than EXPORT_MAX_ROWS trainees.
- * Two queries (scope, rows); O(n) for n ≤ 10,001 rows.
+ * The rows to export, or { tooLarge: the cap } when the filters match more trainees than the
+ * format allows (XLSX 10,000; PDF 2,000: T-25). Two queries (scope, rows); O(n) for n ≤ cap + 1.
  */
 export async function exportDoc(
   tx: TransactionSql,
   session: Session,
   q: ReportExportQuery,
   now: Date,
-): Promise<ExportDoc | 'tooLarge'> {
+): Promise<ExportDoc | { tooLarge: number }> {
   const s = await scope(tx, session, q.branch);
-  const rows = await repo.exportRows(tx, s.ids, periodBounds(q), q, EXPORT_MAX_ROWS + 1);
-  if (rows.length > EXPORT_MAX_ROWS) return 'tooLarge';
+  const max = exportMaxRows(q.format);
+  const rows = await repo.exportRows(tx, s.ids, periodBounds(q), q, max + 1);
+  if (rows.length > max) return { tooLarge: max };
   const branch = s.branches.find((b) => b.id === q.branch)?.name ?? 'كل الفروع المتاحة';
   const filter: Array<[string, string]> = [
     ['الفرع', branch],

@@ -98,7 +98,7 @@ test('FR-19: the certificate PDF — one A4 landscape page, embedded fonts, the 
 test('FR-19: the page shows the QR of PUBLIC_BASE_URL + verify path, and escapes a hostile name', async () => {
   const fake = pdf.gatedEngine();
   fake.state.gate.resolve();
-  const app = await pdf.buildServer(dbs, clock, new PdfRenderer(fake.launch));
+  const app = await pdf.buildServer(dbs, clock, new PdfRenderer(fake.launch, pdf.QUEUE_ONLY));
   const a = { ...api, server: app };
   const hostile = '<img src=x onerror=alert(1)> "سارة" & \'نورة\'';
   const { t, cert } = await certified(a, hostile);
@@ -160,7 +160,7 @@ test('FR-19 / FR-22: a download is audited (certificate id and serial, no name)'
 
 test('ADR-0004: queue full → 503 PDF_BUSY with Retry-After; ≤ 2 render; nothing audited for refusals', async () => {
   const fake = pdf.gatedEngine();
-  const renderer = new PdfRenderer(fake.launch);
+  const renderer = new PdfRenderer(fake.launch, pdf.QUEUE_ONLY);
   const app = await pdf.buildServer(dbs, clock, renderer);
   const a = { ...api, server: app };
   const { t } = await certified(a);
@@ -217,7 +217,7 @@ const DOC = {
 };
 
 test('ADR-0004: stress — 25 parallel real renders: never more than 2 pages, 22 PDFs, 3 refused', async () => {
-  const renderer = new PdfRenderer(() => launchChromium());
+  const renderer = new PdfRenderer(() => launchChromium(), pdf.QUEUE_ONLY);
   const html = await certificateHtml(DOC);
   const out = await Promise.allSettled(
     Array.from({ length: 25 }, () =>

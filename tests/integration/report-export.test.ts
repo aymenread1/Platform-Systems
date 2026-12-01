@@ -259,7 +259,7 @@ test('ADR-0004 / FR-17: 25 parallel PDF exports — at most 2 render, 22 served,
   await h.reset(dbs);
   const w = await r.world(dbs, 1);
   const fake = pdf.gatedEngine();
-  const renderer = new PdfRenderer(fake.launch);
+  const renderer = new PdfRenderer(fake.launch, pdf.QUEUE_ONLY);
   const app = await pdf.buildServer(dbs, clock, renderer);
   const pending = Array.from({ length: 25 }, () => get(`${EXPORT}?format=pdf`, w.adminToken, app));
   let refused = 0;

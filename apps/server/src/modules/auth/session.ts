@@ -11,6 +11,8 @@ import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from
 import type { Sql, TransactionSql } from 'postgres';
 import { withTenant } from '../../db/tenant.ts';
 import { sendProblem } from '../../problem.ts';
+import type { Limiters, RouteRule } from '../../rate-limit.ts';
+import { afterAuth, beforeLookup, lookupFailed, tooMany } from './limits.ts';
 import * as repo from './repo.ts';
 
 export interface Session {
@@ -26,6 +28,8 @@ export interface Session {
 export interface SessionDeps {
   sql: Sql;
   now: () => Date;
+  /** T-25 request limits (ADR-0007). */
+  limits: Limiters;
 }
 
 declare module 'fastify' {
@@ -38,6 +42,8 @@ declare module 'fastify' {
   interface FastifyContextConfig {
     /** FR-23: reachable before the privacy notice is acknowledged (/me, the ack, logout only). */
     privacyExempt?: boolean;
+    /** T-25: a limit of its own on top of the write budget (ADR-0007). */
+    rateLimit?: RouteRule;
   }
 }
 
@@ -68,14 +74,20 @@ export function readToken(header: string | undefined): string | null {
   return null;
 }
 
-async function authenticate(req: FastifyRequest): Promise<Session | null> {
+/** The session, null (none), or the Retry-After seconds of an address over its limits (T-25). */
+async function authenticate(req: FastifyRequest): Promise<Session | null | number> {
   if (req.session) return req.session;
   const token = readToken(req.headers.cookie);
   if (!token) return null;
+  const wait = beforeLookup(req);
+  if (wait) return wait;
   const id = createHash('sha256').update(token).digest();
   const { sql, now } = req.server.sessionDeps;
   const row = await repo.touchSession(sql, id, now());
-  if (!row) return null;
+  if (!row) {
+    lookupFailed(req);
+    return null;
+  }
   req.session = {
     id,
     userId: row.user_id,
@@ -91,10 +103,13 @@ async function authenticate(req: FastifyRequest): Promise<Session | null> {
  * preHandler: no valid session → 401 (and the stale cookie is cleared); privacy notice not yet
  * acknowledged → 403 of type PRIVACY_ACK_REQUIRED, unless the route is `privacyExempt`
  * (FR-23, checked before the role so every guarded page is closed alike); other role → 403.
+ * T-25: an address over its cookie or failed-lookup budget → 429 before any lookup; a user (or
+ * bank) over its budget for this request → 429 after the role check (limits.ts).
  */
 export function requireRole(...roles: Role[]): preHandlerAsyncHookHandler {
   return async (req, reply) => {
     const session = await authenticate(req);
+    if (typeof session === 'number') return tooMany(reply, session);
     if (!session) {
       if (req.headers.cookie?.includes(SESSION_COOKIE)) reply.header('set-cookie', CLEAR_COOKIE);
       return sendProblem(reply, 401);
@@ -103,6 +118,8 @@ export function requireRole(...roles: Role[]): preHandlerAsyncHookHandler {
       return sendProblem(reply, 403, PRIVACY_ACK_REQUIRED);
     }
     if (!roles.includes(session.role)) return sendProblem(reply, 403);
+    const wait = afterAuth(req, session);
+    if (wait) return tooMany(reply, wait);
   };
 }
 
@@ -118,7 +135,8 @@ export function currentSession(req: FastifyRequest): Session {
 export function inTenant<T>(req: FastifyRequest, fn: (tx: TransactionSql) => Promise<T>) {
   const tenantId = currentSession(req).tenantId;
   if (!tenantId) throw new NotFoundError();
-  return withTenant(req.server.sessionDeps.sql, tenantId, fn);
+  const guard = req.server.overload;
+  return withTenant(req.server.sessionDeps.sql, tenantId, fn, (ms) => guard.poolWait(ms));
 }
 
 /**

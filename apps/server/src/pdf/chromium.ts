@@ -29,10 +29,16 @@ async function print(context: BrowserContext, job: PdfJob): Promise<Buffer> {
 /**
  * Launches headless Chromium: `executablePath` (PDF_CHROMIUM_PATH, e.g. the system image's
  * Chromium) or else the browser Playwright installed for this version of playwright-core.
+ * T-25: always with Chromium's own sandbox (`chromiumSandbox: true`), a second wall around the
+ * renderer besides no script and no network. Container note (ADR-0004): the sandbox needs user
+ * namespaces, so the image runs as a non-root user with a seccomp profile that allows them (as in
+ * Playwright's Docker guide); never turn it off with --no-sandbox. If the platform refuses, the
+ * launch fails, renders answer 503 PDF_BUSY and the error is logged.
  */
 export async function launchChromium(executablePath?: string): Promise<PdfEngine> {
   const browser = await chromium.launch({
     ...(executablePath ? { executablePath } : {}),
+    chromiumSandbox: true,
     args: ['--disable-dev-shm-usage'],
   });
   return {

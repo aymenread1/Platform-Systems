@@ -77,7 +77,8 @@ export async function registerImports(app: FastifyInstance): Promise<void> {
     await scope.register(multipart, {
       limits: { fileSize: IMPORT_MAX_BYTES, files: 1, fields: 4, headerPairs: 20 },
     });
-    scope.post('/api/v1/admin/imports', { preHandler: guard.preHandler }, async (req, reply) => {
+    const upload = { preHandler: guard.preHandler, config: { rateLimit: 'importUpload' as const } };
+    scope.post('/api/v1/admin/imports', upload, async (req, reply) => {
       const bank = currentSession(req).tenantId as string;
       if (!gate.enter(bank)) {
         reply.header('retry-after', String(IMPORT_RETRY_AFTER_S));
