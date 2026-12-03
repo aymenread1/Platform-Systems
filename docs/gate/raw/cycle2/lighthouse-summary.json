@@ -1,0 +1,314 @@
+{
+  "signin": {
+    "runs": [
+      {
+        "perf": 99,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 1659,
+        "fcp_ms": 1369,
+        "tbt_ms": 9,
+        "cls": 0.0312,
+        "lcp_element": "<p class=\"lede\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 99,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 1662,
+        "fcp_ms": 1368,
+        "tbt_ms": 16,
+        "cls": 0.0312,
+        "lcp_element": "<p class=\"lede\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 99,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 1663,
+        "fcp_ms": 1368,
+        "tbt_ms": 4,
+        "cls": 0.0312,
+        "lcp_element": "<p class=\"lede\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    ],
+    "median_lcp_ms": 1662,
+    "lcp_pass": true
+  },
+  "trainee-home": {
+    "runs": [
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2434,
+        "fcp_ms": 1219,
+        "tbt_ms": 7,
+        "cls": 0.0014,
+        "lcp_element": "<p class=\"en home-pod-en\" lang=\"en\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2428,
+        "fcp_ms": 1367,
+        "tbt_ms": 10,
+        "cls": 0.0014,
+        "lcp_element": "<p class=\"en home-pod-en\" lang=\"en\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2424,
+        "fcp_ms": 1365,
+        "tbt_ms": 9,
+        "cls": 0.0014,
+        "lcp_element": "<p class=\"en home-pod-en\" lang=\"en\">",
+        "final_url": "http://localhost:3103/",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    ],
+    "median_lcp_ms": 2428,
+    "lcp_pass": true
+  },
+  "manager-reports": {
+    "runs": [
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2405,
+        "fcp_ms": 1214,
+        "tbt_ms": 0,
+        "cls": 0.0001,
+        "lcp_element": "<p id=\"rf-hint\" class=\"hint\">",
+        "final_url": "http://localhost:3103/#/reports",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2466,
+        "fcp_ms": 1219,
+        "tbt_ms": 9,
+        "cls": 0.0001,
+        "lcp_element": "<p id=\"rf-hint\" class=\"hint\">",
+        "final_url": "http://localhost:3103/#/reports",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2405,
+        "fcp_ms": 1214,
+        "tbt_ms": 1,
+        "cls": 0.0001,
+        "lcp_element": "<p id=\"rf-hint\" class=\"hint\">",
+        "final_url": "http://localhost:3103/#/reports",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    ],
+    "median_lcp_ms": 2405,
+    "lcp_pass": true
+  },
+  "platform-audit": {
+    "runs": [
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2329,
+        "fcp_ms": 1218,
+        "tbt_ms": 51,
+        "cls": 0.0001,
+        "lcp_element": "<p class=\"msg info\">",
+        "final_url": "http://localhost:3103/#/audit",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2328,
+        "fcp_ms": 1217,
+        "tbt_ms": 58,
+        "cls": 0.0001,
+        "lcp_element": "<p class=\"msg info\">",
+        "final_url": "http://localhost:3103/#/audit",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 96,
+        "lcp_ms": 2301,
+        "fcp_ms": 1361,
+        "tbt_ms": 31,
+        "cls": 0.0001,
+        "lcp_element": "<p class=\"msg info\">",
+        "final_url": "http://localhost:3103/#/audit",
+        "console_errors": [],
+        "failed_a11y": [],
+        "failed_bp": ["inspector-issues"],
+        "lighthouse": "12.8.2",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      }
+    ],
+    "median_lcp_ms": 2328,
+    "lcp_pass": true
+  }
+}

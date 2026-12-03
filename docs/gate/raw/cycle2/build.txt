@@ -1,4 +1,4 @@
-Thu Dec  3 16:13:00 AST 2026
+# 2026-12-03T17:01:34+03:00 npm run build
 
 > build
 > npm run build -w @beh/web
@@ -12,7 +12,7 @@ transforming...
 ✓ 220 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                      0.77 kB │ gzip:  0.44 kB
+dist/index.html                                                      0.92 kB │ gzip:  0.51 kB
 dist/assets/montserrat-latin-600-normal-UVxSCcoG.woff2              18.68 kB
 dist/assets/montserrat-latin-400-normal-BLhwKU8k.woff2              18.78 kB
 dist/assets/montserrat-latin-700-normal-BdjcYUrC.woff2              18.82 kB
@@ -33,30 +33,30 @@ dist/assets/units-Bc3HP8bm.css                                       2.27 kB │
 dist/assets/vocab-DevdqOGr.css                                       2.89 kB │ gzip:  1.02 kB
 dist/assets/index-_mgFBAJ2.css                                       8.89 kB │ gzip:  2.52 kB
 dist/assets/speech-C-m7fgA2.js                                       0.25 kB │ gzip:  0.17 kB
-dist/assets/ring-Dp2wEhAc.js                                         0.54 kB │ gzip:  0.35 kB
-dist/assets/use-admin-Egff6Ac5.js                                    0.70 kB │ gzip:  0.42 kB
-dist/assets/admin-DF-Pv_NU.js                                        2.00 kB │ gzip:  0.93 kB
-dist/assets/units-CE-Fxg-k.js                                        2.65 kB │ gzip:  1.32 kB
-dist/assets/placement-Dx9bUtR6.js                                    3.30 kB │ gzip:  1.62 kB
-dist/assets/final-CSDyLA9e.js                                        4.27 kB │ gzip:  1.93 kB
-dist/assets/shell-B-oCB3HC.js                                        4.33 kB │ gzip:  1.66 kB
-dist/assets/home-CJecRkbi.js                                         4.36 kB │ gzip:  1.89 kB
-dist/assets/audit-BGUIxNSj.js                                        4.46 kB │ gzip:  2.02 kB
-dist/assets/phrases-Cs3Rcn4Z.js                                      4.55 kB │ gzip:  2.11 kB
-dist/assets/tenants-d8RjaxUp.js                                      4.81 kB │ gzip:  2.01 kB
-dist/assets/vocab-BNGwGu57.js                                        4.87 kB │ gzip:  2.24 kB
-dist/assets/download-button-ICLQpYPv.js                              5.62 kB │ gzip:  2.78 kB
-dist/assets/branches-DVOA6l2J.js                                     5.64 kB │ gzip:  2.25 kB
-dist/assets/admin-BnDZFS_x.js                                        6.44 kB │ gzip:  2.84 kB
-dist/assets/placement-BjonHX_y.js                                    6.99 kB │ gzip:  2.75 kB
-dist/assets/units-CK5wcnCe.js                                        7.98 kB │ gzip:  3.00 kB
-dist/assets/final-BEe5IYe8.js                                        9.58 kB │ gzip:  3.66 kB
-dist/assets/reports-B4NpYcN0.js                                     11.19 kB │ gzip:  4.20 kB
-dist/assets/simulator-CrArVgkp.js                                   11.88 kB │ gzip:  4.51 kB
-dist/assets/imports-DHw4O1tK.js                                     12.85 kB │ gzip:  5.28 kB
-dist/assets/users-RAWBq5Am.js                                       15.34 kB │ gzip:  5.91 kB
-dist/assets/content-9M4fKBKJ.js                                     24.12 kB │ gzip:  8.61 kB
-dist/assets/index-JA3zT5d_.js                                      144.70 kB │ gzip: 46.13 kB
+dist/assets/ring-BrLAzJlH.js                                         0.54 kB │ gzip:  0.35 kB
+dist/assets/use-admin-D7WMno6p.js                                    0.70 kB │ gzip:  0.42 kB
+dist/assets/admin-vU1TuFdm.js                                        2.00 kB │ gzip:  0.93 kB
+dist/assets/units-B2CfmjU9.js                                        2.65 kB │ gzip:  1.32 kB
+dist/assets/placement-C2YQVHsu.js                                    3.30 kB │ gzip:  1.61 kB
+dist/assets/final-DywgSGi8.js                                        4.27 kB │ gzip:  1.93 kB
+dist/assets/shell-XIhhyrA5.js                                        4.33 kB │ gzip:  1.65 kB
+dist/assets/home-DZHTDUY6.js                                         4.36 kB │ gzip:  1.89 kB
+dist/assets/audit-HAEjTkE8.js                                        4.46 kB │ gzip:  2.01 kB
+dist/assets/phrases-BOMnz9v5.js                                      4.55 kB │ gzip:  2.11 kB
+dist/assets/tenants-DeE3hhMp.js                                      4.81 kB │ gzip:  2.01 kB
+dist/assets/vocab-CxomKmqB.js                                        4.87 kB │ gzip:  2.24 kB
+dist/assets/download-button-DdqlcFD3.js                              5.62 kB │ gzip:  2.78 kB
+dist/assets/branches-B6qkqIyq.js                                     5.64 kB │ gzip:  2.25 kB
+dist/assets/admin-D6jDTJek.js                                        6.44 kB │ gzip:  2.84 kB
+dist/assets/placement-CzF0-Mc9.js                                    6.99 kB │ gzip:  2.75 kB
+dist/assets/units-NMxUfvgu.js                                        7.98 kB │ gzip:  3.00 kB
+dist/assets/final-COZWDiYB.js                                        9.58 kB │ gzip:  3.65 kB
+dist/assets/reports-Ba5Ixksz.js                                     11.19 kB │ gzip:  4.20 kB
+dist/assets/simulator-DUmCGV3X.js                                   11.88 kB │ gzip:  4.51 kB
+dist/assets/imports-DDfVQRfc.js                                     12.85 kB │ gzip:  5.28 kB
+dist/assets/users-CK0QKTOF.js                                       15.34 kB │ gzip:  5.91 kB
+dist/assets/content-DBH0APwp.js                                     24.12 kB │ gzip:  8.60 kB
+dist/assets/index-D-URqkAa.js                                      144.74 kB │ gzip: 46.14 kB
 
-[32m✓ built in 328ms[39m
-EXIT 0
+[32m✓ built in 269ms[39m
+exit 0

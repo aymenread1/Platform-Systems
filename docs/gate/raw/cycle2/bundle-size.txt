@@ -1,0 +1,27 @@
+# 2026-12-03T17:03:41+03:00 initial assets of apps/web/dist/index.html served by the production server (NODE_ENV=production, 127.0.0.1:3201)
+src="/assets/index-D-URqkAa.js"
+href="/assets/index-_mgFBAJ2.css"
+href="/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2"
+href="/assets/shell-XIhhyrA5.js"
+/assets/index-D-URqkAa.js identity content-length: 144746 144746
+/assets/index-D-URqkAa.js gzip     content-length: 45723 content-encoding: gzip 45723
+/assets/index-D-URqkAa.js br       content-length: 39762 content-encoding: br 39762
+/assets/index-_mgFBAJ2.css identity content-length: 8898 8898
+/assets/index-_mgFBAJ2.css gzip     content-length: 2499 content-encoding: gzip 2499
+/assets/index-_mgFBAJ2.css br       content-length: 2174 content-encoding: br 2174
+/assets/shell-XIhhyrA5.js identity content-length: 4339 4339
+/assets/shell-XIhhyrA5.js gzip     content-length: 1659 content-encoding: gzip 1659
+/assets/shell-XIhhyrA5.js br       content-length: 1511 content-encoding: br 1511
+/ identity content-length: 924 924
+/ gzip     content-length: 924 924
+/ br       content-length: 924 924
+# on disk
+144746 apps/web/dist/assets/index-D-URqkAa.js
+39762 apps/web/dist/assets/index-D-URqkAa.js.br
+45723 apps/web/dist/assets/index-D-URqkAa.js.gz
+8898 apps/web/dist/assets/index-_mgFBAJ2.css
+2174 apps/web/dist/assets/index-_mgFBAJ2.css.br
+2499 apps/web/dist/assets/index-_mgFBAJ2.css.gz
+4339 apps/web/dist/assets/shell-XIhhyrA5.js
+1511 apps/web/dist/assets/shell-XIhhyrA5.js.br
+1659 apps/web/dist/assets/shell-XIhhyrA5.js.gz

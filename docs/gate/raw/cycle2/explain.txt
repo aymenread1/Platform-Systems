@@ -1,0 +1,318 @@
+# EXPLAIN ANALYZE — measured pass, 2026-12-03T14:23:57.780Z
+
+## summary: report_rows, whole bank (50 branches)
+Execution Time: 90.759 ms
+Aggregate  (cost=17.75..17.77 rows=1 width=72) (actual time=90.315..90.315 rows=1 loops=1)
+  Buffers: shared hit=3171
+  ->  Function Scan on report_rows  (cost=0.25..10.25 rows=1000 width=64) (actual time=88.118..88.523 rows=9948 loops=1)
+        Buffers: shared hit=3171
+Planning Time: 0.030 ms
+Execution Time: 90.759 ms
+
+## summary: report_rows, 1 branch (scoped path)
+Execution Time: 12.389 ms
+Aggregate  (cost=17.75..17.77 rows=1 width=72) (actual time=12.216..12.216 rows=1 loops=1)
+  Buffers: shared hit=2662
+  ->  Function Scan on report_rows  (cost=0.25..10.25 rows=1000 width=64) (actual time=12.168..12.176 rows=199 loops=1)
+        Buffers: shared hit=2662
+Planning Time: 0.049 ms
+Execution Time: 12.389 ms
+
+## report_rows_bank body (enable_seqscan=off as in the function), whole bank
+Execution Time: 99.217 ms
+Hash Join  (cost=17617.27..17692.72 rows=3 width=267) (actual time=26.707..97.614 rows=9948 loops=1)
+  Hash Cond: (m.branch_id = b.id)
+  Buffers: shared hit=2936
+  CTE units
+    ->  Aggregate  (cost=48.12..48.14 rows=1 width=64) (actual time=0.064..0.066 rows=1 loops=1)
+          Buffers: shared hit=23
+          ->  Nested Loop  (cost=4.37..48.07 rows=10 width=16) (actual time=0.037..0.059 rows=10 loops=1)
+                Buffers: shared hit=23
+                ->  Bitmap Heap Scan on content_items i  (cost=4.22..6.35 rows=10 width=16) (actual time=0.021..0.024 rows=10 loops=1)
+                      Recheck Cond: (kind = 'unit'::content_kind)
+                      Heap Blocks: exact=2
+                      Buffers: shared hit=3
+                      ->  Bitmap Index Scan on content_items_kind_parent_idx  (cost=0.00..4.22 rows=10 width=0) (actual time=0.017..0.017 rows=12 loops=1)
+                            Index Cond: (kind = 'unit'::content_kind)
+                            Buffers: shared hit=1
+                ->  Index Only Scan using content_versions_one_published_idx on content_versions v  (cost=0.14..4.16 rows=1 width=16) (actual time=0.003..0.003 rows=1 loops=10)
+                      Index Cond: (item_id = i.id)
+                      Heap Fetches: 10
+                      Buffers: shared hit=20
+  CTE measured
+    ->  Nested Loop  (cost=4286.70..17560.94 rows=3333 width=181) (actual time=26.652..88.522 rows=9948 loops=1)
+          Buffers: shared hit=2934
+          ->  CTE Scan on units  (cost=0.00..0.02 rows=1 width=32) (actual time=0.065..0.065 rows=1 loops=1)
+                Buffers: shared hit=23
+          ->  Hash Left Join  (cost=4286.70..17494.26 rows=3333 width=177) (actual time=26.573..84.350 rows=9948 loops=1)
+                Hash Cond: (u.id = d.user_id)
+                Buffers: shared hit=2911
+                ->  Merge Left Join  (cost=369.45..13568.27 rows=3333 width=169) (actual time=6.812..61.124 rows=9948 loops=1)
+                      Merge Cond: (u.id = f.user_id)
+                      Buffers: shared hit=2455
+                      ->  Merge Left Join  (cost=361.29..13551.70 rows=3333 width=137) (actual time=6.788..59.857 rows=9948 loops=1)
+                            Merge Cond: (u.id = p.user_id)
+                            Buffers: shared hit=2453
+                            ->  Merge Left Join  (cost=360.87..11093.44 rows=3333 width=134) (actual time=6.779..49.295 rows=9948 loops=1)
+                                  Merge Cond: (u.id = r.user_id)
+                                  Buffers: shared hit=2033
+                                  ->  Sort  (cost=360.44..368.77 rows=3333 width=102) (actual time=6.760..8.312 rows=9948 loops=1)
+                                        Sort Key: u.id
+                                        Sort Method: quicksort  Memory: 1698kB
+                                        Buffers: shared hit=221
+                                        ->  Index Scan using users_active_trainees_idx on users u  (cost=0.42..165.41 rows=3333 width=102) (actual time=0.027..3.249 rows=9948 loops=1)
+                                              Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                              Filter: (branch_id = ANY ('{29292e39-80a3-4aa7-84de-a0ea86b7d421,74659b87-fcf0-4514-8228-f5f22206ba76,f8db2c99-cbd4-47bc-b83d-a7d5d0cd500f,f52f6f3f-798f-48b7-97ba-98e377a4875f,643a9416-74e3-4128-95dc-06f527197123,499cf4f2-23e3-4397-9c14-abf2d4b78259,c8c4f288-e3c5-4d02-86e1-3238376d2c67,b38a4344-50ed-4e5d-a03a-efb068e77738,b4203906-d768-48c1-9399-6592131ef025,21c10351-2564-4501-a85d-9aa8d03a0d9e,85fa6d03-8412-448b-82d3-9343615fc5df,2a2019fa-5fbf-4763-a5e1-c68eddd0e0d1,5dcd5b54-813b-4ad3-8d79-e65d3cad137c,9370338a-4fe2-4719-ae46-a6c8d4837e05,d5c52ce2-942d-42ab-b99a-f9a4a96bfa24,17a1c5ea-65f9-48dc-81a9-46b45ed8dfde,9d6a2964-d7cd-41c1-a656-3e8807b6e5c8,41f04838-89c7-4cde-97c0-2bf7ac030c45,5f23e756-3264-4570-b460-3844369ef147,9c20fa18-38be-4c76-ad95-5304114c9991,348eea4d-7765-4985-bc2e-cb1aab68b799,faad1c58-a215-4bfc-8725-7841d2ebec3d,d70f5189-4ab2-479c-a33d-f921b93c1ff6,257f6b1a-e7ef-4247-80ae-183785dc0cf4,a9b53405-87e3-47db-a248-2b3fac10ab12,b1faa75f-3228-4f63-a0f1-f3e512b67ca4,e655c415-20c2-49ef-8db4-412b1908fb59,fd3a2cbd-1644-4a53-8dd3-ff5227b16c7d,3fa160a7-643f-4415-932c-ec07131901c5,fbc72e94-c9d3-4010-8eb7-d3b2e092a263,b73e31d5-64ec-4116-99b1-00e0497e75a1,f6c69773-3d58-4963-99d0-6e5cefaf93ee,4b98d4ee-fe00-4e9c-b77e-b08efbe33a29,3bb72ae0-ad39-4ee0-9a49-76bd9cdd205b,49d4ab64-8abb-4e3e-baed-7a5e4a3ee9f6,0ac151f5-3f3d-42ed-ab2f-55f21fc0acb9,126e2d68-c154-4af1-b345-0d59a6aaee70,27e1c50d-d01c-4638-9633-4547470e2166,d0557edd-165c-489d-918e-5a8d64d93b08,e61aa842-b970-4f48-b3e4-0fa9374fb853,2437dd4f-cd6d-41e2-b0c2-81248e5a3837,71d8abf2-28d6-4cb1-ad37-99b884cb5c38,421d069d-44f8-4cdb-8c06-dbf6b421ebf8,71b56217-f04c-42c9-bc46-b9bf314f3e8f,f9e6c59b-92c4-41b6-8556-66a509bf7a6e,7adaf4f3-6811-47da-be9c-009575e46206,6f21c2a7-e97c-446f-aa27-d204306ec298,0b3a9651-ef38-4a26-b520-3f8c061b0833,b8d23a7c-2a8a-4b03-aedd-fd47aa7eddd5,acd5ea2d-f601-4cab-92b0-183f5724a781}'::uuid[]))
+                                              Buffers: shared hit=221
+                                  ->  GroupAggregate  (cost=0.43..10558.59 rows=9963 width=48) (actual time=0.016..37.368 rows=9948 loops=1)
+                                        Group Key: r.user_id
+                                        Buffers: shared hit=1812
+                                        ->  Index Only Scan using report_results_user_idx on report_results r  (cost=0.43..9737.69 rows=139272 width=23) (actual time=0.009..15.898 rows=139272 loops=1)
+                                              Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                              Heap Fetches: 0
+                                              Buffers: shared hit=1812
+                            ->  Result  (cost=0.42..2292.42 rows=9948 width=43) (actual time=0.008..7.938 rows=9948 loops=1)
+                                  Buffers: shared hit=420
+                                  ->  Unique  (cost=0.42..2292.42 rows=9948 width=43) (actual time=0.008..6.725 rows=9948 loops=1)
+                                        Buffers: shared hit=420
+                                        ->  Index Only Scan using placement_attempts_user_idx on placement_attempts p  (cost=0.42..2217.42 rows=30000 width=43) (actual time=0.007..3.644 rows=29998 loops=1)
+                                              Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                              Heap Fetches: 0
+                                              Buffers: shared hit=420
+                      ->  Unique  (cost=8.16..8.21 rows=1 width=72) (actual time=0.023..0.023 rows=0 loops=1)
+                            Buffers: shared hit=2
+                            ->  Incremental Sort  (cost=8.16..8.21 rows=2 width=72) (actual time=0.023..0.023 rows=0 loops=1)
+                                  Sort Key: f.user_id, f.submitted_at DESC, f.id DESC
+                                  Presorted Key: f.user_id
+                                  Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                                  Buffers: shared hit=2
+                                  ->  Index Scan using final_attempts_user_idx on final_attempts f  (cost=0.14..8.15 rows=1 width=72) (actual time=0.002..0.002 rows=0 loops=1)
+                                        Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                        Filter: (submitted_at IS NOT NULL)
+                                        Buffers: shared hit=2
+                ->  Hash  (cost=3886.85..3886.85 rows=2432 width=24) (actual time=19.757..19.758 rows=4974 loops=1)
+                      Buckets: 8192 (originally 4096)  Batches: 1 (originally 1)  Memory Usage: 337kB
+                      Buffers: shared hit=456
+                      ->  Subquery Scan on d  (cost=3838.20..3886.85 rows=2432 width=24) (actual time=18.024..19.003 rows=4974 loops=1)
+                            Buffers: shared hit=456
+                            ->  HashAggregate  (cost=3838.20..3862.53 rows=2432 width=24) (actual time=18.023..18.666 rows=4974 loops=1)
+                                  Group Key: c.user_id
+                                  Batches: 1  Memory Usage: 721kB
+                                  Buffers: shared hit=456
+                                  ->  Nested Loop  (cost=0.42..3826.05 rows=2432 width=16) (actual time=0.025..10.990 rows=49740 loops=1)
+                                        Join Filter: (c.unit_id = ANY (units_1.ids))
+                                        Buffers: shared hit=456
+                                        ->  CTE Scan on units units_1  (cost=0.00..0.02 rows=1 width=32) (actual time=0.001..0.003 rows=1 loops=1)
+                                        ->  Index Only Scan using unit_completions_tenant_idx on unit_completions c  (cost=0.42..2706.88 rows=49740 width=32) (actual time=0.018..4.958 rows=49740 loops=1)
+                                              Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                              Heap Fetches: 0
+                                              Buffers: shared hit=456
+  ->  CTE Scan on measured m  (cost=0.00..66.66 rows=3333 width=256) (actual time=26.654..93.451 rows=9948 loops=1)
+        Buffers: shared hit=2934
+  ->  Hash  (cost=8.17..8.17 rows=1 width=25) (actual time=0.043..0.043 rows=50 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 11kB
+        Buffers: shared hit=2
+        ->  Index Scan using branches_tenant_id_id_key on branches b  (cost=0.16..8.17 rows=1 width=25) (actual time=0.022..0.031 rows=50 loops=1)
+              Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+              Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=14
+Planning Time: 1.756 ms
+Execution Time: 99.217 ms
+
+## report_rows_scoped body, 1 branch, period 2026-03..2026-09
+Execution Time: 29.773 ms
+Nested Loop  (cost=931.66..958.40 rows=1 width=192) (actual time=3.738..29.455 rows=199 loops=1)
+  Buffers: shared hit=2022
+  CTE scope
+    ->  Index Only Scan using users_report_idx on users u_1  (cost=0.29..5.63 rows=67 width=16) (actual time=0.019..0.041 rows=199 loops=1)
+          Index Cond: ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (branch_id = ANY ('{29292e39-80a3-4aa7-84de-a0ea86b7d421}'::uuid[])))
+          Heap Fetches: 0
+          Buffers: shared hit=5
+  CTE units
+    ->  Aggregate  (cost=24.38..24.39 rows=1 width=64) (actual time=0.101..0.104 rows=1 loops=1)
+          Buffers: shared hit=18
+          ->  Hash Join  (cost=4.93..24.32 rows=10 width=16) (actual time=0.047..0.097 rows=10 loops=1)
+                Hash Cond: (v.item_id = i.id)
+                Buffers: shared hit=18
+                ->  Seq Scan on content_versions v  (cost=0.00..18.80 rows=224 width=16) (actual time=0.014..0.046 rows=224 loops=1)
+                      Filter: (status = 'published'::content_status)
+                      Buffers: shared hit=16
+                ->  Hash  (cost=4.80..4.80 rows=10 width=16) (actual time=0.027..0.028 rows=10 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on content_items i  (cost=0.00..4.80 rows=10 width=16) (actual time=0.009..0.023 rows=10 loops=1)
+                            Filter: (kind = 'unit'::content_kind)
+                            Rows Removed by Filter: 214
+                            Buffers: shared hit=2
+  ->  Nested Loop Left Join  (cost=901.63..928.32 rows=1 width=186) (actual time=3.734..29.234 rows=199 loops=1)
+        Join Filter: (f.user_id = u.id)
+        Buffers: shared hit=2022
+        ->  Nested Loop Left Join  (cost=899.45..926.10 rows=1 width=154) (actual time=3.716..29.151 rows=199 loops=1)
+              Join Filter: (p.user_id = u.id)
+              Rows Removed by Join Filter: 19701
+              Buffers: shared hit=2022
+              ->  Nested Loop Left Join  (cost=603.20..624.30 rows=1 width=151) (actual time=2.592..20.588 rows=199 loops=1)
+                    Join Filter: (r.user_id = u.id)
+                    Rows Removed by Join Filter: 19548
+                    Buffers: shared hit=1424
+                    ->  Nested Loop Left Join  (cost=302.89..319.62 rows=1 width=119) (actual time=1.370..12.076 rows=199 loops=1)
+                          Join Filter: (c.user_id = u.id)
+                          Rows Removed by Join Filter: 14030
+                          Buffers: shared hit=826
+                          ->  Nested Loop  (cost=0.45..16.50 rows=1 width=111) (actual time=0.062..0.364 rows=199 loops=1)
+                                Buffers: shared hit=205
+                                ->  Index Scan using branches_tenant_id_id_key on branches b  (cost=0.16..8.17 rows=1 width=25) (actual time=0.016..0.027 rows=50 loops=1)
+                                      Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                                      Buffers: shared hit=2
+                                ->  Index Scan using users_report_idx on users u  (cost=0.29..8.32 rows=1 width=102) (actual time=0.000..0.004 rows=4 loops=50)
+                                      Index Cond: ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (branch_id = b.id) AND (branch_id = ANY ('{29292e39-80a3-4aa7-84de-a0ea86b7d421}'::uuid[])))
+                                      Buffers: shared hit=203
+                          ->  GroupAggregate  (cost=302.44..302.74 rows=17 width=24) (actual time=0.007..0.055 rows=71 loops=199)
+                                Group Key: c.user_id
+                                Buffers: shared hit=621
+                                ->  Sort  (cost=302.44..302.48 rows=17 width=16) (actual time=0.006..0.018 rows=366 loops=199)
+                                      Sort Key: c.user_id
+                                      Sort Method: quicksort  Memory: 36kB
+                                      Buffers: shared hit=621
+                                      ->  Nested Loop  (cost=1.93..302.09 rows=17 width=16) (actual time=0.247..1.159 rows=473 loops=1)
+                                            Join Filter: (c.unit_id = ANY (units_1.ids))
+                                            Buffers: shared hit=621
+                                            ->  CTE Scan on units units_1  (cost=0.00..0.02 rows=1 width=32) (actual time=0.102..0.103 rows=1 loops=1)
+                                                  Buffers: shared hit=18
+                                            ->  Nested Loop  (cost=1.93..294.38 rows=342 width=32) (actual time=0.143..0.992 rows=473 loops=1)
+                                                  Buffers: shared hit=603
+                                                  ->  HashAggregate  (cost=1.51..2.18 rows=67 width=16) (actual time=0.110..0.133 rows=199 loops=1)
+                                                        Group Key: s.id
+                                                        Batches: 1  Memory Usage: 48kB
+                                                        Buffers: shared hit=5
+                                                        ->  CTE Scan on scope s  (cost=0.00..1.34 rows=67 width=16) (actual time=0.019..0.070 rows=199 loops=1)
+                                                              Buffers: shared hit=5
+                                                  ->  Index Only Scan using unit_completions_tenant_idx on unit_completions c  (cost=0.42..4.31 rows=5 width=32) (actual time=0.002..0.003 rows=2 loops=199)
+                                                        Index Cond: ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (user_id = s.id) AND (completed_at >= '2026-03-01 00:00:00+03'::timestamp with time zone) AND (completed_at < '2026-09-01 00:00:00+03'::timestamp with time zone))
+                                                        Heap Fetches: 0
+                                                        Buffers: shared hit=598
+                    ->  HashAggregate  (cost=300.30..301.86 rows=125 width=48) (actual time=0.006..0.038 rows=99 loops=199)
+                          Group Key: r.user_id
+                          Batches: 1  Memory Usage: 160kB
+                          Buffers: shared hit=598
+                          ->  Nested Loop  (cost=1.94..299.68 rows=125 width=23) (actual time=0.062..1.011 rows=347 loops=1)
+                                Buffers: shared hit=598
+                                ->  HashAggregate  (cost=1.51..2.18 rows=67 width=16) (actual time=0.048..0.072 rows=199 loops=1)
+                                      Group Key: s_1.id
+                                      Batches: 1  Memory Usage: 48kB
+                                      ->  CTE Scan on scope s_1  (cost=0.00..1.34 rows=67 width=16) (actual time=0.000..0.011 rows=199 loops=1)
+                                ->  Index Only Scan using report_results_user_idx on report_results r  (cost=0.43..4.42 rows=2 width=23) (actual time=0.003..0.003 rows=2 loops=199)
+                                      Index Cond: ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (user_id = s_1.id) AND (attempt_at >= '2026-03-01 00:00:00+03'::timestamp with time zone) AND (attempt_at < '2026-09-01 00:00:00+03'::timestamp with time zone))
+                                      Heap Fetches: 0
+                                      Buffers: shared hit=598
+              ->  Unique  (cost=296.25..297.26 rows=202 width=43) (actual time=0.006..0.037 rows=100 loops=199)
+                    Buffers: shared hit=598
+                    ->  Sort  (cost=296.25..296.75 rows=202 width=43) (actual time=0.006..0.015 rows=304 loops=199)
+                          Sort Key: p.user_id, p.created_at, p.id
+                          Sort Method: quicksort  Memory: 67kB
+                          Buffers: shared hit=598
+                          ->  Nested Loop  (cost=1.93..288.51 rows=202 width=43) (actual time=0.061..0.914 rows=603 loops=1)
+                                Buffers: shared hit=598
+                                ->  HashAggregate  (cost=1.51..2.18 rows=67 width=16) (actual time=0.047..0.065 rows=199 loops=1)
+                                      Group Key: s_2.id
+                                      Batches: 1  Memory Usage: 48kB
+                                      ->  CTE Scan on scope s_2  (cost=0.00..1.34 rows=67 width=16) (actual time=0.000..0.012 rows=199 loops=1)
+                                ->  Index Only Scan using placement_attempts_user_idx on placement_attempts p  (cost=0.42..4.24 rows=3 width=43) (actual time=0.002..0.002 rows=3 loops=199)
+                                      Index Cond: ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid) AND (user_id = s_2.id))
+                                      Heap Fetches: 0
+                                      Buffers: shared hit=598
+        ->  Unique  (cost=2.19..2.19 rows=1 width=72) (actual time=0.000..0.000 rows=0 loops=199)
+              ->  Sort  (cost=2.19..2.19 rows=1 width=72) (actual time=0.000..0.000 rows=0 loops=199)
+                    Sort Key: f.user_id, f.submitted_at DESC, f.id DESC
+                    Sort Method: quicksort  Memory: 25kB
+                    ->  Nested Loop Semi Join  (cost=0.00..2.18 rows=1 width=72) (actual time=0.012..0.012 rows=0 loops=1)
+                          Join Filter: (s_3.id = f.user_id)
+                          ->  Seq Scan on final_attempts f  (cost=0.00..0.00 rows=1 width=72) (actual time=0.011..0.011 rows=0 loops=1)
+                                Filter: ((submitted_at IS NOT NULL) AND (submitted_at >= '2026-03-01 00:00:00+03'::timestamp with time zone) AND (submitted_at < '2026-09-01 00:00:00+03'::timestamp with time zone) AND (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid))
+                          ->  CTE Scan on scope s_3  (cost=0.00..1.34 rows=67 width=16) (never executed)
+  ->  CTE Scan on units  (cost=0.00..0.02 rows=1 width=32) (actual time=0.000..0.000 rows=1 loops=199)
+Planning:
+  Buffers: shared hit=16
+Planning Time: 3.636 ms
+Execution Time: 29.773 ms
+
+## trainee list: /reports/trainees sort=completion page 50 (whole bank)
+Execution Time: 113.888 ms
+Result  (cost=105.35..105.36 rows=1 width=40) (actual time=112.794..112.796 rows=1 loops=1)
+  Buffers: shared hit=3171
+  CTE r
+    ->  Function Scan on report_rows r  (cost=0.25..10.25 rows=1000 width=290) (actual time=87.983..88.367 rows=9948 loops=1)
+          Buffers: shared hit=3171
+  InitPlan 2 (returns $1)
+    ->  Aggregate  (cost=22.50..22.51 rows=1 width=8) (actual time=90.268..90.269 rows=1 loops=1)
+          Buffers: shared hit=3171
+          ->  CTE Scan on r r_1  (cost=0.00..20.00 rows=1000 width=0) (actual time=87.984..89.841 rows=9948 loops=1)
+                Buffers: shared hit=3171
+  InitPlan 3 (returns $2)
+    ->  Aggregate  (cost=72.58..72.59 rows=1 width=32) (actual time=22.519..22.520 rows=1 loops=1)
+          ->  Subquery Scan on x  (cost=72.28..72.53 rows=20 width=314) (actual time=22.330..22.341 rows=20 loops=1)
+                ->  Limit  (cost=72.28..72.33 rows=20 width=290) (actual time=22.321..22.324 rows=20 loops=1)
+                      ->  Sort  (cost=69.83..72.33 rows=1000 width=290) (actual time=22.258..22.296 rows=1000 loops=1)
+                            Sort Key: r_2.completion, r_2.full_name, r_2.user_id
+                            Sort Method: top-N heapsort  Memory: 482kB
+                            ->  CTE Scan on r r_2  (cost=0.00..20.00 rows=1000 width=290) (actual time=0.000..0.756 rows=9948 loops=1)
+Planning Time: 0.086 ms
+Execution Time: 113.888 ms
+
+## trainee list with search q=%موظف 12% (whole bank)
+Execution Time: 132.835 ms
+Limit  (cost=17.76..17.77 rows=1 width=290) (actual time=132.207..132.210 rows=20 loops=1)
+  Buffers: shared hit=3171
+  ->  Sort  (cost=17.76..17.77 rows=1 width=290) (actual time=132.206..132.207 rows=20 loops=1)
+        Sort Key: branch_name, full_name, user_id
+        Sort Method: top-N heapsort  Memory: 34kB
+        Buffers: shared hit=3171
+        ->  Function Scan on report_rows r  (cost=0.25..17.75 rows=1 width=290) (actual time=95.846..132.042 rows=110 loops=1)
+              Filter: ((full_name ~~* '%موظف 12%'::text) OR (email ~~* '%موظف 12%'::text) OR (employee_no ~~* '%موظف 12%'::text))
+              Rows Removed by Filter: 9838
+              Buffers: shared hit=3171
+Planning Time: 0.064 ms
+Execution Time: 132.835 ms
+
+## admin users list page 1 + count (FR-06)
+Execution Time: 18.082 ms
+Limit  (cost=804.74..804.87 rows=50 width=46) (actual time=18.043..18.049 rows=50 loops=1)
+  Buffers: shared hit=215
+  ->  Sort  (cost=804.74..829.74 rows=10000 width=46) (actual time=18.042..18.045 rows=50 loops=1)
+        Sort Key: u.created_at DESC, u.id
+        Sort Method: top-N heapsort  Memory: 30kB
+        Buffers: shared hit=215
+        ->  Hash Left Join  (cost=8.19..472.55 rows=10000 width=46) (actual time=0.040..16.282 rows=10000 loops=1)
+              Hash Cond: (u.branch_id = b.id)
+              Buffers: shared hit=215
+              ->  Seq Scan on users u  (cost=0.00..438.00 rows=10000 width=53) (actual time=0.012..14.591 rows=10000 loops=1)
+                    Filter: ((anonymized_at IS NULL) AND (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid))
+                    Buffers: shared hit=213
+              ->  Hash  (cost=8.17..8.17 rows=1 width=25) (actual time=0.024..0.025 rows=50 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                    Buffers: shared hit=2
+                    ->  Index Scan using branches_tenant_id_id_key on branches b  (cost=0.16..8.17 rows=1 width=25) (actual time=0.008..0.017 rows=50 loops=1)
+                          Index Cond: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+                          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=2
+Planning Time: 0.276 ms
+Execution Time: 18.082 ms
+
+## admin users count (FR-06)
+Execution Time: 15.811 ms
+Aggregate  (cost=463.00..463.01 rows=1 width=8) (actual time=15.789..15.789 rows=1 loops=1)
+  Buffers: shared hit=213
+  ->  Seq Scan on users u  (cost=0.00..438.00 rows=10000 width=0) (actual time=0.015..15.315 rows=10000 loops=1)
+        Filter: ((anonymized_at IS NULL) AND (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid))
+        Buffers: shared hit=213
+Planning Time: 0.176 ms
+Execution Time: 15.811 ms
+
+## session lookup: auth_session_touch (every authenticated request)
+Execution Time: 0.451 ms
+Function Scan on auth_session_touch  (cost=0.25..10.25 rows=1000 width=54) (actual time=0.439..0.439 rows=0 loops=1)
+  Buffers: shared hit=3
+Planning Time: 0.029 ms
+Execution Time: 0.451 ms

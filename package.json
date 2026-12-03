@@ -1,5 +1,6 @@
 {
   "name": "banking-english-hub",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,6 +19,7 @@
     "test:e2e": "node --env-file-if-exists=.env tests/e2e/run-all.ts",
     "test:e2e:chromium": "playwright test --project=chromium",
     "test:load": "node --env-file-if-exists=.env tests/load/run.ts",
+    "check:openapi": "node scripts/check-openapi.ts",
     "lint": "biome check . && npm run typecheck --workspaces --if-present && tsc -p tests && node scripts/check-length.ts",
     "db:migrate": "node --env-file-if-exists=.env apps/server/src/db/migrate-cli.ts",
     "db:seed": "node --env-file-if-exists=.env apps/server/src/db/seed-cli.ts",
