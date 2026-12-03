@@ -56,6 +56,7 @@ export function setUnauthorizedHandler(fn: () => void): void {
 }
 /** A non-JSON call (a file download) found the session ended: same handler. */
 export function sessionEnded(): void {
+  clearPrefetched();
   onUnauthorized();
 }
 
@@ -76,6 +77,14 @@ const prefetched = new Map<string, { at: number; result: Promise<ApiResult> }>()
  */
 export function prefetch(path: string): void {
   prefetched.set(path, { at: Date.now(), result: send(path, {}, fetch) });
+}
+
+/**
+ * Gate delta L4 (FR-02): drops every prefetched answer. A prefetch belongs to the session that
+ * asked for it, so sign-out, a new sign-in and a 401 clear it (never handed to another user). O(n).
+ */
+export function clearPrefetched(): void {
+  prefetched.clear();
 }
 
 function takePrefetched(path: string): Promise<ApiResult> | undefined {
@@ -121,7 +130,10 @@ async function send(path: string, opts: RequestOptions, fetchImpl: FetchLike): P
     typeof type === 'string' ? type : undefined,
     Date.now(),
   );
-  if (error.kind === 'unauthorized' && opts.session !== false) onUnauthorized();
+  if (error.kind === 'unauthorized' && opts.session !== false) {
+    clearPrefetched();
+    onUnauthorized();
+  }
   return { ok: false, error };
 }
 

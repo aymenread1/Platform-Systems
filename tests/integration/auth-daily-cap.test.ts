@@ -2,7 +2,8 @@
 // (029_otp_daily_cap.sql). BVA on wrong guesses counted (29 / 30 / 31) and on codes issued
 // (29 / 30 / 31), the window edge (24 h − 1 s / 24 h), the right code refused once the cap is
 // reached, the alert (`auth.login.failure` with reason `daily_cap`), unknown emails counted alike,
-// and the holder's normal sign-in once the window has passed.
+// the holder's normal sign-in once the window has passed, and (gate L2) another email unaffected,
+// the code-count window edge and 10 parallel guesses at 29 (exactly one counted).
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
@@ -154,4 +155,58 @@ test('FR-01: daily cap — every address counts, unknown emails alike, and each 
   const capped = rows.filter((r) => (r.meta as { reason?: string })?.reason === 'daily_cap');
   assert.equal(capped.length, 2, 'one alert row per email; repeats are folded (024)');
   assert.equal(sent.length, 0, 'no mail sent while capped');
+});
+
+/** Wrong guesses of `email` counted in the last 24 h, as stored. */
+const counted = async (email: string) => {
+  const [r] = await h.unrestricted(
+    dbs,
+    ['otp_challenges'],
+    (tx) => tx`select coalesce(sum(attempts), 0)::int as n from otp_challenges
+               where email = ${email} and created_at > ${new Date(clock - DAY)}`,
+  );
+  return Number(r?.n);
+};
+
+test('FR-01 (gate L2): a capped email never affects another — the other requests and signs in', async () => {
+  await history(HOLDER, Array(30).fill(0), 10 * HOUR);
+  await history(HOLDER, spread(30), 10 * HOUR);
+  assert.equal((await request(HOLDER)).statusCode, 429);
+  const other = USERS.manager.email;
+  assert.equal((await request(other)).statusCode, 202, 'same IP, other email');
+  const res = await verify(other, lastCode(other));
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { role: 'manager' });
+  assert.equal(sent.filter((m) => m.to === HOLDER).length, 0);
+});
+
+test('FR-01 (gate L2): code-count window edge — 30 codes, oldest 24 h − 1 s → 429 (1 s); at 24 h → 202', async () => {
+  await history(HOLDER, Array(30).fill(0), DAY - 1000);
+  const refused = await request(HOLDER);
+  assert.equal(refused.statusCode, 429);
+  assert.equal(refused.headers['retry-after'], '1');
+  clock += 1000;
+  assert.equal((await request(HOLDER)).statusCode, 202, 'the oldest code left the window: 29');
+  assert.equal((await verify(HOLDER, lastCode(HOLDER))).statusCode, 200);
+});
+
+test('FR-01 (gate L2): concurrency at the cap — 10 parallel wrong guesses at 29: exactly one counted', async () => {
+  await history(HOLDER, spread(29), 20 * HOUR);
+  assert.equal((await request(HOLDER)).statusCode, 202, 'a live code at 29');
+  const code = lastCode(HOLDER);
+  assert.equal(await counted(HOLDER), 29);
+  const answers = await Promise.all(
+    Array.from({ length: 10 }, (_, i) => verify(HOLDER, wrong(code), `192.0.2.${i + 1}`)),
+  );
+  assert.deepEqual(
+    answers.map((r) => r.statusCode),
+    Array(10).fill(401),
+  );
+  assert.equal(await counted(HOLDER), 30, 'one guess counted to 30, the other nine refused');
+  assert.equal(
+    (await verify(HOLDER, code, '192.0.2.50')).statusCode,
+    401,
+    'capped: right code too',
+  );
+  assert.equal(await counted(HOLDER), 30);
 });

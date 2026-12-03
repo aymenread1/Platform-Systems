@@ -3,7 +3,7 @@ import type { ComponentType } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { CORE } from './i18n/core.ts';
 import { setUnauthorizedHandler } from './lib/api.ts';
-import { errorText, fetchSession, signOut, TEXT } from './lib/auth.ts';
+import { errorText, fetchSession, noticeOnUnauthorized, signOut, TEXT } from './lib/auth.ts';
 import { getLocale, onLocaleChange } from './lib/i18n.ts';
 import { preloadSection } from './lib/sections.ts';
 import type { SessionControls } from './ui/top-bar.tsx';
@@ -78,7 +78,8 @@ function useSessionEnded(phase: Phase['name'], toSignIn: (notice: string) => voi
   current.current = phase;
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      if (current.current !== 'signin') toSignIn(TEXT.expired);
+      const notice = noticeOnUnauthorized(current.current);
+      if (notice !== null) toSignIn(notice);
     });
   }, [toSignIn]);
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { levelSchema } from './content.ts';
 import { type Level, levelFor, placementScore } from './placement.ts';
+import { hasNoNullByte, NULL_BYTE, pgString } from './text.ts';
 
 /**
  * T-19 / T-20 (FR-18, FR-19, FR-20, A-03, A-09): the final assessment and the certificate.
@@ -69,7 +70,7 @@ export function gradeFinal(
 
 // ---- API shapes ---------------------------------------------------------------------------------
 
-const text = (max: number) => z.string().min(1).max(max);
+const text = (max: number) => z.string().min(1).max(max).refine(hasNoNullByte, NULL_BYTE);
 
 export const finalPublicQuestionSchema = z.strictObject({
   id: z.uuid(),
@@ -154,7 +155,7 @@ export const adminFinalSchema = z.strictObject({
 export type AdminFinal = z.infer<typeof adminFinalSchema>;
 
 /** POST /admin/certificates/:id/revoke: the reason, 1–500 characters after trimming. */
-export const revokeSchema = z.strictObject({ reason: z.string().trim().min(1).max(500) });
+export const revokeSchema = z.strictObject({ reason: pgString().trim().min(1).max(500) });
 export type RevokeInput = z.infer<typeof revokeSchema>;
 /** Its answer. */
 export const revokeResultSchema = z.strictObject({

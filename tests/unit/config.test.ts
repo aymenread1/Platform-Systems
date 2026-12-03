@@ -50,7 +50,7 @@ test('FR-01: TRUST_PROXY=none means no proxy, in development and production', ()
   assert.throws(() => parseTrustProxy(undefined, true), /required in production/);
 });
 
-// FIX-05 (NFR-09 deployment): HOST is the listen address. Unset or blank → 0.0.0.0 (as before:
+// FIX-05 (FR-02, deployment): HOST is the listen address. Unset or blank → 0.0.0.0 (as before:
 // the container's port is published by the platform); an IP literal or a host name otherwise.
 const hostCases: Array<[string, string | undefined, string | null]> = [
   ['unset', undefined, '0.0.0.0'],
@@ -73,7 +73,7 @@ const hostCases: Array<[string, string | undefined, string | null]> = [
   ['list', '127.0.0.1,::1', null],
 ];
 for (const [label, input, expected] of hostCases) {
-  test(`NFR-09: HOST ${label} → ${expected ?? 'refused'}`, () => {
+  test(`FR-02 (FIX-05): HOST ${label} → ${expected ?? 'refused'}`, () => {
     if (expected === null) assert.throws(() => parseHost(input), /HOST must be/);
     else assert.equal(parseHost(input), expected);
   });
@@ -94,11 +94,11 @@ const scopeCases: Array<[string, string, 'all-interfaces' | 'loopback' | 'specif
   ['host name', 'app-1.internal', 'specific'],
 ];
 for (const [label, host, scope] of scopeCases) {
-  test(`NFR-09: HOST ${label} (${host}) listens on scope ${scope}`, () => {
+  test(`FR-02 (FIX-05): HOST ${label} (${host}) listens on scope ${scope}`, () => {
     assert.equal(listenScope(host), scope);
   });
 }
 
-test('NFR-09: HOST unset → 0.0.0.0, logged as all interfaces', () => {
+test('FR-02 (FIX-05): HOST unset → 0.0.0.0, logged as all interfaces', () => {
   assert.equal(listenScope(parseHost(undefined)), 'all-interfaces');
 });

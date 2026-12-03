@@ -53,6 +53,9 @@ export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 export const KEYBOARD_USER = 'keyboard@bank-a.sa';
 export const KEYBOARD_ADMIN = 'keyboard-admin@bank-a.sa';
 
+/** Gate delta M2: a bank admin of bank A used only by the late-401 sign-out spec. */
+export const SIGNOUT_ADMIN = 'signout-admin@bank-a.sa';
+
 export default async function globalSetup(): Promise<void> {
   const dbs = openDbs();
   try {
@@ -110,6 +113,8 @@ export default async function globalSetup(): Promise<void> {
                values (${BANK_A}, ${PDPL_ADMIN}, 'مسؤول الخصوصية', 'bank_admin')`;
       await tx`insert into users (tenant_id, email, full_name, role)
                values (${BANK_A}, ${KEYBOARD_ADMIN}, 'مسؤول لوحة المفاتيح', 'bank_admin')`;
+      await tx`insert into users (tenant_id, email, full_name, role)
+               values (${BANK_A}, ${SIGNOUT_ADMIN}, 'مسؤول الخروج', 'bank_admin')`;
       return tx`insert into users (tenant_id, email, full_name, role, branch_id, employee_no)
                 values (${BANK_A}, ${PDPL_USER}, 'ريم للحذف', 'trainee', ${b?.id}, 'PD-7')
                 returning id`;

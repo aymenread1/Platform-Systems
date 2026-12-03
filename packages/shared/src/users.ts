@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { emailSchema } from './auth.ts';
 import { uuidSchema } from './tenant.ts';
 import { textField } from './tenants.ts';
+import { pgString } from './text.ts';
 
 /** FR-05: branch name 2–120 (unique in the bank), optional code. */
 export const branchCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{1,20}$/);
@@ -75,7 +76,7 @@ const intParam = (max: number) =>
 
 /** GET /admin/users: search in name, email and employee number; filters; offset paging. */
 export const userQuerySchema = z.strictObject({
-  q: z.string().trim().max(100).optional(),
+  q: pgString().trim().max(100).optional(),
   branch: uuidSchema.optional(),
   role: bankRoleSchema.optional(),
   active: z.enum(['true', 'false']).optional(),

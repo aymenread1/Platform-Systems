@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasNoNullByte, NULL_BYTE } from './text.ts';
 
 /**
  * T-07 / FR-21 (model), FR-24: the global training content. Every row of `content_versions` holds
@@ -31,7 +32,7 @@ export const CONTENT_PARENT: Partial<Record<ContentKind, ContentKind>> = {
 export const LEVELS = ['A2', 'B1', 'B2', 'C1'] as const;
 export const levelSchema = z.enum(LEVELS);
 
-const text = (max: number) => z.string().min(1).max(max);
+const text = (max: number) => z.string().min(1).max(max).refine(hasNoNullByte, NULL_BYTE);
 
 /** FR-21: question text 1–500, 2–6 options of 1–300 chars, one correct index in range, weight 1–5. */
 const questionShape = {

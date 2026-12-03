@@ -4,7 +4,7 @@ import {
   PRIVACY_VERSION,
   sessionResponseSchema,
 } from '@beh/shared';
-import { type ApiError, type FetchLike, request } from './api.ts';
+import { type ApiError, clearPrefetched, type FetchLike, request } from './api.ts';
 import { formatClock } from './countdown.ts';
 import { fill, messages } from './i18n.ts';
 
@@ -55,6 +55,8 @@ export async function verifyCode(
     { method: 'POST', body: { email, code }, session: false },
     fetchImpl,
   );
+  // A new session (maybe another user): nothing prefetched for the previous one is reused.
+  if (res.ok) clearPrefetched();
   return res.ok ? done(null) : res;
 }
 
@@ -65,6 +67,7 @@ export async function ackPrivacy(fetchImpl?: FetchLike): Promise<Outcome<null>> 
 }
 
 export async function signOut(fetchImpl?: FetchLike): Promise<Outcome<null>> {
+  clearPrefetched();
   const res = await request('/auth/logout', { method: 'POST' }, fetchImpl);
   return res.ok ? done(null) : res;
 }
@@ -108,4 +111,16 @@ export function errorText(error: ApiError): string {
     default:
       return TEXT.server;
   }
+}
+
+/**
+ * FR-02: the sign-in notice a 401 leads to, or null to keep the current one. A request still in
+ * flight when the user signed out answers 401 after the sign-out: the sign-in page already shows
+ * «signed out», which must not turn into «expired». In every other phase the session really
+ * ended. O(1).
+ */
+export function noticeOnUnauthorized(
+  phase: 'loading' | 'offline' | 'signin' | 'privacy' | 'shell',
+): string | null {
+  return phase === 'signin' ? null : TEXT.expired;
 }

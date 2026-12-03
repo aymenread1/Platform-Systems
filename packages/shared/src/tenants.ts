@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './auth.ts';
+import { hasNoNullByte, NULL_BYTE } from './text.ts';
 
 /** Problem types of the 409 answers of the admin endpoints (FR-04, FR-05, FR-06). */
 export const SLUG_TAKEN = 'urn:beh:problem:slug-taken';
@@ -19,12 +20,7 @@ export const LAST_ADMIN = 'urn:beh:problem:last-admin';
  * M3: FR-07 import cells and every JSON body).
  */
 export const textField = (min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(min)
-    .max(max)
-    .refine((s) => !s.includes('\u0000'), 'null byte');
+  z.string().trim().min(min).max(max).refine(hasNoNullByte, NULL_BYTE);
 
 export const SEAT_LIMIT_MAX = 100_000;
 export const slugSchema = z.string().regex(/^[a-z0-9-]{3,40}$/);

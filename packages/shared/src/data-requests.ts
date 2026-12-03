@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pgString } from './text.ts';
 
 // FR-23 (PDPL) data-subject requests, made by the bank admin for a user of the bank:
 // access — GET /admin/users/:id/data-export, a JSON file of everything held about the user;
@@ -16,7 +17,7 @@ export const ANONYMIZE_CONFIRM = 'urn:beh:problem:anonymize-confirm';
  * DELETE /admin/users/:id body: the trainee's email typed again (compared without regard to
  * case, nothing trimmed), so a slip of the mouse cannot erase anyone.
  */
-export const anonymizeSchema = z.strictObject({ confirm: z.string().min(1).max(254) });
+export const anonymizeSchema = z.strictObject({ confirm: pgString().min(1).max(254) });
 export type AnonymizeInput = z.infer<typeof anonymizeSchema>;
 
 /** Rows per list in one export; a longer list is cut to its newest rows and flagged. */

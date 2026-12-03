@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-test('NFR-10: with the web entry order (no-eval first), building and parsing schemas constructs no Function', async () => {
+test('FR-02 (CSP, no eval): with the web entry order (no-eval first), building and parsing schemas constructs no Function', async () => {
   const real = globalThis.Function;
   let constructed = 0;
   globalThis.Function = new Proxy(real, {

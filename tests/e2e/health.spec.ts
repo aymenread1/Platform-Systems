@@ -141,7 +141,7 @@ test('NFR-11: /session is preloaded with the page and fetched once; the shell ch
 // FIX-28 (D2-15): Chrome's Issues panel showed one "Content security policy" entry on every page:
 // zod's JIT probe (`new Function('')`) on the first parse, caught by zod but still reported as an
 // eval violation of `script-src 'self'`. The page must raise no CSP violation at all.
-test('NFR-10: the page raises no CSP violation (no eval probe) while it boots and parses /session', async ({
+test('FR-02 (CSP): the page raises no CSP violation (no eval probe) while it boots and parses /session', async ({
   page,
 }) => {
   await page.addInitScript(() => {

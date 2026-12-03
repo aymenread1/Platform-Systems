@@ -122,3 +122,62 @@
 ## 8. تمرين التراجع
 
 يُجرَّب هذا الإجراء على staging قبل الإطلاق ويُسجَّل في `rollback-drill.md`، ثم **كل ربع سنة** مع تجربة الاستعادة (RUNBOOK §8-هـ)، وبعد أي تغيير في أدوات الترحيل أو النسخ. التجربة المحلية الحالية في `rollback-drill.md`؛ وما لم يُختبر فيها (أزمنة السحابة، PITR، إعادة توجيه الموازن، الصور المحفوظة) يُختبر على staging قبل الإطلاق.
+
+## 9. الترحيلان 029 و030 (FIX-17 وFIX-28، تدقيق الفرق L8)
+
+كلاهما **أمامي فقط** وتوسعي بحسب §1، فالتراجع الأصلي عنهما هو **(1) تراجع التطبيق فقط** دون لمس القاعدة:
+
+- **029 `otp_daily_cap`**: يضيف دالة داخلية `auth_daily_wait` (بلا صلاحية لـ`beh_app`) ويعيد تعريف `auth_request_otp` و`auth_verify_otp` بـ`create or replace` **بالتوقيع نفسه وأنواع الإرجاع نفسها**، فتبقى صلاحيات 024/028 كما هي. الكود السابق يستدعي الدالتين بالمعاملات نفسها ويعامل رد 429 كما كان، فيعمل على المخطط الأحدث، والفرق الوحيد أن السقف اليومي (30 تخمينًا خاطئًا و30 رمزًا لكل بريد في 24 ساعة) يبقى مفعّلًا. لا جدول ولا عمود جديد.
+- **030 `audit_tenant_action_idx`**: فهرس واحد على الجدول الأب المقسّم `audit_log` (يرثه كل قسم حالي ومستقبلي). لا يغيّر أي استعلام ولا نتيجة، فالكود السابق لا يتأثر.
+
+### 9-أ. التراجع اليدوي عند الحاجة (بدور المالك `beh_owner`، بقرار §5)
+
+لا يُحتاج عادة. يُستعمل فقط إن ثبت أن الترحيل نفسه هو الضرر (مثلًا سقف يمنع دخولًا مشروعًا على نطاق واسع ولا يحتمل الانتظار). الترحيلات المُلتزم بها لا تُعدَّل أبدًا، لذا أرقام الأسطر أدناه ثابتة.
+
+**030** (يُلغى أولًا إن أُلغي الاثنان، بالترتيب العكسي):
+
+```sql
+begin;
+drop index audit_log_tenant_action_id_idx;  -- يحذف نسخ الأقسام معه؛ قفل قصير على audit_log
+delete from schema_migrations where name = '030_audit_tenant_action_idx.sql';
+commit;
+```
+
+الأثر: قائمة التدقيق المصفّاة بالبنك والإجراء معًا تعود إلى ~164ms عند 2.5 مليون صف (FR-22 يبقى صحيحًا، أبطأ فقط).
+
+**029**: تُعاد آخر نسخة سابقة من كل دالة كما هي في المستودع (`auth_request_otp` من 028 و`auth_verify_otp` من 026)، ثم تُحذف الدالة الداخلية، في معاملة واحدة:
+
+```sh
+{
+  echo 'begin;'
+  sed -n '11,55p'   db/migrations/028_otp_per_address_quota.sql   # create or replace function auth_request_otp … end $$;
+  sed -n '161,201p' db/migrations/026_ops_review.sql             # create or replace function auth_verify_otp … end $$;
+  echo 'drop function auth_daily_wait(citext, timestamptz);'
+  echo "delete from schema_migrations where name = '029_otp_daily_cap.sql';"
+  echo 'commit;'
+} | psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1
+```
+
+تحقق بعده: `select has_function_privilege('beh_app', 'auth_verify_otp(citext, bytea, timestamptz, bytea, timestamptz, inet)', 'execute')` = `true`، و`select to_regprocedure('auth_daily_wait(citext, timestamptz)')` = `null`، ودخول تجريبي ناجح (جُرّب هذا النص كاملًا مع إلغاء 030 داخل معاملة ثم rollback على beh_test في 2026-12-03: الصلاحيات باقية، و`auth_daily_wait` والفهرس غائبان، ولا ذكر لـ`daily_cap` في الدالة). إعادة التطبيق لاحقًا: `npm run db:migrate` (يعيد 029 ثم 030 لأنهما خرجا من `schema_migrations`).
+
+### 9-ب. قفل بناء فهرس 030 وهل يلزم `CONCURRENTLY`
+
+- المشغّل (`apps/server/src/db/migrate.ts:29`) يلفّ كل ملف في معاملة (`sql.begin` ثم `tx.unsafe`)، فلا يمكن أن يحتوي ملف ترحيل على `create index concurrently` (ممنوع داخل معاملة، وغير مدعوم أصلًا على الجدول الأب المقسّم).
+- `create index` العادي يأخذ قفل `SHARE` على `audit_log` وأقسامه طوال البناء: القراءة مستمرة، و**كل كتابة تدقيق تنتظر** (وكل إجراء مُدقَّق، بما فيه تسجيل الدخول، ينتظر معها).
+- **المقاس** (beh_test، PostgreSQL 16 محلي، 16 نواة، 2,500,000 صف من `seedAudit` في `tests/load/explain-audit.ts` على 6 أقسام، 2026-12-03): البناء داخل معاملة كما يطبّقه المشغّل **4.5–4.9 ثانية** (ثلاثة تشغيلات: 4,566 و4,478 و4,910ms)، وإدراج تدقيق متزامن انتظر **5.2 ثانية** حتى انتهى البناء. الإجراء خارج النطاق أدناه استغرق 6.2 ثانية دون حجب الكتابة. الزمن خطي تقريبًا في عدد الصفوف: حد NFR-02 (2,000,000 صف لكل بنك × 5 بنوك ≈ 10 ملايين) يعني نحو 20 ثانية من حجب الكتابة.
+- **القرار:** عند الإطلاق الأول (قاعدة جديدة) أو ما دام `audit_log` أقل من نحو مليون صف (حجب ≤ 2 ثانية) يُطبَّق 030 عاديًا ضمن `db:migrate` في نافذة الإطلاق. فوق ذلك في الإنتاج **يلزم** الإجراء خارج النطاق التالي **قبل** `db:migrate`، فيجد المشغّل الترحيل مسجّلًا ولا يعيد بناءه:
+
+```sql
+-- 1) فهرس على الأب وحده (فوري، يبقى غير صالح حتى تُلحق كل الأقسام)
+create index if not exists audit_log_tenant_action_id_idx on only audit_log (tenant_id, action, id);
+-- 2) لكل قسم (select inhrelid::regclass from pg_inherits where inhparent = 'audit_log'::regclass)،
+--    خارج أي معاملة، دون حجب الكتابة:
+create index concurrently audit_log_2026_12_tenant_action_id_idx on audit_log_2026_12 (tenant_id, action, id);
+alter index audit_log_tenant_action_id_idx attach partition audit_log_2026_12_tenant_action_id_idx;
+--    … كرر لكل قسم، ومنها audit_log_default.
+-- 3) تحقق أن الأب صار صالحًا، ثم سجّل الترحيل حتى لا يعيده المشغّل:
+select indisvalid from pg_index where indexrelid = 'audit_log_tenant_action_id_idx'::regclass;  -- true
+insert into schema_migrations (name) values ('030_audit_tenant_action_idx.sql');
+```
+
+إن فشل `create index concurrently` على قسم فيبقى فهرسه `invalid`: `drop index concurrently <name>;` ثم أعد الخطوة لذلك القسم. الأقسام التي ينشئها `audit_partition_ensure` بعد ذلك ترث الفهرس تلقائيًا.

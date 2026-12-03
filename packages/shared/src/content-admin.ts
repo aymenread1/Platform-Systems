@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CONTENT_STATUSES, contentKindSchema } from './content.ts';
 import { uuidSchema } from './tenant.ts';
+import { pgString } from './text.ts';
 
 /**
  * T-23 / FR-21: the platform content editor API (platform_admin only). Bodies are checked with
@@ -26,10 +27,10 @@ export const contentStatusSchema = z.enum(CONTENT_STATUSES);
 /** POST /platform/content/:kind — a new item (draft v1) under `parentId` when the kind has one. */
 export const contentCreateSchema = z.strictObject({
   parentId: uuidSchema.nullable().default(null),
-  body: z.record(z.string(), z.unknown()),
+  body: z.record(pgString(), z.unknown()),
 });
 /** PUT /platform/content/:kind/:id — the draft's new body (a published item gets draft n+1). */
-export const contentSaveSchema = z.strictObject({ body: z.record(z.string(), z.unknown()) });
+export const contentSaveSchema = z.strictObject({ body: z.record(pgString(), z.unknown()) });
 /** POST /platform/content/publish — the exact draft version shown in the preview. */
 export const contentPublishSchema = z.strictObject({
   id: uuidSchema,

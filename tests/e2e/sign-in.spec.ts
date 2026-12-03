@@ -1,5 +1,6 @@
 // T-06: sign-in UI against the real server, real database and real SMTP (Mailpit).
 import { expect, test } from '@playwright/test';
+import { SIGNOUT_ADMIN } from './global-setup.ts';
 import { askForCode, codeField, emailField, readCode, signIn } from './support.ts';
 
 const TRAINEE_TABS = [
@@ -132,6 +133,43 @@ test('FR-02: a 401 anywhere returns to sign-in with an explanation', async ({ pa
   await expect(page.getByRole('heading', { name: 'تسجيل الدخول' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('انتهت جلستك. سجّل الدخول مجددًا.');
   await expect(page).toHaveURL(/\/$/);
+});
+
+test('FR-02 (gate M2): a 401 that lands after sign-out keeps «signed out», not «expired»', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await signIn(page, SIGNOUT_ADMIN);
+  await page.getByRole('button', { name: ackButton }).click();
+  await expect(page.getByRole('list', { name: 'الفروع' })).toBeVisible();
+  // The users list request is held in flight, then answers 401 only after the sign-out.
+  let release = () => {};
+  const held = new Promise<void>((r) => {
+    release = r;
+  });
+  await page.route('**/api/v1/admin/users?**', async (route) => {
+    await held;
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ type: 'about:blank', title: 'Unauthorized', status: 401 }),
+    });
+  });
+  const asked = page.waitForRequest('**/api/v1/admin/users?**');
+  await page
+    .getByRole('navigation', { name: 'أقسام المنصة' })
+    .getByRole('link', { name: 'المستخدمون' })
+    .click();
+  await asked;
+  await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+  await expect(page.getByRole('heading', { name: 'تسجيل الدخول' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('سجّلت الخروج بنجاح.');
+  const late = page.waitForResponse('**/api/v1/admin/users?**');
+  release();
+  expect((await late).status()).toBe(401);
+  // Let the late answer be handled, then the notice must still be the sign-out one.
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+  await expect(page.getByRole('status')).toHaveText('سجّلت الخروج بنجاح.');
 });
 
 test('FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends', async ({

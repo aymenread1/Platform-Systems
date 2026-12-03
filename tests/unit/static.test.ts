@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -89,6 +91,75 @@ test('NFR-11: SPA fallback and assets are served without a MaxListenersExceededW
     assert.deepEqual(warnings, []);
   } finally {
     process.off('warning', onWarning);
+    await app.close();
+  }
+});
+
+// Gate cycle 2 delta L3: traversal and encoded paths. A secret sits next to the web root and a real
+// asset inside it; no spelling of a way out (dot segments raw, encoded, double-encoded, with an
+// encoded slash or a backslash) may return either, or a 500: each is 404 or 400.
+const traversal = [
+  '/assets/../x',
+  '/assets/../../secret.txt',
+  '/assets/%2e%2e/x',
+  '/assets/%2e%2e/%2e%2e/secret.txt',
+  '/assets%2F..%2F..%2Fsecret.txt',
+  '/assets/..%2f..%2fsecret.txt',
+  '/assets/%252e%252e/%252e%252e/secret.txt',
+  '/%252e%252e/secret.txt',
+  '/..%2f..%2fsecret.txt',
+  '/%2e%2e/%2e%2e/secret.txt',
+  '/%2e%2e/%2e%2e/etc/passwd',
+  '/..',
+  '/../secret',
+  '/assets/..%5c..%5csecret.txt',
+  '/assets/..\\..\\secret.txt',
+  '/..\\secret.txt',
+  '/%5c..%5csecret.txt',
+  '/assets/ok.js%00.txt',
+  '/assets/%2e%2e%2fok.js',
+] as const;
+
+test('NFR-11 (gate L3): traversal and encoded paths → 404 or 400, never a file body or a 500', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'beh-web-'));
+  const web = path.join(dir, 'web');
+  await mkdir(path.join(web, 'assets'), { recursive: true });
+  await writeFile(path.join(web, 'index.html'), 'INDEX');
+  await writeFile(path.join(web, 'assets', 'ok.js'), 'ASSET');
+  await writeFile(path.join(dir, 'secret.txt'), 'SECRET');
+  const app = await buildApp({ sql: (() => undefined) as unknown as Sql, webRoot: web });
+  // A real socket: inject() would normalise the dot segments the way a browser does, and the
+  // point is the raw path an attacker's client sends.
+  await app.listen({ host: '127.0.0.1', port: 0 });
+  const { port } = app.server.address() as AddressInfo;
+  const raw = (method: string, p: string) =>
+    new Promise<{ status: number; body: string }>((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, path: p, method }, (res) => {
+        let body = '';
+        res.on('data', (c: Buffer) => {
+          body += c.toString();
+        });
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+  try {
+    for (const method of ['GET', 'HEAD']) {
+      for (const url of traversal) {
+        const res = await raw(method, url);
+        assert.ok([400, 404].includes(res.status), `${method} ${url}: ${res.status}`);
+        for (const body of ['SECRET', 'ASSET', 'INDEX']) {
+          assert.equal(res.body.includes(body), false, `${method} ${url}: ${body}`);
+        }
+      }
+    }
+    // Controls: the real asset is served, SPA routes keep the shell.
+    assert.equal((await raw('GET', '/assets/ok.js')).body, 'ASSET');
+    for (const url of ['/', '/deep/link', '/a..b/route', '/route?next=../x']) {
+      assert.deepEqual(await raw('GET', url), { status: 200, body: 'INDEX' }, url);
+    }
+  } finally {
     await app.close();
   }
 });
