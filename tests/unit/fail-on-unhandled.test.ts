@@ -35,7 +35,7 @@ const CASES = [
   ['uncaughtException', "setTimeout(() => { throw new Error('deliberate throw'); }, 5);"],
 ] as const;
 
-test('FIX-10: the guard fails a plain process on a deliberate unhandled event; clean exits 0', () => {
+test('QUALITY(أ) (FIX-10): the guard fails a plain process on a deliberate unhandled event; clean exits 0', () => {
   for (const [kind, body] of CASES) {
     const r = run(['--import', guard, script(`${kind}.mjs`, body)]);
     assert.equal(r.code, 1, r.out);
@@ -46,7 +46,7 @@ test('FIX-10: the guard fails a plain process on a deliberate unhandled event; c
   assert.ok(!clean.out.includes(MARKER));
 });
 
-test('FIX-10: under node --test, a rejection after the test ended fails the file', () => {
+test('QUALITY(أ) (FIX-10): under node --test, a rejection after the test ended fails the file', () => {
   for (const [kind, body] of CASES) {
     const file = script(
       `late-${kind}.test.mjs`,
@@ -60,7 +60,7 @@ test('FIX-10: under node --test, a rejection after the test ended fails the file
   assert.equal(run(['--import', guard, '--test', ok]).code, 0);
 });
 
-test('FIX-10: every unit/integration test script loads the guard, and so does this process', () => {
+test('QUALITY(أ) (FIX-10): every unit/integration test script loads the guard, and so does this process', () => {
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as {
     scripts: Record<string, string>;
   };
@@ -89,7 +89,7 @@ function fakeProcess() {
   return { listeners, logged, exits };
 }
 
-test('FIX-10: the server logs an unhandled event once, safe fields only, and exits with 1', () => {
+test('QUALITY(أ) (FIX-10): the server logs an unhandled event once, safe fields only, and exits with 1', () => {
   for (const kind of ['unhandledRejection', 'uncaughtException'] as const) {
     const p = fakeProcess();
     assert.deepEqual([...p.listeners.keys()].sort(), ['uncaughtException', 'unhandledRejection']);
@@ -112,7 +112,7 @@ test('FIX-10: the server logs an unhandled event once, safe fields only, and exi
   assert.match(JSON.stringify(p.logged[0]), /"type":"string"/);
 });
 
-test('FIX-10: a real process with the server handler exits 1 on a deliberate rejection', () => {
+test('QUALITY(أ) (FIX-10): a real process with the server handler exits 1 on a deliberate rejection', () => {
   const fatal = pathToFileURL(path.join(root, 'apps/server/src/fatal.ts')).href;
   const file = script(
     'server-like.mjs',

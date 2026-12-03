@@ -1,0 +1,1068 @@
+Thu Dec  3 16:13:19 AST 2026
+
+> test:cov
+> node --env-file-if-exists=.env --import ./tests/setup/fail-on-unhandled.ts --test --test-concurrency=1 --experimental-test-coverage --test-coverage-branches=80 --test-coverage-lines=80 --test-coverage-include="apps/server/src/**" --test-coverage-include="packages/shared/src/**" --test-coverage-include="apps/web/src/lib/**" --test-coverage-exclude="apps/server/src/server.ts" --test-coverage-exclude="apps/server/src/db/migrate-cli.ts" --test-coverage-exclude="apps/server/src/db/seed-cli.ts" "tests/unit/**/*.test.ts" "tests/integration/**/*.test.ts"
+
+✔ FR-05/06: demoting a manager removes their branch assignments; staying a manager keeps them (756.2471ms)
+✔ FR-05/06: disabling a manager removes their assignments; enabling does not restore them (318.7655ms)
+✔ FR-05: the branch list shows active managers only, even with a stale row (306.6972ms)
+✔ FR-05/06: concurrency — assigning a manager while they are demoted never leaves a stale row (×10) (477.9706ms)
+✔ FR-06/FR-22: a role change is logged as {from, to}; no change of role logs none (336.8439ms)
+✔ FR-06/FR-22/FR-23: an email change logs the fields and mailChanged only — no address, no hash (350.6995ms)
+✔ FR-06/FR-02: an email change ends the user’s sessions; other edits do not (310.4973ms)
+✔ FR-06: a bank admin may change their own email (another admin exists); their session ends (329.9245ms)
+✔ FR-04/FR-22: bank name and seat changes are logged with the changed fields (359.618ms)
+✔ FR-22: only a platform admin may list the log — 401 none, 403 every bank role of A and B (720.319ms)
+✔ FR-22: a bank admin filtering by their own or another bank still gets 403 (no data) (294.9301ms)
+✔ FR-22: newest first, with every field, IP as text and nextBefore for the next page (318.9886ms)
+✔ FR-22: filters by bank and by action return only matching rows (325.5618ms)
+✔ FR-22: robust worst case 7×7 — limit 1–100 and before 1–2^63-1 are valid, the rest 422 (468.5499ms)
+✔ FR-22: limit with a leading zero → 422 problem (296.6322ms)
+✔ FR-22: non-numeric limit → 422 problem (282.6648ms)
+✔ FR-22: negative before → 422 problem (306.5613ms)
+✔ FR-22: malformed bank id → 422 problem (369.2476ms)
+✔ FR-22: unknown action → 422 problem (376.0578ms)
+✔ FR-22: injection in action → 422 problem (365.2173ms)
+✔ FR-22: repeated limit → 422 problem (372.9938ms)
+✔ FR-22: unknown parameter → 422 problem (341.8805ms)
+✔ FR-22: property — following nextBefore pages through every row once, newest first (892.1094ms)
+✔ FR-22: audit() writes the bank, the session actor and the client IP for a bank user (415.2692ms)
+✔ FR-22: audit() for a platform admin writes a no-bank row through the database function (398.7565ms)
+✔ FR-22: audit() rolls back with the action it records (399.488ms)
+✔ FR-22: audit() refuses personal data in meta and malformed targets before writing (395.6532ms)
+✔ FR-22: audit() outside a bank transaction still records the session bank and actor (381.3025ms)
+✔ FR-22: a bank transaction cannot write a row for another bank directly (no privilege) (361.0734ms)
+✔ FR-22: stress — 200 concurrent audited requests from two banks and the platform (615.9487ms)
+✔ FR-22: none + failure → one failure row, window opened with 0 repeats (689.4419ms)
+✔ FR-22: window BVA — 15 min − 1 ms is counted, 15 min exactly opens a new window (434.9854ms)
+✔ FR-22: expired window with 0 repeats + failure → no count row, just the new failure (403.7117ms)
+✔ FR-22: open window + another reason → its own row and window (wrong_code ×5 then locked) (383.2003ms)
+✔ FR-22: open window with repeats + success → count row, then the success; windows closed (385.9677ms)
+✔ FR-22: open window with 0 repeats + success → the success only; none + success → the success (382.1662ms)
+✔ FR-22: job flush — expired with repeats → count row; expired without → removed; open → kept (435.1472ms)
+✔ FR-22: addresses are counted apart, case-insensitively, and only a hash is kept (367.5267ms)
+✔ FR-22: concurrency — 20 simultaneous failures of one address: 1 row + 19 counted (472.5656ms)
+✔ FR-22: concurrency — 20 simultaneous wrong codes: rows + counted repeats = 20, two reasons (592.3073ms)
+✔ FR-22: the app role cannot touch the window table or call the logging functions (345.7556ms)
+✔ FR-22: the count row keeps the first address and the number of distinct addresses (BVA 1, 2, 32, 33) (494.435ms)
+✔ FR-22: concurrency — the same address in different letter cases never races into a duplicate window (444.2867ms)
+✔ FR-22: the app role holds no privilege at all on audit_log (005, T-04 review) (586.678ms)
+✔ FR-22: the app role cannot UPDATE audit_log (417.0302ms)
+✔ FR-22: the app role cannot UPDATE audit_log even with forged settings (410.9307ms)
+✔ FR-22: the app role cannot DELETE audit_log (377.4603ms)
+✔ FR-22: the app role cannot DELETE audit_log even with forged settings (356.1472ms)
+✔ FR-22: the app role cannot TRUNCATE audit_log (377.4247ms)
+✔ FR-22: the app role cannot TRUNCATE audit_log even with forged settings (365.0186ms)
+✔ FR-22: the app role cannot SELECT audit_log (440.9832ms)
+✔ FR-22: the app role cannot SELECT audit_log even with forged settings (380.5819ms)
+✔ FR-22: the app role cannot INSERT id audit_log (363.5923ms)
+✔ FR-22: the app role cannot INSERT id audit_log even with forged settings (394.0796ms)
+✔ FR-22: the app role cannot INSERT at audit_log (360.8097ms)
+✔ FR-22: the app role cannot INSERT at audit_log even with forged settings (316.7689ms)
+✔ FR-22: since 005 the app role cannot insert directly for any bank, or none (T-04 review) (321.6853ms)
+✔ FR-22: append-only even for the table owner — UPDATE, DELETE and TRUNCATE raise (331.8131ms)
+✔ FR-22: the database refuses action without a dot (306.441ms)
+✔ FR-22: the database refuses action in upper case (331.6913ms)
+✔ FR-22: the database refuses action with injection (317.2921ms)
+✔ FR-22: the database refuses empty target (291.4358ms)
+✔ FR-22: the database refuses target of 101 chars (299.9376ms)
+✔ FR-22: the database refuses meta that is an array (291.8651ms)
+✔ FR-22: the database refuses meta over 1024 bytes (292.4861ms)
+✔ FR-22: target of 100 chars and meta of 1024 bytes are the accepted maxima (307.3916ms)
+✔ FR-22: audit_platform writes a no-bank row whose actor is the platform admin session user (301.787ms)
+✔ FR-22: audit_platform refuses bank sessions and unknown sessions (no row written) (305.4833ms)
+✔ FR-22: audit_list serves a platform admin and refuses bank, unknown and disabled sessions (324.0551ms)
+✔ FR-22: audit_list settings do not outlive the call on a pooled connection (359.4775ms)
+✔ FR-22/FR-23: audit_log and privacy_acks have RLS forced and the standard tenant policy (275.7538ms)
+✔ FR-22: stress — 200 concurrent appends from two banks land in their own bank only (422.7622ms)
+✔ FR-22: a direct insert is denied, even in a transaction set to its bank (494.3441ms)
+✔ FR-22: a direct insert is denied, even in a transaction set to another bank (301.489ms)
+✔ FR-22: audit_bank takes actor and bank from the session — forged settings change nothing (325.2194ms)
+✔ FR-22: audit_bank has no actor or bank parameter (267.8191ms)
+✔ FR-22: audit_bank and audit_platform refuse the reserved action auth.login.success (300.3822ms)
+✔ FR-22: audit_bank and audit_platform refuse the reserved action auth.login.failure (289.8805ms)
+✔ FR-22: audit_bank and audit_platform refuse the reserved action auth.logout (303.0181ms)
+✔ FR-22: audit_bank and audit_platform refuse the reserved action privacy.ack (289.5167ms)
+✔ FR-22: audit_bank refuses a platform admin session (no bank) (300.9721ms)
+✔ FR-23: the database knows the same current notice version as the app (285.028ms)
+✔ FR-23: privacy_ack refuses version 0 at the database level (316.1092ms)
+✔ FR-23: privacy_ack refuses version 2 at the database level (308.7583ms)
+✔ FR-23: privacy_ack refuses version 3 at the database level (277.7585ms)
+✔ FR-23: privacy_ack refuses version 32767 at the database level (269.2248ms)
+✔ FR-23: a stored acknowledgement of a later version does not open the gate (280.2534ms)
+✔ FR-22/FR-23: worst case 4 functions × 6 session states — only valid and idle 30:00 pass (7074.3083ms)
+✔ FR-22: an unknown session is refused by every session-trusting function (374.2172ms)
+✔ FR-22: session_trusted() is internal — the app role cannot call it (333.8193ms)
+✔ FR-22: a successful sign-in is logged with actor, bank, client IP and no meta (858.3148ms)
+✔ FR-22: a platform admin sign-in is logged with no bank (394.51ms)
+✔ FR-22: failed sign-in (no_code) is logged with the user as actor and the reason (394.0273ms)
+✔ FR-22: failed sign-in (wrong_code) is logged with the user as actor and the reason (378.161ms)
+✔ FR-22: failed sign-in (used) is logged with the user as actor and the reason (400.5907ms)
+✔ FR-22: failed sign-in (locked) is logged with the user as actor and the reason (422.5416ms)
+✔ FR-22: failed sign-in (expired) is logged with the user as actor and the reason (389.1476ms)
+✔ FR-22: failed sign-in (inactive) is logged with the user as actor and the reason (402.0457ms)
+✔ FR-22: unknown email — failure logged with no actor and no bank; the email is not stored (371.2709ms)
+✔ FR-22: neither the code nor its hash ever appears in the audit log (399.8713ms)
+✔ FR-22: rate-limited verifies (429) are not verifications — 31 tries from one IP count 30 (465.926ms)
+✔ FR-22: logout is logged once, with actor and bank, even for 10 concurrent logouts (422.6857ms)
+✔ FR-22: property — any attempt sequence: failure rows + counted repeats = failures, one success per session (6844.7901ms)
+✔ FR-22: audit_log is range-partitioned with a default partition; RLS forced on parent and partitions (653.2885ms)
+✔ FR-22: retention BVA on the 12-month boundary — 11 kept, 12 dropped, 13 dropped (dry run) (342.3639ms)
+✔ FR-22: retention below 12 months is refused by the database and by the job (BVA 11) (212.384ms)
+✔ FR-22: a real drop detaches and drops only the expired partitions; the default stays (200.6831ms)
+✔ FR-22: the app role cannot create, detach, drop or read partitions directly (163.8054ms)
+✔ FR-22: a row of a future month lands in its partition; past the created months in the default (206.5716ms)
+✔ FR-22: a month whose rows were parked in the default is created and the rows moved into it (257.9172ms)
+✔ FR-22: partitions follow UTC month boundaries whatever the session time zone (1009.1032ms)
+✔ FR-22: partition DDL behind a long transaction gives up after the lock timeout; the other steps still run (739.2294ms)
+✔ FR-22: partition creation is idempotent, also for 8 overlapping job runs (303.02ms)
+✔ FR-22: rows stay append-only in every partition, even for the owner (259.4164ms)
+✔ FR-01: verify limit 30 per IP per 15 min — #29, #30 pass, #31 → 429 Retry-After 900 (1157.2014ms)
+✔ FR-01: verify limit window edge — 14:59 still 429 (Retry-After 1), 15:00 allowed (501.5923ms)
+✔ FR-01: a limited verify never signs in, even with the right code (500.8954ms)
+✔ FR-01: verify limit groups IPv6 by /64 and IPv4-mapped addresses with IPv4 (662.0847ms)
+✔ FR-01: stress — 200 concurrent verifies from one IP: exactly 30 counted, 170 limited (665.2697ms)
+✔ FR-01: OTP challenges are kept at exactly 24:00:00 old and deleted at 24:00:00.001 (451.0678ms)
+✔ FR-01: verify hits are cleaned with the same 24-hour boundary (426.2588ms)
+✔ FR-01: cleanup is bounded — one request deletes at most 100 old challenges (427.4374ms)
+✔ FR-01: the app role has no privilege on otp_verify_hits and only the intended functions (372.1318ms)
+✔ FR-02: app connections cancel a statement after statement_timeout (default 5s) (682.8009ms)
+✔ FR-01: targeted lockout — a stranger takes 3 codes and burns the newest; the holder still signs in (981.3704ms)
+✔ FR-01: 3 codes per (email, address) — #2, #3 accepted, #4 → 429 Retry-After 900; 14:59 / 15:00 edge (424.0351ms)
+✔ FR-01: ceiling 10 codes per email whatever the address — #9, #10 accepted, #11 → 429; 15:00 edge (483.5541ms)
+✔ FR-01: request limits decision table — pair=false email=false ip=false (456.0332ms)
+✔ FR-01: request limits decision table — pair=false email=false ip=true (538.8127ms)
+✔ FR-01: request limits decision table — pair=false email=true ip=false (419.2033ms)
+✔ FR-01: request limits decision table — pair=false email=true ip=true (467.5696ms)
+✔ FR-01: request limits decision table — pair=true email=false ip=false (435.3165ms)
+✔ FR-01: request limits decision table — pair=true email=false ip=true (462.5155ms)
+✔ FR-01: request limits decision table — pair=true email=true ip=false (479.7581ms)
+✔ FR-01: request limits decision table — pair=true email=true ip=true (447.5881ms)
+✔ FR-01: stress — 40 concurrent requests for one email from 20 addresses issue exactly 10 codes (476.6584ms)
+✔ FR-01: property — brute force from any mix of addresses stays ≤ 5 guesses per code, ≤ 50 per window (6562.6188ms)
+✔ FR-01: otp/request body of 4095 bytes → 202 (334.7823ms)
+✔ FR-01: otp/request body of 4096 bytes → 202 (329.0543ms)
+✔ FR-01: otp/request body of 4097 bytes → refused before parsing (400) (307.5318ms)
+✔ FR-01: otp/verify body of 4095 bytes → 401 (310.5989ms)
+✔ FR-01: otp/verify body of 4096 bytes → 401 (420.002ms)
+✔ FR-01: otp/verify body of 4097 bytes → refused before parsing (400) (318.7785ms)
+✔ FR-01: active user requests a code → 202 and a 6-digit code is mailed (621.5813ms)
+✔ FR-01: response is identical for active, unknown, disabled, disabled-bank and mixed-case emails (214.2527ms)
+✔ FR-01: correct code within 10 minutes → session cookie, role, and session row (218.5071ms)
+✔ FR-01: platform admin (no bank) can sign in (213.508ms)
+✔ FR-01: a used code is rejected with the generic message and no new session (220.9795ms)
+✔ FR-01: failures share one generic 401 body (wrong, used, expired, unknown email) (226.0831ms)
+✔ FR-01: 5 wrong attempts invalidate the code, so a correct 6th attempt is rejected (221.6888ms)
+✔ FR-01: 4 wrong attempts then the correct 5th attempt succeeds (217.4624ms)
+✔ FR-01: worst case 7×7×2 — success iff elapsed ≤ 10:00, prior wrong < 5, code right (1529.6634ms)
+✔ FR-01: only the newest code is valid (243.0978ms)
+✔ FR-01: newest means issued last, even if the app clock went backwards in between (210.5119ms)
+✔ FR-01: a code issued to one email does not sign in another (213.4651ms)
+✔ FR-01: user or bank disabled after the code was sent → 401 and no session (214.3235ms)
+✔ FR-01: the code is stored only as an email-bound HMAC, never in plain text (204.7047ms)
+✔ FR-01: 3 codes per email per 15 min (registered), boundaries 14:59 / 15:00 (200.8115ms)
+✔ FR-01: 3 codes per email per 15 min (unknown), boundaries 14:59 / 15:00 (198.5416ms)
+✔ FR-01: 20 requests per IP per 15 min → 19, 20 accepted, 21 rejected, other IP unaffected (234.3975ms)
+✔ FR-01: IPv4-mapped IPv6 counts as the same IPv4 client (270.4809ms)
+✔ FR-01: IPv6 clients are limited per /64, so rotating inside it does not help (280.3328ms)
+✔ FR-01: rate-limit key strips an IPv6 zone and unwraps IPv4-mapped addresses (231.1541ms)
+✔ FR-01: behind a trusted proxy the limit keys on X-Forwarded-For; others cannot spoof it (350.1018ms)
+✔ FR-01: request without body → 422 problem+json, nothing stored or mailed (237.4218ms)
+✔ FR-01: request with bad email → 422 problem+json, nothing stored or mailed (234.6255ms)
+✔ FR-01: request with extra field → 422 problem+json, nothing stored or mailed (235.995ms)
+✔ FR-01: request with array → 422 problem+json, nothing stored or mailed (246.8735ms)
+✔ FR-01: verify with short code → 422 problem+json, nothing stored or mailed (247.0833ms)
+✔ FR-01: verify with arabic digits → 422 problem+json, nothing stored or mailed (246.3124ms)
+✔ FR-01: verify with numeric code → 422 problem+json, nothing stored or mailed (240.2276ms)
+✔ FR-01: verify without email → 422 problem+json, nothing stored or mailed (239.9275ms)
+✔ FR-01: malformed JSON → 400 problem+json (235.3035ms)
+✔ FR-01: injection-shaped but valid email is handled as data (252.5273ms)
+✔ FR-01: 10 concurrent verifies of the right code create exactly one session (300.1607ms)
+✔ FR-01: stress — 200 concurrent wrong guesses count exactly 5 attempts and burn the code (683.2751ms)
+✔ FR-01: 10 concurrent code requests for one email issue exactly 3 codes (321.5013ms)
+✔ FR-01: property — verification outcome matches the model for any attempt sequence (584.604ms)
+✔ FR-01: mail failure (plain error) keeps the uniform 202 and logs no email address (337.2383ms)
+✔ FR-01: mail failure (SMTP error with a code) keeps the uniform 202 and logs no email address (275.3808ms)
+✔ FR-01: app role cannot read challenges, even with forged login settings (258.9971ms)
+✔ FR-01: app role cannot reset attempts, even with forged login settings (248.8921ms)
+✔ FR-01: app role cannot un-use a code, even with forged login settings (253.9248ms)
+✔ FR-01: app role cannot replace a hash, even with forged login settings (258.5733ms)
+✔ FR-01: app role cannot delete challenges, even with forged login settings (264.5945ms)
+✔ FR-01: app role cannot insert a challenge, even with forged login settings (252.7389ms)
+✔ FR-01: app role cannot insert a session, even with forged login settings (252.3256ms)
+✔ FR-01: forged login settings give the app role no view of users or banks (251.2951ms)
+✔ FR-01: the login settings do not outlive a function call on a pooled connection (354.2789ms)
+✔ FR-01: inside the functions, a session can only be inserted for the login user and bank (265.7374ms)
+✔ FR-01/FR-02: the app role holds no privilege on otp_challenges or sessions (302.545ms)
+✔ FR-05: create, list, rename — 201/200 with trainees and managers; audited (990.6128ms)
+✔ FR-05: robust BVA — name 1/2/3/119/120/121 and code 0/1/2/19/20/21 + bad characters (508.7429ms)
+✔ FR-05: names are unique inside one bank only, archived names included → 409 (477.9542ms)
+✔ FR-05: archiving a branch with trainees keeps them and their data, hides the branch (484.6197ms)
+✔ FR-05: managers — set, replace, clear; only active managers of this bank (422 otherwise) (442.9762ms)
+✔ FR-05: another bank’s branch by id → 404 with the body of an unknown id, nothing changed (374.4864ms)
+✔ FR-05: every branch endpoint × role — 401 without session, 403 for all but bank_admin (447.0799ms)
+✔ FR-05: the table covers every pair and every triple of name × code × archived × managers (asserted) (775.9257ms)
+✔ FR-05: pairwise (3-wise) — editing a branch: every row gives the oracle answer, managers kept (1309.5253ms)
+✔ FR-05: decision table — archived × trainees present × name collision, for rename and archive (507.6291ms)
+✔ FR-19: GET /learn/certificate — 404 before, then serial, level, date and a working verify path (834.9051ms)
+✔ FR-20: the verify page — valid, Arabic RTL, name/programme/serial/date only, no-store, CSP (362.8019ms)
+✔ FR-19/FR-20: revoke with a reason → 200, audited; the page then shows «ملغاة»; again → 409 (443.6567ms)
+✔ FR-20: unknown, malformed, over-long and nested tokens → the same 404 page (never the app) (365.1733ms)
+✔ FR-20: rate limit per IP — 30 requests in a minute pass, the 31st → 429; another IP passes (376.2322ms)
+✔ FR-20: unknown and known tokens answer in about the same time (mean difference < 5 ms) (518.0513ms)
+✔ FR-19: changing OTP_HMAC_KEY changes no certificate link (separate secret) (868.4257ms)
+✔ FR-19: rotation — new current key, old one previous: the holder keeps the same, working link (426.7033ms)
+✔ FR-19: a certificate no configured key issued → 409 KEY_RETIRED (JSON and PDF); its printed link still verifies (379.7085ms)
+✔ FR-20: IPv6 clients of one /64 share the 30/min limit; another /64 does not (379.8443ms)
+✔ FR-20/FR-16: request logs carry the path only — no verify token, no query (names, e-mails) (420.8924ms)
+✔ FR-19: the certificate PDF — one A4 landscape page, embedded fonts, the Arabic name shaped (1463.1229ms)
+✔ FR-19: the page shows the QR of PUBLIC_BASE_URL + verify path, and escapes a hostile name (501.5001ms)
+✔ FR-19: no certificate → 404 (also when another bank has one); revoked → 409 (511.3111ms)
+✔ FR-19: roles — manager, bank_admin, platform_admin → 403; no session → 401 (both paths) (401.9902ms)
+✔ FR-19 (FIX-10): /learn/certificate/file — the same PDF; another bank’s trainee → 404; revoked → 409 (876.6809ms)
+✔ FR-19 / FR-22: a download is audited (certificate id and serial, no name) (1018.2858ms)
+✔ ADR-0004: queue full → 503 PDF_BUSY with Retry-After; ≤ 2 render; nothing audited for refusals (1048.9331ms)
+certificate PDF: p50 382 ms, p95 399 ms
+✔ NFR-04: certificate PDF p95 < 5 s (20 sequential downloads, real Chromium) (8477.9712ms)
+✔ ADR-0004: stress — 25 parallel real renders: never more than 2 pages, 22 PDFs, 3 refused (4330.464ms)
+✔ ADR-0004: a wrong PDF_CHROMIUM_PATH fails that render (503), the app keeps running (301.0594ms)
+✔ ADR-0004: real Chromium — a deadline that closes the page, then a crash notice (726.6275ms)
+✔ FR-21: create → draft v1, invisible to learners; save keeps v1; publish makes it live (787.6007ms)
+✔ FR-21: editing a published item adds draft n+1; publishing it archives n, whose body stays (352.5133ms)
+✔ FR-21: preview — full body with answers for the platform admin, learner view without (356.2904ms)
+✔ FR-21: unknown kind, id, version or another kind’s id → 404 (338.0354ms)
+✔ FR-21: parent must fit the kind (phrase/quiz → unit, step → scenario, else none) → 404 (368.8433ms)
+✔ FR-21: list — kind, parent and status filters, positions, labels and pages (365.7516ms)
+✔ FR-21: step options — ids filled in when absent, kept when given, duplicates refused (343.6037ms)
+✔ FR-21: reorder — exactly the siblings, positions 1..n; any other set → 422 (359.955ms)
+✔ FR-21: delete — a draft only; a never-published item goes, a unit with children stays (409) (397.3127ms)
+✔ FR-22: every editor action is audited with ids only (no body text) (377.6555ms)
+✔ FR-21: a publish is what trainees see on the next request (unit quiz, phrase cache) (378.9984ms)
+✔ FR-19: a completed unit archived during the final still counts — the pass issues the certificate (867.6709ms)
+✔ FR-21: unit floor BVA — archiving 9 → 8 → 7 passes, the 7th is refused (409 pool) (351.4229ms)
+✔ FR-11: a scenario archived mid-run is graded from the pinned versions; replay 200; new run 404 (381.9426ms)
+✔ FR-08: a placement question archived during the test → 409 stale, never 422; unknown ids stay 422 (345.4389ms)
+✔ FR-21: parallel publish and reorder of one scope never deadlock into a 500 (509.7988ms)
+✔ NFR: a deadlock or serialization failure is a 503 with Retry-After (never a 500) (325.9824ms)
+✔ FR-21: a new item at the 10,000 position ceiling is clamped, not refused (327.8731ms)
+✔ FR-21: robust BVA of question text, option count, option length and weight (3 kinds) (1672.9576ms)
+✔ FR-21: worst case option count × correct index (−1, 0, 1, n−1, n) for n = 1…7 (762.2698ms)
+✔ FR-21: type classes — wrong types, missing fields and extra keys are refused (572.275ms)
+✔ FR-21: limits of the other kinds (unit, phrase, term, scenario) at n and n+1 (728.1685ms)
+✔ FR-21: step options — count 1/2/6/7, grade 0–2 with one excellent, feedback 1–300 (506.1485ms)
+✔ FR-21: injection is stored as text; paths and ids with SQL are 404/422; oversized → 4xx (408.7929ms)
+✔ FR-21: placement questions cap — publishing the 50th passes, the 51st is refused (1014.4389ms)
+✔ FR-21: quiz questions per unit cap 19 → 20 passes, 21 refused; other units unaffected (434.5383ms)
+✔ FR-21: steps per scenario cap 20 passes, 21 refused (429.6888ms)
+✔ FR-21: final pool — archiving at 21 leaves 20; at 20 refused; drafts and new versions pass (402.3255ms)
+✔ FR-21: 10 parallel publishes of different drafts at cap − 1 → exactly one passes (472.3472ms)
+✔ FR-21: a child is published only under a published parent; archiving a parent archives its children (413.2562ms)
+✔ FR-21: a draft that fails the shared schema (written behind the API) is never published (402.121ms)
+✔ FR-21: SQL backstops — a body changed since validation (stale) and step option ids (383.9536ms)
+✔ FR-24: seeding twice gives identical rows (full table dumps) and adds nothing the 2nd time (524.8065ms)
+✔ FR-24: counts by kind in the database — 10 units, 4 scenarios with 4 steps each (60.332ms)
+✔ FR-24: re-seeding leaves a later editor version alone (115.455ms)
+✔ FR-21: the app role holds only SELECT on content_items and the two views, none on versions (8.1498ms)
+✔ FR-21: negative — every write (and any direct read of versions) by the app role is refused (66.7119ms)
+✔ FR-21: the app role reads published and archived versions but never a draft (21.3529ms)
+✔ FR-21: placement — edit + publish leaves the stored score and its replay; new attempts use v2 (994.9384ms)
+✔ FR-21: unit quiz — the old attempt keeps its corrections; the new one is graded on v2 (353.3438ms)
+✔ FR-21: scenario — a run keeps its frozen step versions, points and feedback after a re-grade (390.6277ms)
+✔ FR-21: final — the submitted score and level survive an edit of a drawn question (407.1714ms)
+✔ FR-21: property — any edit/publish sequence keeps ≤ 1 published version and old scores (1237.0551ms)
+✔ FR-21: decision table — status from × to × body change (18 rules) (202.7012ms)
+✔ FR-21: editing a published question = new version; v1 body and published_at stay as they were (6.3081ms)
+✔ FR-21: one published version per item, numbering 1, 2, 3, new rows never archived (13.0685ms)
+✔ FR-21: only drafts can be deleted (published and archived bodies back historic attempts) (5.1795ms)
+✔ FR-21: parent kinds — phrase/quiz under a unit, step under a scenario, others top level (25.2112ms)
+✔ FR-21: SQL backstop, robust BVA — text, options, option text, correct, weight (89.6943ms)
+✔ FR-21: kind × inserted status × body validity (48 combinations) (40.7979ms)
+✔ FR-21: every endpoint × role — 401 without a session, 403 for every bank role (both banks) (927.3465ms)
+✔ FR-23: a platform admin who has not acknowledged the notice gets 403 on every endpoint (600.3046ms)
+✔ FR-21: beh_app cannot write content or read drafts directly (42501) (331.3105ms)
+✔ FR-21: the editor functions refuse any session but a live platform admin’s (42501) (334.7516ms)
+✔ FR-21: the internal helpers of 017 are not callable by beh_app (305.3329ms)
+✔ FR-21: decision table — 5 states × 6 operations for platform_admin (30 rules) (1020.5232ms)
+✔ FR-21: worst case state × operation × role — only platform_admin acts (210 cells) (540.3093ms)
+✔ FR-21: 10 parallel publishes of one draft → exactly one 200, nine 409, one published (370.6618ms)
+✔ FR-21: 10 parallel edits of a published item → one draft n+1; then 10 parallel publish chains stay consistent (536.5774ms)
+✔ FR-21: stress — 200 parallel publishes of one draft → exactly one 200, 199 × 409, one published (574.3799ms)
+✔ FR-21: stress — 200 parallel edits of a published item → all 200, one draft n+1, the published version untouched (599.4065ms)
+✔ FR-19 / rule 7: GET /learn/certificate — bank B's certificate is never returned to bank A (404 before A's own, then A's own only) (1076.6052ms)
+✔ FR-18 / rule 7: GET /learn/final — bank B's attempts, open attempt and result never show in bank A's view (478.5858ms)
+✔ FR-18 / rule 7: POST /learn/final/start — bank A gets an attempt of its own, never bank B's open one; B's is unchanged (442.8133ms)
+✔ FR-18 / FR-19 / rule 7: the three trainee endpoints refuse other roles (403) and no session (401) (409.8823ms)
+✔ FR-05 / rule 7: GET /admin/branches — each bank admin lists only its own bank's branches (403.9984ms)
+✔ FR-23: idempotency — a second DELETE → 404, nothing changes, one audit row (1156.0906ms)
+✔ FR-23: concurrency — 2 parallel DELETEs of one trainee → one 204, 1 × 404 (485.7094ms)
+✔ FR-23: concurrency — 5 parallel DELETEs of one trainee → one 204, 4 × 404 (472.954ms)
+✔ FR-23: concurrency — 10 parallel DELETEs of one trainee → one 204, 9 × 404 (519.1004ms)
+✔ FR-23: concurrency — exports racing an erasure get the whole person or a 404, never a mix (580.6263ms)
+✔ FR-23 / FR-06: 8 parallel erasures of different trainees of a full bank → all 204, 8 seats freed (708.6588ms)
+✔ FR-23: decision table — target kind × confirmation (5 × 12 = 60 cells) (1605.516ms)
+✔ FR-23: body shapes — missing, extra or renamed field, array, null → 422; nothing erased (373.4438ms)
+✔ FR-23: roles — trainee, manager, platform_admin → 403 (A-04); no session → 401 (401.6695ms)
+✔ FR-23: another bank, unknown, malformed or injected id → the same 404; nothing erased (392.5849ms)
+✔ FR-23: CSRF — a DELETE from a foreign Origin is refused before anything runs (356.198ms)
+✔ FR-23: the database refuses a direct call without a bank-admin session of that bank (415.1241ms)
+✔ FR-23: anonymise — no text column of any table keeps the email, name or employee number (1012.8893ms)
+✔ FR-23: anonymise — the user row, what is deleted and what is kept (detached) (403.8299ms)
+✔ FR-23 / A-05: the verify page still shows the certificate valid under the original name (369.8947ms)
+✔ FR-23: anonymise — the person cannot sign in again and the old session is dead (371.1491ms)
+✔ FR-23: anonymise — attempts stay for the figures; the person leaves every named report (414.5871ms)
+✔ FR-23 / FR-06: anonymising a trainee frees their seat; the user is gone from admin paths (402.714ms)
+✔ FR-23 / FR-19: the retained certificate can still be revoked after erasure (e.g. fraud found later) (369.0591ms)
+✔ FR-23: property — anonymising one person never changes another person’s rows (fast-check) (1206.4178ms)
+✔ FR-23: export — every category of a fully seeded trainee is present with their values (860.6151ms)
+✔ FR-23: export — no table with a user_id column is left out of the export (schema guard) (293.9662ms)
+✔ FR-23: export — headers (attachment, JSON, no-store) and one data.export audit row, ids only (406.7705ms)
+✔ FR-23: export — audit events about the person: action, target, time, meta; never the actor or IP (414.1204ms)
+✔ FR-23: export — a manager and a bank admin can be exported too (their branches, their audit) (354.4458ms)
+✔ FR-23: property — an export never contains another person’s data (fast-check) (824.1457ms)
+✔ FR-23: cap — a list longer than the cap keeps its newest rows and is named in truncated (404.1764ms)
+✔ FR-23: export — trainee, manager, platform_admin → 403 (A-04); no session → 401 (374.3175ms)
+✔ FR-23: export — other bank, unknown, malformed or injected id → the same 404 (385.9168ms)
+✔ FR-23: export — an anonymised trainee → 404 (nothing is held about a person any more) (374.8295ms)
+✔ FR-03: no SECURITY DEFINER function is executable by PUBLIC, and each pins search_path (596.4959ms)
+✔ FR-03: the app role cannot execute trigger function certificates_serial() directly (308.5501ms)
+✔ FR-03: the app role cannot execute trigger function report_results_quiz() directly (310.7269ms)
+✔ FR-03: the app role cannot execute trigger function report_results_scenario() directly (298.2843ms)
+✔ FR-15/FR-19: the revoked trigger functions still fire on the app role inserts (375.132ms)
+✔ T-00: health returns 200 against real db (297.6873ms)
+✔ T-00: migration runner is idempotent (130.18ms)
+✔ T-00: runtime role can use schema public and is not BYPASSRLS (4.7141ms)
+✔ T-00: runner applies new files once, in order, and records them (151.4254ms)
+✔ T-01: concurrent migration runners apply each file exactly once (advisory lock) (397.8497ms)
+✔ T-01: migrate CLI without MIGRATION_DATABASE_URL exits 1 with a clear message (152.3495ms)
+✔ T-01: migrate CLI against an up-to-date database reports "up to date" (270.1264ms)
+✔ T-00: failing migration rolls back and is not recorded (62.0472ms)
+✔ FR-17: worst case 7 × 8 × 7 × 7 — format × rows (PDF 1,999/2,000/2,001, XLSX 9,999/10,000/10,001) × scope × filters (2,744 exports) (39730.4017ms)
+✖ tests\integration\final-api.test.ts (16.7203ms)
+✖ tests\integration\final-injection.test.ts (15.3705ms)
+✖ tests\integration\final-limits.test.ts (14.146ms)
+✖ tests\integration\final-race.test.ts (17.3592ms)
+✖ tests\integration\final-security.test.ts (15.9185ms)
+✖ tests\integration\home-api.test.ts (17.979ms)
+✖ tests\integration\imports-api.test.ts (14.1479ms)
+✖ tests\integration\imports-commit.test.ts (15.2703ms)
+✖ tests\integration\imports-race.test.ts (16.1798ms)
+✖ tests\integration\imports-retention.test.ts (16.3923ms)
+✖ tests\integration\imports-worst-case.test.ts (17.0877ms)
+✖ tests\integration\limits-export.test.ts (14.2843ms)
+✖ tests\integration\limits-ip.test.ts (16.1936ms)
+✖ tests\integration\limits-user.test.ts (17.216ms)
+✖ tests\integration\mail.test.ts (16.7889ms)
+✖ tests\integration\ops-backup.test.ts (15.6215ms)
+✖ tests\integration\overload.test.ts (15.1707ms)
+✖ tests\integration\phrases-api.test.ts (15.3387ms)
+✖ tests\integration\placement-api.test.ts (13.5939ms)
+✖ tests\integration\placement-limits.test.ts (17.8774ms)
+✖ tests\integration\privacy.test.ts (16.865ms)
+✖ tests\integration\rbac.test.ts (15.0811ms)
+✖ tests\integration\report-export.test.ts (15.5528ms)
+✖ tests\integration\reports-3wise.test.ts (17.0015ms)
+✖ tests\integration\reports-cross.test.ts (15.7817ms)
+✖ tests\integration\reports-db.test.ts (15.3432ms)
+✖ tests\integration\reports-matrix.test.ts (16.2372ms)
+✖ tests\integration\reports-perf.test.ts (18.638ms)
+✖ tests\integration\reports-property.test.ts (15.9378ms)
+✖ tests\integration\reports-pushdown.test.ts (14.1523ms)
+✖ tests\integration\reports-summary.test.ts (16.4857ms)
+✖ tests\integration\reports-trainees.test.ts (17.0486ms)
+✖ tests\integration\retention-purge.test.ts (17.1425ms)
+✖ tests\integration\scenarios-api.test.ts (15.8124ms)
+✖ tests\integration\scenarios-limits.test.ts (14.8628ms)
+✖ tests\integration\session-probe.test.ts (13.1921ms)
+✖ tests\integration\session.test.ts (13.8327ms)
+✖ tests\integration\tenancy.test.ts (13.7195ms)
+✖ tests\integration\tenants-api.test.ts (14.1356ms)
+✖ tests\integration\tenants-property.test.ts (14.3026ms)
+✖ tests\integration\tenants-state.test.ts (20.555ms)
+✖ tests\integration\units-api.test.ts (17.0055ms)
+✖ tests\integration\units-limits.test.ts (14.4729ms)
+✖ tests\integration\users-3wise.test.ts (18.751ms)
+✖ tests\integration\users-api.test.ts (13.6857ms)
+✖ tests\integration\users-limits.test.ts (19.0877ms)
+✖ tests\integration\users-race.test.ts (16.0268ms)
+✖ tests\integration\vocab-api.test.ts (16.0916ms)
+✖ tests\unit\admin-schema.test.ts (17.2738ms)
+✖ tests\unit\attachment.test.ts (15.9765ms)
+✖ tests\unit\audit-schema.test.ts (15.7641ms)
+✖ tests\unit\auth-schema.test.ts (16.36ms)
+✖ tests\unit\backup-crypto.test.ts (14.9958ms)
+✖ tests\unit\backup-file.test.ts (15.8123ms)
+✖ tests\unit\cert-keys.test.ts (15.2971ms)
+✖ tests\unit\certificate-verify.test.ts (14.0971ms)
+✖ tests\unit\check-length.test.ts (15.5526ms)
+✖ tests\unit\config.test.ts (15.3663ms)
+✖ tests\unit\content-public.test.ts (14.3474ms)
+✖ tests\unit\content-schema.test.ts (17.1153ms)
+✖ tests\unit\content-seed-table.test.ts (16.4336ms)
+✖ tests\unit\content-seed.test.ts (16.971ms)
+✖ tests\unit\covering-array.test.ts (14.913ms)
+✖ tests\unit\data-requests.test.ts (16.5894ms)
+✖ tests\unit\env-example.test.ts (16.8366ms)
+✖ tests\unit\error-log.test.ts (16.8552ms)
+✖ tests\unit\fail-on-unhandled.test.ts (17.5349ms)
+✖ tests\unit\final-grade.test.ts (16.4709ms)
+✖ tests\unit\final-rules.test.ts (14.6847ms)
+✖ tests\unit\health.test.ts (15.6035ms)
+✖ tests\unit\home-logic.test.ts (14.7185ms)
+✖ tests\unit\import-3wise.test.ts (17.5971ms)
+✖ tests\unit\import-csv.test.ts (16.6235ms)
+✖ tests\unit\import-gate.test.ts (15.3325ms)
+✖ tests\unit\import-validate.test.ts (16.3001ms)
+✖ tests\unit\import-xlsx.test.ts (15.2106ms)
+✖ tests\unit\import-zip.test.ts (15.4802ms)
+✖ tests\unit\load-guards.test.ts (13.6135ms)
+✖ tests\unit\mailer.test.ts (13.686ms)
+✖ tests\unit\ops-cli.test.ts (13.8628ms)
+✖ tests\unit\ops-guards.test.ts (13.6786ms)
+✖ tests\unit\ops-hardening.test.ts (14.9473ms)
+✖ tests\unit\pdf-renderer.test.ts (13.7442ms)
+✖ tests\unit\phrases-search.test.ts (15.4327ms)
+✖ tests\unit\placement-score.test.ts (15.1853ms)
+✖ tests\unit\privacy-schema.test.ts (15.8877ms)
+✖ tests\unit\rate-limit.test.ts (15.1632ms)
+✖ tests\unit\report-export.test.ts (14.3449ms)
+✖ tests\unit\reports-schema.test.ts (14.6197ms)
+✖ tests\unit\route-inventory.test.ts (19.0337ms)
+✖ tests\unit\scenario-robust.test.ts (16.1198ms)
+✖ tests\unit\scenario-score.test.ts (16.6078ms)
+✖ tests\unit\security.test.ts (15.2336ms)
+✖ tests\unit\static.test.ts (15.9283ms)
+✖ tests\unit\tenant.test.ts (15.4057ms)
+✖ tests\unit\units-grade.test.ts (14.5645ms)
+✖ tests\unit\vocab-box.test.ts (17.8659ms)
+✖ tests\unit\web-admin.test.ts (15.8674ms)
+✖ tests\unit\web-api.test.ts (13.8573ms)
+✖ tests\unit\web-audit.test.ts (16.635ms)
+✖ tests\unit\web-content.test.ts (16.0476ms)
+✖ tests\unit\web-countdown.test.ts (14.4624ms)
+✖ tests\unit\web-delivery.test.ts (15.2536ms)
+✖ tests\unit\web-download.test.ts (14.3451ms)
+✖ tests\unit\web-final.test.ts (18.1817ms)
+✖ tests\unit\web-i18n.test.ts (16.6153ms)
+✖ tests\unit\web-imports.test.ts (16.9524ms)
+✖ tests\unit\web-phrases.test.ts (15.8764ms)
+✖ tests\unit\web-placement.test.ts (14.6109ms)
+✖ tests\unit\web-reports.test.ts (16.3972ms)
+✖ tests\unit\web-router.test.ts (15.1287ms)
+✖ tests\unit\web-scenarios.test.ts (16.8888ms)
+✖ tests\unit\web-units.test.ts (16.7385ms)
+✖ tests\unit\web-validate.test.ts (17.0904ms)
+✖ tests\unit\web-vocab.test.ts (16.7194ms)
+ℹ tests 448
+ℹ suites 0
+ℹ pass 333
+ℹ fail 115
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276157.1937
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                  | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ apps                  |        |          |         | 
+ℹ  server               |        |          |         | 
+ℹ   src                 |        |          |         | 
+ℹ    app.ts             |  90.06 |    96.30 |   66.67 | 104-114 116-122
+ℹ    attachment.ts      | 100.00 |    50.00 |  100.00 | 
+ℹ    db                 |        |          |         | 
+ℹ     client.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ     conflict.ts       | 100.00 |    90.00 |  100.00 | 
+ℹ     content-seed.ts   |  97.92 |    69.57 |  100.00 | 39-40
+ℹ     migrate.ts        | 100.00 |   100.00 |   80.00 | 
+ℹ     tenant.ts         |  90.91 |    83.33 |   66.67 | 6-8
+ℹ    health.ts          |  95.71 |    71.43 |   90.00 | 65-67
+ℹ    log.ts             |  76.79 |    83.33 |   66.67 | 15-16 46-56
+ℹ    modules            |        |          |         | 
+ℹ     audit             |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        | 100.00 |    92.31 |  100.00 | 
+ℹ      service.ts       | 100.00 |   100.00 |  100.00 | 
+ℹ     auth              |        |          |         | 
+ℹ      limits.ts        |  91.36 |    80.95 |   83.33 | 69-71 75-78
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        |  96.39 |   100.00 |   88.89 | 75-77
+ℹ      service.ts       | 100.00 |    89.19 |  100.00 | 
+ℹ      session.ts       |  94.32 |    73.81 |   91.67 | 138-146 175
+ℹ     branches          |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        | 100.00 |    97.50 |  100.00 | 
+ℹ     certificates      |        |          |         | 
+ℹ      pdf.ts           | 100.00 |   100.00 |  100.00 | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        |  99.45 |    86.96 |  100.00 | 159
+ℹ      service.ts       |  92.92 |    77.78 |  100.00 | 89-96
+ℹ      token.ts         | 100.00 |   100.00 |   75.00 | 
+ℹ      verify-page.ts   | 100.00 |   100.00 |   85.71 | 
+ℹ     content           |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        | 100.00 |    95.92 |  100.00 | 
+ℹ      service.ts       | 100.00 |    97.56 |  100.00 | 
+ℹ     data-requests     |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        | 100.00 |   100.00 |  100.00 | 
+ℹ      service.ts       | 100.00 |   100.00 |  100.00 | 
+ℹ     final             |        |          |         | 
+ℹ      repo.ts          |  95.59 |   100.00 |   90.00 | 131-136
+ℹ      routes.ts        |  94.21 |    76.00 |  100.00 | 87-90 116-118
+ℹ      service.ts       | 100.00 |    89.09 |  100.00 | 
+ℹ      submit.ts        | 100.00 |    79.17 |  100.00 | 
+ℹ     home              |        |          |         | 
+ℹ      routes.ts        |  84.21 |   100.00 |   50.00 | 15-17
+ℹ      service.ts       |  40.38 |   100.00 |    0.00 | 14-24 33-52
+ℹ     imports           |        |          |         | 
+ℹ      csv.ts           |  30.28 |    50.00 |    0.00 | 16-19 22-23 26-28 31-37 40-41 44-45 48-49 53-57 61-109
+ℹ      file-error.ts    |  80.95 |    50.00 |    0.00 | 7-10
+ℹ      gate.ts          |  74.19 |   100.00 |   40.00 | 19-22 25-26 29-30
+ℹ      parse.ts         |  45.78 |   100.00 |    0.00 | 18-24 28-36 49-59 63-74 78-83
+ℹ      repo.ts          |  41.41 |   100.00 |    0.00 | 36-39 43-49 53-60 64-67 71-73 77-81 85-107 111-119 123-133 137-141 145-155 170-184 188-198
+ℹ      routes.ts        |  50.00 |   100.00 |   22.22 | 15-19 28-53 72-74 82-95 100-104 108-110
+ℹ      service.ts       |  32.72 |   100.00 |    0.00 | 43-76 80-83 87-113 117-132 135-162
+ℹ      validate.ts      |  39.01 |   100.00 |    0.00 | 30-40 44-71 92-107 111-141
+ℹ      xlsx.ts          |  39.08 |   100.00 |    0.00 | 25-29 33-45 49-58 60-68 72-87
+ℹ      zip.ts           |  92.42 |    36.00 |   85.71 | 41 52 58-59 94-96 105-107
+ℹ     phrases           |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        | 100.00 |    66.67 |  100.00 | 
+ℹ      service.ts       |  97.80 |    75.00 |   84.62 | 71-72
+ℹ     placement         |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        |  93.75 |    88.89 |  100.00 | 56-59
+ℹ      service.ts       | 100.00 |    84.44 |  100.00 | 
+ℹ     privacy           |        |          |         | 
+ℹ      repo.ts          |  44.44 |   100.00 |    0.00 | 9-18
+ℹ      routes.ts        |  60.71 |   100.00 |   50.00 | 15-25
+ℹ     reports           |        |          |         | 
+ℹ      export-pdf.ts    | 100.00 |    88.24 |  100.00 | 
+ℹ      export.ts        | 100.00 |    90.70 |  100.00 | 
+ℹ      repo.ts          |  86.50 |    93.33 |   70.00 | 45-49 68-84
+ℹ      routes.ts        |  96.55 |    92.31 |   84.62 | 91-94
+ℹ      service.ts       |  77.94 |   100.00 |   80.00 | 43-57
+ℹ     scenarios         |        |          |         | 
+ℹ      repo.ts          |  89.10 |   100.00 |   81.82 | 24-31 87-95
+ℹ      routes.ts        |  91.73 |    79.17 |   84.62 | 37-40 59-60 64-68
+ℹ      runs-repo.ts     | 100.00 |   100.00 |  100.00 | 
+ℹ      runs.ts          | 100.00 |    68.29 |  100.00 | 
+ℹ      service.ts       |  48.00 |   100.00 |   33.33 | 30-40 42-51 55-58 62-75
+ℹ     tenants           |        |          |         | 
+ℹ      repo.ts          |  82.69 |   100.00 |   50.00 | 28-32 49-52
+ℹ      routes.ts        |  89.89 |    69.23 |   70.00 | 60-61 65-68 84-86
+ℹ     units             |        |          |         | 
+ℹ      repo.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ      routes.ts        |  97.50 |    70.59 |   85.71 | 35-36
+ℹ      service.ts       |  93.20 |    73.53 |   93.75 | 46-52 54-56 72-75
+ℹ     users             |        |          |         | 
+ℹ      repo.ts          |  96.23 |    72.22 |   84.62 | 70-73
+ℹ      routes.ts        | 100.00 |    73.68 |  100.00 | 
+ℹ      service.ts       |  99.21 |    89.29 |  100.00 | 45
+ℹ     vocab             |        |          |         | 
+ℹ      repo.ts          |  58.18 |   100.00 |    0.00 | 15-18 22-24 33-35 43-55
+ℹ      routes.ts        |  60.00 |   100.00 |   33.33 | 17-18 22-33
+ℹ      service.ts       |  44.68 |   100.00 |    0.00 | 16-30 37-47
+ℹ    ops                |        |          |         | 
+ℹ     backup-crypto.ts  |  48.03 |   100.00 |   11.11 | 38-46 49-54 58-64 74-85 88-95 98-103 107-110 114-127
+ℹ     ops-db.ts         |  57.49 |   100.00 |   41.67 | 70-72 76-83 89-100 104-117 126-128 130-143 151-167
+ℹ     retention.ts      |  98.01 |    93.85 |   91.89 | 158-160 213-214
+ℹ    overload.ts        |  90.63 |    78.57 |   90.91 | 46-48 63-68
+ℹ    pdf                |        |          |         | 
+ℹ     chromium.ts       | 100.00 |   100.00 |   77.78 | 
+ℹ     html.ts           | 100.00 |   100.00 |  100.00 | 
+ℹ     renderer.ts       | 100.00 |    87.27 |   88.89 | 
+ℹ    problem.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ    rate-limit.ts      |  97.06 |    85.37 |   92.00 | 30-31 44 57-58 86-87
+ℹ    security.ts        | 100.00 |    92.31 |   71.43 | 
+ℹ packages              |        |          |         | 
+ℹ  shared               |        |          |         | 
+ℹ   src                 |        |          |         | 
+ℹ    audit.ts           | 100.00 |   100.00 |  100.00 | 
+ℹ    auth.ts            | 100.00 |   100.00 |  100.00 | 
+ℹ    content-admin.ts   | 100.00 |   100.00 |  100.00 | 
+ℹ    content.ts         |  97.77 |    86.36 |  100.00 | 173-174 176-177
+ℹ    data-requests.ts   | 100.00 |   100.00 |  100.00 | 
+ℹ    final.ts           | 100.00 |   100.00 |   83.33 | 
+ℹ    health.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ    home.ts            |  80.49 |   100.00 |    0.00 | 17-23 41-44 48-49 57-59
+ℹ    imports.ts         |  93.57 |   100.00 |   16.67 | 129-131 135-140
+ℹ    index-more.ts      | 100.00 |   100.00 |  100.00 | 
+ℹ    index.ts           | 100.00 |   100.00 |  100.00 | 
+ℹ    ops.ts             | 100.00 |   100.00 |  100.00 | 
+ℹ    phrases.ts         | 100.00 |    75.00 |   66.67 | 
+ℹ    placement.ts       |  98.39 |    78.57 |  100.00 | 24-25
+ℹ    privacy.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ    reports.ts         | 100.00 |    85.71 |   88.89 | 
+ℹ    scenarios.ts       | 100.00 |    71.43 |  100.00 | 
+ℹ    tenant.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ    tenants.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ    units.ts           |  98.45 |    62.50 |  100.00 | 28-29
+ℹ    users.ts           | 100.00 |   100.00 |   60.00 | 
+ℹ    vocab.ts           |  72.62 |   100.00 |    0.00 | 12-16 27-33 43-53
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files             |  89.67 |    87.03 |   80.48 | 
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
+
+✖ failing tests:
+
+test at tests\integration\final-api.test.ts:1:1
+✖ tests\integration\final-api.test.ts (16.7203ms)
+  'test failed'
+
+test at tests\integration\final-injection.test.ts:1:1
+✖ tests\integration\final-injection.test.ts (15.3705ms)
+  'test failed'
+
+test at tests\integration\final-limits.test.ts:1:1
+✖ tests\integration\final-limits.test.ts (14.146ms)
+  'test failed'
+
+test at tests\integration\final-race.test.ts:1:1
+✖ tests\integration\final-race.test.ts (17.3592ms)
+  'test failed'
+
+test at tests\integration\final-security.test.ts:1:1
+✖ tests\integration\final-security.test.ts (15.9185ms)
+  'test failed'
+
+test at tests\integration\home-api.test.ts:1:1
+✖ tests\integration\home-api.test.ts (17.979ms)
+  'test failed'
+
+test at tests\integration\imports-api.test.ts:1:1
+✖ tests\integration\imports-api.test.ts (14.1479ms)
+  'test failed'
+
+test at tests\integration\imports-commit.test.ts:1:1
+✖ tests\integration\imports-commit.test.ts (15.2703ms)
+  'test failed'
+
+test at tests\integration\imports-race.test.ts:1:1
+✖ tests\integration\imports-race.test.ts (16.1798ms)
+  'test failed'
+
+test at tests\integration\imports-retention.test.ts:1:1
+✖ tests\integration\imports-retention.test.ts (16.3923ms)
+  'test failed'
+
+test at tests\integration\imports-worst-case.test.ts:1:1
+✖ tests\integration\imports-worst-case.test.ts (17.0877ms)
+  'test failed'
+
+test at tests\integration\limits-export.test.ts:1:1
+✖ tests\integration\limits-export.test.ts (14.2843ms)
+  'test failed'
+
+test at tests\integration\limits-ip.test.ts:1:1
+✖ tests\integration\limits-ip.test.ts (16.1936ms)
+  'test failed'
+
+test at tests\integration\limits-user.test.ts:1:1
+✖ tests\integration\limits-user.test.ts (17.216ms)
+  'test failed'
+
+test at tests\integration\mail.test.ts:1:1
+✖ tests\integration\mail.test.ts (16.7889ms)
+  'test failed'
+
+test at tests\integration\ops-backup.test.ts:1:1
+✖ tests\integration\ops-backup.test.ts (15.6215ms)
+  'test failed'
+
+test at tests\integration\overload.test.ts:1:1
+✖ tests\integration\overload.test.ts (15.1707ms)
+  'test failed'
+
+test at tests\integration\phrases-api.test.ts:1:1
+✖ tests\integration\phrases-api.test.ts (15.3387ms)
+  'test failed'
+
+test at tests\integration\placement-api.test.ts:1:1
+✖ tests\integration\placement-api.test.ts (13.5939ms)
+  'test failed'
+
+test at tests\integration\placement-limits.test.ts:1:1
+✖ tests\integration\placement-limits.test.ts (17.8774ms)
+  'test failed'
+
+test at tests\integration\privacy.test.ts:1:1
+✖ tests\integration\privacy.test.ts (16.865ms)
+  'test failed'
+
+test at tests\integration\rbac.test.ts:1:1
+✖ tests\integration\rbac.test.ts (15.0811ms)
+  'test failed'
+
+test at tests\integration\report-export.test.ts:1:1
+✖ tests\integration\report-export.test.ts (15.5528ms)
+  'test failed'
+
+test at tests\integration\reports-3wise.test.ts:1:1
+✖ tests\integration\reports-3wise.test.ts (17.0015ms)
+  'test failed'
+
+test at tests\integration\reports-cross.test.ts:1:1
+✖ tests\integration\reports-cross.test.ts (15.7817ms)
+  'test failed'
+
+test at tests\integration\reports-db.test.ts:1:1
+✖ tests\integration\reports-db.test.ts (15.3432ms)
+  'test failed'
+
+test at tests\integration\reports-matrix.test.ts:1:1
+✖ tests\integration\reports-matrix.test.ts (16.2372ms)
+  'test failed'
+
+test at tests\integration\reports-perf.test.ts:1:1
+✖ tests\integration\reports-perf.test.ts (18.638ms)
+  'test failed'
+
+test at tests\integration\reports-property.test.ts:1:1
+✖ tests\integration\reports-property.test.ts (15.9378ms)
+  'test failed'
+
+test at tests\integration\reports-pushdown.test.ts:1:1
+✖ tests\integration\reports-pushdown.test.ts (14.1523ms)
+  'test failed'
+
+test at tests\integration\reports-summary.test.ts:1:1
+✖ tests\integration\reports-summary.test.ts (16.4857ms)
+  'test failed'
+
+test at tests\integration\reports-trainees.test.ts:1:1
+✖ tests\integration\reports-trainees.test.ts (17.0486ms)
+  'test failed'
+
+test at tests\integration\retention-purge.test.ts:1:1
+✖ tests\integration\retention-purge.test.ts (17.1425ms)
+  'test failed'
+
+test at tests\integration\scenarios-api.test.ts:1:1
+✖ tests\integration\scenarios-api.test.ts (15.8124ms)
+  'test failed'
+
+test at tests\integration\scenarios-limits.test.ts:1:1
+✖ tests\integration\scenarios-limits.test.ts (14.8628ms)
+  'test failed'
+
+test at tests\integration\session-probe.test.ts:1:1
+✖ tests\integration\session-probe.test.ts (13.1921ms)
+  'test failed'
+
+test at tests\integration\session.test.ts:1:1
+✖ tests\integration\session.test.ts (13.8327ms)
+  'test failed'
+
+test at tests\integration\tenancy.test.ts:1:1
+✖ tests\integration\tenancy.test.ts (13.7195ms)
+  'test failed'
+
+test at tests\integration\tenants-api.test.ts:1:1
+✖ tests\integration\tenants-api.test.ts (14.1356ms)
+  'test failed'
+
+test at tests\integration\tenants-property.test.ts:1:1
+✖ tests\integration\tenants-property.test.ts (14.3026ms)
+  'test failed'
+
+test at tests\integration\tenants-state.test.ts:1:1
+✖ tests\integration\tenants-state.test.ts (20.555ms)
+  'test failed'
+
+test at tests\integration\units-api.test.ts:1:1
+✖ tests\integration\units-api.test.ts (17.0055ms)
+  'test failed'
+
+test at tests\integration\units-limits.test.ts:1:1
+✖ tests\integration\units-limits.test.ts (14.4729ms)
+  'test failed'
+
+test at tests\integration\users-3wise.test.ts:1:1
+✖ tests\integration\users-3wise.test.ts (18.751ms)
+  'test failed'
+
+test at tests\integration\users-api.test.ts:1:1
+✖ tests\integration\users-api.test.ts (13.6857ms)
+  'test failed'
+
+test at tests\integration\users-limits.test.ts:1:1
+✖ tests\integration\users-limits.test.ts (19.0877ms)
+  'test failed'
+
+test at tests\integration\users-race.test.ts:1:1
+✖ tests\integration\users-race.test.ts (16.0268ms)
+  'test failed'
+
+test at tests\integration\vocab-api.test.ts:1:1
+✖ tests\integration\vocab-api.test.ts (16.0916ms)
+  'test failed'
+
+test at tests\unit\admin-schema.test.ts:1:1
+✖ tests\unit\admin-schema.test.ts (17.2738ms)
+  'test failed'
+
+test at tests\unit\attachment.test.ts:1:1
+✖ tests\unit\attachment.test.ts (15.9765ms)
+  'test failed'
+
+test at tests\unit\audit-schema.test.ts:1:1
+✖ tests\unit\audit-schema.test.ts (15.7641ms)
+  'test failed'
+
+test at tests\unit\auth-schema.test.ts:1:1
+✖ tests\unit\auth-schema.test.ts (16.36ms)
+  'test failed'
+
+test at tests\unit\backup-crypto.test.ts:1:1
+✖ tests\unit\backup-crypto.test.ts (14.9958ms)
+  'test failed'
+
+test at tests\unit\backup-file.test.ts:1:1
+✖ tests\unit\backup-file.test.ts (15.8123ms)
+  'test failed'
+
+test at tests\unit\cert-keys.test.ts:1:1
+✖ tests\unit\cert-keys.test.ts (15.2971ms)
+  'test failed'
+
+test at tests\unit\certificate-verify.test.ts:1:1
+✖ tests\unit\certificate-verify.test.ts (14.0971ms)
+  'test failed'
+
+test at tests\unit\check-length.test.ts:1:1
+✖ tests\unit\check-length.test.ts (15.5526ms)
+  'test failed'
+
+test at tests\unit\config.test.ts:1:1
+✖ tests\unit\config.test.ts (15.3663ms)
+  'test failed'
+
+test at tests\unit\content-public.test.ts:1:1
+✖ tests\unit\content-public.test.ts (14.3474ms)
+  'test failed'
+
+test at tests\unit\content-schema.test.ts:1:1
+✖ tests\unit\content-schema.test.ts (17.1153ms)
+  'test failed'
+
+test at tests\unit\content-seed-table.test.ts:1:1
+✖ tests\unit\content-seed-table.test.ts (16.4336ms)
+  'test failed'
+
+test at tests\unit\content-seed.test.ts:1:1
+✖ tests\unit\content-seed.test.ts (16.971ms)
+  'test failed'
+
+test at tests\unit\covering-array.test.ts:1:1
+✖ tests\unit\covering-array.test.ts (14.913ms)
+  'test failed'
+
+test at tests\unit\data-requests.test.ts:1:1
+✖ tests\unit\data-requests.test.ts (16.5894ms)
+  'test failed'
+
+test at tests\unit\env-example.test.ts:1:1
+✖ tests\unit\env-example.test.ts (16.8366ms)
+  'test failed'
+
+test at tests\unit\error-log.test.ts:1:1
+✖ tests\unit\error-log.test.ts (16.8552ms)
+  'test failed'
+
+test at tests\unit\fail-on-unhandled.test.ts:1:1
+✖ tests\unit\fail-on-unhandled.test.ts (17.5349ms)
+  'test failed'
+
+test at tests\unit\final-grade.test.ts:1:1
+✖ tests\unit\final-grade.test.ts (16.4709ms)
+  'test failed'
+
+test at tests\unit\final-rules.test.ts:1:1
+✖ tests\unit\final-rules.test.ts (14.6847ms)
+  'test failed'
+
+test at tests\unit\health.test.ts:1:1
+✖ tests\unit\health.test.ts (15.6035ms)
+  'test failed'
+
+test at tests\unit\home-logic.test.ts:1:1
+✖ tests\unit\home-logic.test.ts (14.7185ms)
+  'test failed'
+
+test at tests\unit\import-3wise.test.ts:1:1
+✖ tests\unit\import-3wise.test.ts (17.5971ms)
+  'test failed'
+
+test at tests\unit\import-csv.test.ts:1:1
+✖ tests\unit\import-csv.test.ts (16.6235ms)
+  'test failed'
+
+test at tests\unit\import-gate.test.ts:1:1
+✖ tests\unit\import-gate.test.ts (15.3325ms)
+  'test failed'
+
+test at tests\unit\import-validate.test.ts:1:1
+✖ tests\unit\import-validate.test.ts (16.3001ms)
+  'test failed'
+
+test at tests\unit\import-xlsx.test.ts:1:1
+✖ tests\unit\import-xlsx.test.ts (15.2106ms)
+  'test failed'
+
+test at tests\unit\import-zip.test.ts:1:1
+✖ tests\unit\import-zip.test.ts (15.4802ms)
+  'test failed'
+
+test at tests\unit\load-guards.test.ts:1:1
+✖ tests\unit\load-guards.test.ts (13.6135ms)
+  'test failed'
+
+test at tests\unit\mailer.test.ts:1:1
+✖ tests\unit\mailer.test.ts (13.686ms)
+  'test failed'
+
+test at tests\unit\ops-cli.test.ts:1:1
+✖ tests\unit\ops-cli.test.ts (13.8628ms)
+  'test failed'
+
+test at tests\unit\ops-guards.test.ts:1:1
+✖ tests\unit\ops-guards.test.ts (13.6786ms)
+  'test failed'
+
+test at tests\unit\ops-hardening.test.ts:1:1
+✖ tests\unit\ops-hardening.test.ts (14.9473ms)
+  'test failed'
+
+test at tests\unit\pdf-renderer.test.ts:1:1
+✖ tests\unit\pdf-renderer.test.ts (13.7442ms)
+  'test failed'
+
+test at tests\unit\phrases-search.test.ts:1:1
+✖ tests\unit\phrases-search.test.ts (15.4327ms)
+  'test failed'
+
+test at tests\unit\placement-score.test.ts:1:1
+✖ tests\unit\placement-score.test.ts (15.1853ms)
+  'test failed'
+
+test at tests\unit\privacy-schema.test.ts:1:1
+✖ tests\unit\privacy-schema.test.ts (15.8877ms)
+  'test failed'
+
+test at tests\unit\rate-limit.test.ts:1:1
+✖ tests\unit\rate-limit.test.ts (15.1632ms)
+  'test failed'
+
+test at tests\unit\report-export.test.ts:1:1
+✖ tests\unit\report-export.test.ts (14.3449ms)
+  'test failed'
+
+test at tests\unit\reports-schema.test.ts:1:1
+✖ tests\unit\reports-schema.test.ts (14.6197ms)
+  'test failed'
+
+test at tests\unit\route-inventory.test.ts:1:1
+✖ tests\unit\route-inventory.test.ts (19.0337ms)
+  'test failed'
+
+test at tests\unit\scenario-robust.test.ts:1:1
+✖ tests\unit\scenario-robust.test.ts (16.1198ms)
+  'test failed'
+
+test at tests\unit\scenario-score.test.ts:1:1
+✖ tests\unit\scenario-score.test.ts (16.6078ms)
+  'test failed'
+
+test at tests\unit\security.test.ts:1:1
+✖ tests\unit\security.test.ts (15.2336ms)
+  'test failed'
+
+test at tests\unit\static.test.ts:1:1
+✖ tests\unit\static.test.ts (15.9283ms)
+  'test failed'
+
+test at tests\unit\tenant.test.ts:1:1
+✖ tests\unit\tenant.test.ts (15.4057ms)
+  'test failed'
+
+test at tests\unit\units-grade.test.ts:1:1
+✖ tests\unit\units-grade.test.ts (14.5645ms)
+  'test failed'
+
+test at tests\unit\vocab-box.test.ts:1:1
+✖ tests\unit\vocab-box.test.ts (17.8659ms)
+  'test failed'
+
+test at tests\unit\web-admin.test.ts:1:1
+✖ tests\unit\web-admin.test.ts (15.8674ms)
+  'test failed'
+
+test at tests\unit\web-api.test.ts:1:1
+✖ tests\unit\web-api.test.ts (13.8573ms)
+  'test failed'
+
+test at tests\unit\web-audit.test.ts:1:1
+✖ tests\unit\web-audit.test.ts (16.635ms)
+  'test failed'
+
+test at tests\unit\web-content.test.ts:1:1
+✖ tests\unit\web-content.test.ts (16.0476ms)
+  'test failed'
+
+test at tests\unit\web-countdown.test.ts:1:1
+✖ tests\unit\web-countdown.test.ts (14.4624ms)
+  'test failed'
+
+test at tests\unit\web-delivery.test.ts:1:1
+✖ tests\unit\web-delivery.test.ts (15.2536ms)
+  'test failed'
+
+test at tests\unit\web-download.test.ts:1:1
+✖ tests\unit\web-download.test.ts (14.3451ms)
+  'test failed'
+
+test at tests\unit\web-final.test.ts:1:1
+✖ tests\unit\web-final.test.ts (18.1817ms)
+  'test failed'
+
+test at tests\unit\web-i18n.test.ts:1:1
+✖ tests\unit\web-i18n.test.ts (16.6153ms)
+  'test failed'
+
+test at tests\unit\web-imports.test.ts:1:1
+✖ tests\unit\web-imports.test.ts (16.9524ms)
+  'test failed'
+
+test at tests\unit\web-phrases.test.ts:1:1
+✖ tests\unit\web-phrases.test.ts (15.8764ms)
+  'test failed'
+
+test at tests\unit\web-placement.test.ts:1:1
+✖ tests\unit\web-placement.test.ts (14.6109ms)
+  'test failed'
+
+test at tests\unit\web-reports.test.ts:1:1
+✖ tests\unit\web-reports.test.ts (16.3972ms)
+  'test failed'
+
+test at tests\unit\web-router.test.ts:1:1
+✖ tests\unit\web-router.test.ts (15.1287ms)
+  'test failed'
+
+test at tests\unit\web-scenarios.test.ts:1:1
+✖ tests\unit\web-scenarios.test.ts (16.8888ms)
+  'test failed'
+
+test at tests\unit\web-units.test.ts:1:1
+✖ tests\unit\web-units.test.ts (16.7385ms)
+  'test failed'
+
+test at tests\unit\web-validate.test.ts:1:1
+✖ tests\unit\web-validate.test.ts (17.0904ms)
+  'test failed'
+
+test at tests\unit\web-vocab.test.ts:1:1
+✖ tests\unit\web-vocab.test.ts (16.7194ms)
+  'test failed'

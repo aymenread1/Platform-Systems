@@ -1,0 +1,20 @@
+Thu Dec  3 16:12:55 AST 2026
+
+> lint
+> biome check . && npm run typecheck --workspaces --if-present && tsc -p tests && node scripts/check-length.ts
+
+Checked 485 files in 256ms. No fixes applied.
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+check-length: 210 files, 0 over the limits
+EXIT 0

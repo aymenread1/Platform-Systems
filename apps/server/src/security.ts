@@ -47,6 +47,23 @@ const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export const isApi = (url: string) =>
   url === '/api' || url.startsWith('/api/') || url.startsWith('/api?');
 
+const FILE_EXT = /\.[A-Za-z0-9]+$/;
+/**
+ * The path names a file, never a SPA route (the web app uses hash routes): anything under
+ * /assets and any last segment with an extension. A missing one is 404, not the shell (NFR-11).
+ */
+export function isFilePath(url: string): boolean {
+  const raw = url.split('?', 1)[0] ?? '';
+  let p = raw;
+  try {
+    p = decodeURIComponent(raw);
+  } catch {
+    return true; // malformed escapes: never a route of ours
+  }
+  if (p === '/assets' || p.startsWith('/assets/')) return true;
+  return FILE_EXT.test(p.slice(p.lastIndexOf('/') + 1));
+}
+
 /**
  * CSRF defence for every state-changing request, whatever its path (a path test on the raw URL can
  * be dodged with /%61pi/...): a present Origin must be allow-listed; without one,

@@ -23,7 +23,7 @@ after(async () => {
   await owner.end();
 });
 
-test('T-00: health returns 200 against real db', async () => {
+test('NFR-07 (T-00): health returns 200 against real db', async () => {
   const app = await buildApp({ sql });
   const res = await app.inject('/api/v1/health');
   assert.equal(res.statusCode, 200);
@@ -31,7 +31,7 @@ test('T-00: health returns 200 against real db', async () => {
   await app.close();
 });
 
-test('T-00: migration runner is idempotent', async () => {
+test('NFR-05 (T-00): migration runner is idempotent', async () => {
   const before = await owner`select name, applied_at from schema_migrations order by name`;
   const second = await migrate(ownerUrl);
   const third = await migrate(ownerUrl);
@@ -42,7 +42,7 @@ test('T-00: migration runner is idempotent', async () => {
   assert.ok(after.some((r) => r.name === '000_schema_migrations.sql'));
 });
 
-test('T-00: runtime role can use schema public and is not BYPASSRLS', async () => {
+test('FR-03 (T-00): runtime role can use schema public and is not BYPASSRLS', async () => {
   const [role] = await owner`select rolbypassrls from pg_roles where rolname = 'beh_app'`;
   assert.equal(role?.rolbypassrls, false);
   const [priv] = await owner`select has_schema_privilege('beh_app', 'public', 'USAGE') as ok`;
@@ -64,7 +64,7 @@ async function withMigrationsDir(
   }
 }
 
-test('T-00: runner applies new files once, in order, and records them', async () => {
+test('NFR-05 (T-00): runner applies new files once, in order, and records them', async () => {
   const files = {
     '900_t00_a.sql': 'create table t00_probe (id int);',
     '901_t00_b.sql': 'insert into t00_probe values (1);',
@@ -77,7 +77,7 @@ test('T-00: runner applies new files once, in order, and records them', async ()
   });
 });
 
-test('T-01: concurrent migration runners apply each file exactly once (advisory lock)', async () => {
+test('NFR-05 (T-01): concurrent migration runners apply each file exactly once (advisory lock)', async () => {
   const files = {
     '900_t00_slow.sql': 'select pg_sleep(0.3); create table t00_probe (id int);',
     '901_t00_row.sql': 'insert into t00_probe values (1);',
@@ -104,19 +104,19 @@ function runCli(env: Record<string, string>) {
   });
 }
 
-test('T-01: migrate CLI without MIGRATION_DATABASE_URL exits 1 with a clear message', async () => {
+test('NFR-05 (T-01): migrate CLI without MIGRATION_DATABASE_URL exits 1 with a clear message', async () => {
   const { code, out } = await runCli({});
   assert.equal(code, 1);
   assert.match(out, /MIGRATION_DATABASE_URL is required/);
 });
 
-test('T-01: migrate CLI against an up-to-date database reports "up to date"', async () => {
+test('NFR-05 (T-01): migrate CLI against an up-to-date database reports "up to date"', async () => {
   const { code, out } = await runCli({ MIGRATION_DATABASE_URL: ownerUrl });
   assert.equal(code, 0);
   assert.match(out, /up to date/);
 });
 
-test('T-00: failing migration rolls back and is not recorded', async () => {
+test('NFR-05 (T-00): failing migration rolls back and is not recorded', async () => {
   const files = { '900_t00_bad.sql': 'create table t00_probe (id int); select 1/0;' };
   await withMigrationsDir(files, async (dir) => {
     await assert.rejects(migrate(ownerUrl, dir));

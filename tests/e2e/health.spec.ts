@@ -7,13 +7,13 @@ import { expect, test } from '@playwright/test';
 
 const signInHeading = 'تسجيل الدخول';
 
-test('T-00: health API reports the database up', async ({ request }) => {
+test('NFR-07 (T-00): health API reports the database up', async ({ request }) => {
   const res = await request.get('/api/v1/health');
   expect(res.status()).toBe(200);
   expect(healthResponseSchema.safeParse(await res.json()).success).toBe(true);
 });
 
-test('T-00: home is the rtl sign-in page with no console errors and no failed request', async ({
+test('NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -31,7 +31,7 @@ test('T-00: home is the rtl sign-in page with no console errors and no failed re
   expect(errors).toEqual([]);
 });
 
-test('T-00: server failure shows message and retry recovers', async ({ page }) => {
+test('NFR-07 (T-00): server failure shows message and retry recovers', async ({ page }) => {
   let fail = true;
   await page.route('**/api/v1/session', (route) =>
     fail ? route.fulfill({ status: 503, body: '{}' }) : route.continue(),
@@ -43,14 +43,14 @@ test('T-00: server failure shows message and retry recovers', async ({ page }) =
   await expect(page.getByRole('heading', { name: signInHeading })).toBeVisible();
 });
 
-test('T-00: network failure shows the same message', async ({ page }) => {
+test('NFR-07 (T-00): network failure shows the same message', async ({ page }) => {
   await page.route('**/api/v1/session', (route) => route.abort('connectionrefused'));
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('تعذّر الاتصال بالخادم');
 });
 
 for (const width of [360, 1280]) {
-  test(`T-00: no horizontal overflow at ${width}px`, async ({ page }) => {
+  test(`NFR-13 (T-00): no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: signInHeading })).toBeVisible();
@@ -61,7 +61,7 @@ for (const width of [360, 1280]) {
   });
 }
 
-test('T-00: SPA fallback for pages, problem+json 404 for unknown api', async ({
+test('NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api', async ({
   page,
   request,
 }) => {

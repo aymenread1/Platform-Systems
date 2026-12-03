@@ -231,7 +231,7 @@ test('FR-19: a pass without 7 completed units at submission (a unit unpublished 
   assert.equal((await f.certRows(dbs)).length, 0);
 });
 
-test("A-09: the reports' «after» level is the submitted final level (latest in the period)", async () => {
+test("FR-16 (A-09): the reports' «after» level is the submitted final level (latest in the period)", async () => {
   const t = await f.trainee(dbs, h.BANK_A, 7);
   await f.takeFinal(api, t, key, 30);
   const admin = { id: ids.admin, bank: h.BANK_A };

@@ -231,3 +231,16 @@ test('FR-07: CSV template and cells — formula-like text neutralised, quoting p
   ).rows[0];
   assert.deepEqual(row?.reasons, []);
 });
+
+// Gate cycle 2 M3: PostgreSQL text cannot hold U+0000, so a cell with a null byte must be refused
+// with its field's reason by the row rule (whatever parser produced it), never reach SQL as a 500.
+test('FR-07: injection — a null byte in any text cell refuses the row with that field reason', () => {
+  const table: Array<[Partial<Record<ImportColumn, Cell>>, string[]]> = [
+    [{ full_name: 'سا\u0000رة' }, ['full_name']],
+    [{ employee_no: '12\u000034' }, ['employee_no']],
+    [{ branch: 'فرع\u0000جديد' }, ['branch']],
+    [{ full_name: "'; drop table users; --" }, []],
+    [{ employee_no: '%_$1' }, []],
+  ];
+  for (const [over, want] of table) assert.deepEqual(reasonsOf(over), want, JSON.stringify(over));
+});

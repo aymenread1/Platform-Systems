@@ -22,7 +22,7 @@ const cases = [
 ];
 
 for (const c of cases) {
-  test(`T-00: health with ${c.kind} db returns ${c.status}`, async () => {
+  test(`NFR-07 (T-00): health with ${c.kind} db returns ${c.status}`, async () => {
     const app = await buildApp({ sql: fakeSql(c.kind), healthTimeoutMs: 50 });
     const res = await app.inject('/api/v1/health');
     assert.equal(res.statusCode, c.status);
@@ -42,7 +42,7 @@ for (const c of cases) {
   });
 }
 
-test('T-00: unknown route returns 404 problem+json', async () => {
+test('NFR-07 (T-00): unknown route returns 404 problem+json', async () => {
   const app = await buildApp({ sql: fakeSql('ok') });
   const res = await app.inject('/api/v1/nope');
   assert.equal(res.statusCode, 404);
@@ -50,7 +50,7 @@ test('T-00: unknown route returns 404 problem+json', async () => {
   await app.close();
 });
 
-test('T-00: unhandled handler error returns generic 500 without details', async () => {
+test('NFR-07 (T-00): unhandled handler error returns generic 500 without details', async () => {
   const app = await buildApp({ sql: fakeSql('ok') });
   app.get('/boom', () => {
     throw new Error(SECRET);
@@ -66,7 +66,7 @@ test('T-00: unhandled handler error returns generic 500 without details', async 
   await app.close();
 });
 
-test('T-00: shared schema rejects wrong health payloads', () => {
+test('NFR-07 (T-00): shared schema rejects wrong health payloads', () => {
   for (const bad of [
     {},
     { status: 'ok' },

@@ -62,7 +62,7 @@ async function restoreFinals(): Promise<void> {
 
 const admin = () => ({ id: ids.admin, bank: h.BANK_A });
 
-test('A-03: 24 h gap from the submission — 23:59:59 → 429 Retry-After 1, 24:00:00 → 201', async () => {
+test('FR-18 (A-03): 24 h gap from the submission — 23:59:59 → 429 Retry-After 1, 24:00:00 → 201', async () => {
   const t = await f.trainee(dbs, h.BANK_A, 7);
   clock.now += 10 * f.MIN;
   await f.takeFinal(api, t, key, 10);
@@ -81,7 +81,7 @@ test('A-03: 24 h gap from the submission — 23:59:59 → 429 Retry-After 1, 24:
   assert.equal((await f.start(api, t)).res.statusCode, 201);
 });
 
-test('A-03: three attempts, then the 4th → 409 until a bank admin resets (audited), then 3 more', async () => {
+test('FR-18 (A-03): three attempts, then the 4th → 409 until a bank admin resets (audited), then 3 more', async () => {
   const t = await f.trainee(dbs, h.BANK_A, 7);
   for (let i = 0; i < 3; i++) {
     const { sub } = await f.takeFinal(api, t, key, 20);
@@ -108,7 +108,7 @@ test('A-03: three attempts, then the 4th → 409 until a bank admin resets (audi
   assert.deepEqual([view.attemptsUsed, view.attemptsLeft], [1, 2]);
 });
 
-test('A-03: a reset does not lift the 24 h gap after the latest attempt', async () => {
+test('FR-18 (A-03): a reset does not lift the 24 h gap after the latest attempt', async () => {
   const t = await f.trainee(dbs, h.BANK_A, 7);
   await f.takeFinal(api, t, key, 20);
   await f.call(api, admin(), 'POST', f.urlReset(t.id));
@@ -181,7 +181,7 @@ test('FR-19: UNIQUE (user, program) backstop — a second certificate rolls the 
   assert.equal((await f.auditRows(dbs, 'final.submit')).length, 0);
 });
 
-test('A-03: fewer than 20 published final questions → 503 FINAL_UNAVAILABLE, nothing stored', async () => {
+test('FR-18 (A-03): fewer than 20 published final questions → 503 FINAL_UNAVAILABLE, nothing stored', async () => {
   const t = await f.trainee(dbs, h.BANK_A, 7);
   const keep = await dbs.owner`select id from content_items where kind = 'final_q'
                                order by id limit 19`;

@@ -140,7 +140,7 @@ test('FR-21: parallel publish and reorder of one scope never deadlock into a 500
   assert.equal(codes.filter((s) => s === 503).length, 0, 'the lock order leaves nothing to retry');
 });
 
-test('NFR: a deadlock or serialization failure is a 503 with Retry-After (never a 500)', async () => {
+test('NFR-06: a deadlock or serialization failure is a 503 with Retry-After (never a 500)', async () => {
   const app = await p.buildServer(dbs, clock);
   for (const [i, code] of ['40P01', '40001'].entries()) {
     app.get(`/api/v1/test-retry-${i}`, async () => {

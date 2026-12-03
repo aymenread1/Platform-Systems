@@ -47,7 +47,7 @@ function fixture(name: string, text: string): string {
   return file;
 }
 
-test('FIX-10: every function form passes at 50 lines and fails at 51', () => {
+test('QUALITY(أ) (FIX-10): every function form passes at 50 lines and fails at 51', () => {
   for (const [form, make] of Object.entries(FORMS)) {
     const ext = form === 'component' ? 'tsx' : 'ts';
     // A leading JSDoc block does not count toward the function.
@@ -63,7 +63,7 @@ test('FIX-10: every function form passes at 50 lines and fails at 51', () => {
   }
 });
 
-test('FIX-10: a 51-line function reports its name, line and length', () => {
+test('QUALITY(أ) (FIX-10): a 51-line function reports its name, line and length', () => {
   const file = fixture('named.ts', `// c\n\n${FORMS.declaration?.(51)}\n`);
   const [v] = checkLength([file], dir);
   assert.deepEqual(v, { file: 'named.ts', kind: 'function', name: 'f', line: 3, lines: 51 });
@@ -73,7 +73,7 @@ test('FIX-10: a 51-line function reports its name, line and length', () => {
   );
 });
 
-test('FIX-10: a file passes at 300 lines and fails at 301 (a final newline is no line)', () => {
+test('QUALITY(أ) (FIX-10): a file passes at 300 lines and fails at 301 (a final newline is no line)', () => {
   const lines = (n: number) =>
     `${Array.from({ length: n }, (_, i) => `export const c${i} = ${i};`).join('\n')}\n`;
   const ok = fixture('file-300.ts', lines(MAX_FILE_LINES));
@@ -88,7 +88,7 @@ test('FIX-10: a file passes at 300 lines and fails at 301 (a final newline is no
   );
 });
 
-test('FIX-10: the scan skips tests, dependencies, build output and .d.ts files', () => {
+test('QUALITY(أ) (FIX-10): the scan skips tests, dependencies, build output and .d.ts files', () => {
   for (const sub of ['src', 'node_modules/x', 'dist', 'tests']) {
     mkdirSync(path.join(dir, 'scan', sub), { recursive: true });
   }
@@ -107,13 +107,13 @@ test('FIX-10: the scan skips tests, dependencies, build output and .d.ts files',
   assert.deepEqual(found, ['scan/src/a.ts', 'scan/src/b.tsx']);
 });
 
-test('FIX-10: the product code has no function over 50 lines and no file over 300', () => {
+test('QUALITY(أ) (FIX-10): the product code has no function over 50 lines and no file over 300', () => {
   const files = sourceFiles(root);
   assert.ok(files.length > 150, `${files.length} files`);
   assert.deepEqual(checkLength(files, root).map(formatViolation), []);
 });
 
-test('FIX-10: the CLI exits 1 with the list when something is over, 0 otherwise', () => {
+test('QUALITY(أ) (FIX-10): the CLI exits 1 with the list when something is over, 0 otherwise', () => {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/check-length.ts')], {
     encoding: 'utf8',
   });

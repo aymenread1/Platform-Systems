@@ -51,7 +51,7 @@ test('FR-18/A-03: attempts BVA — 2 and 3 used, the 4th refused; a reset counts
   assert.equal(rules(after, new Date(T0 + 5 * day), 7, false, now).attemptsUsed, 1);
 });
 
-test('A-03: 24 h gap from the end of the latest attempt — 23:59:59 waits, 24:00:00 may start', () => {
+test('FR-18 (A-03): 24 h gap from the end of the latest attempt — 23:59:59 waits, 24:00:00 may start', () => {
   const submitted = attempt(T0, 30 * 60 * S);
   const end = T0 + 30 * 60 * S;
   const wait = rules([submitted], null, 7, false, new Date(end + FINAL_GAP_MS - S));
@@ -121,7 +121,7 @@ function pool(perLevel: readonly number[]): PoolRow[] {
   );
 }
 
-test('A-03: the draw — 20 distinct, 5 per level from the 72 bank; a short level is topped up; < 20 → null', () => {
+test('FR-18 (A-03): the draw — 20 distinct, 5 per level from the 72 bank; a short level is topped up; < 20 → null', () => {
   const full = draw(pool([18, 18, 18, 18])) as PoolRow[];
   assert.equal(full.length, 20);
   assert.equal(new Set(full.map((q) => q.id)).size, 20);
@@ -134,7 +134,7 @@ test('A-03: the draw — 20 distinct, 5 per level from the 72 bank; a short leve
   assert.equal((draw(pool([5, 5, 5, 5])) as PoolRow[]).length, 20, 'exactly 20');
 });
 
-test('A-03 property: any pool ≥ 20 gives 20 distinct questions with min(5, n_level) of each level', () => {
+test('FR-18 (A-03) property: any pool ≥ 20 gives 20 distinct questions with min(5, n_level) of each level', () => {
   fc.assert(
     fc.property(
       fc.array(fc.integer({ min: 0, max: 30 }), { minLength: 4, maxLength: 4 }),
@@ -156,7 +156,7 @@ test('A-03 property: any pool ≥ 20 gives 20 distinct questions with min(5, n_l
   );
 });
 
-test('A-03: the draw uses every order — a crude uniformity check of the first slot over 4000 draws', () => {
+test('FR-18 (A-03): the draw uses every order — a crude uniformity check of the first slot over 4000 draws', () => {
   const p = pool([18, 18, 18, 18]);
   const first = new Map<string, number>();
   for (let i = 0; i < 4000; i++) {

@@ -4,10 +4,13 @@
 // 2. Every registered route under /api/v1, except the public allow-list, is in ISOLATION below
 //    with the test files holding its cross-bank negative test and its permission (403/401) test.
 //    A new route without that entry fails this test, so rule 7 is enforced, not a convention.
+// 3. (gate cycle 2, L2) Each registered file really exercises its route: the file, with the local
+//    helpers it imports, names every literal segment of the path and, for a write, the method.
 // Platform-only routes have no other bank's resource; their cross-bank test is that the bank
 // roles of both banks are refused.
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { check, registeredRoutes } from '../../scripts/check-openapi.ts';
@@ -116,4 +119,46 @@ test('FR-03 / rule 7: every non-public /api/v1 route has a registered cross-bank
       assert.ok(existsSync(new URL(file, ROOT)), `${route}: ${file} exists`);
     }
   }
+});
+
+/** The test file's text plus the local helpers it imports directly (where URL constants live). */
+function sourceWithHelpers(file: string): string {
+  const abs = fileURLToPath(new URL(file, ROOT));
+  let text = readFileSync(abs, 'utf8');
+  for (const m of text.matchAll(/from '(\.\/[\w-]+\.ts)'/g)) {
+    text += `\n${readFileSync(path.join(path.dirname(abs), m[1] as string), 'utf8')}`;
+  }
+  return text;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Literal path segments (after /api/v1) or the method that `file` never mentions. O(file size). */
+function missingRefs(route: string, file: string): string[] {
+  const [method = '', url = ''] = route.split(' ');
+  const text = sourceWithHelpers(file);
+  const segs = url
+    .replace('/api/v1/', '')
+    .split('/')
+    .filter((s) => !s.startsWith(':'));
+  const miss = segs.filter((s) => !new RegExp(`/${escapeRe(s)}(?![\\w-])`).test(text));
+  if (method !== 'GET' && !text.includes(`'${method}'`)) miss.push(method);
+  return miss;
+}
+
+test('FR-03 / rule 7: each registered test file references its route (every path segment, and the method of a write)', () => {
+  const missing: string[] = [];
+  for (const [route, files] of Object.entries(ISOLATION)) {
+    for (const file of new Set([files.crossBank, files.permission])) {
+      const miss = missingRefs(route, file);
+      if (miss.length > 0) missing.push(`${route} -> ${file}: ${miss.join(', ')}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('FR-03 / rule 7: the reference check refuses a route mapped to an unrelated test file', () => {
+  assert.deepEqual(missingRefs('GET /api/v1/reports/export', I('session')), ['reports', 'export']);
+  assert.deepEqual(missingRefs('DELETE /api/v1/me', I('session')), ['DELETE']);
+  assert.deepEqual(missingRefs('GET /api/v1/reports/export', I('report-export')), []);
 });

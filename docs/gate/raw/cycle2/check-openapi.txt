@@ -1,0 +1,3 @@
+Thu Dec  3 16:13:04 AST 2026
+openapi ok: 65 routes documented
+EXIT 0

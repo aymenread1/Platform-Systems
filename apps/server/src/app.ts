@@ -36,7 +36,7 @@ import { launchChromium } from './pdf/chromium.ts';
 import { PdfRenderer, PdfUnavailableError } from './pdf/renderer.ts';
 import { sendProblem } from './problem.ts';
 import { Limiters, type RateLimits } from './rate-limit.ts';
-import { IMMUTABLE, isApi, isHashedAsset, registerSecurity } from './security.ts';
+import { IMMUTABLE, isApi, isFilePath, isHashedAsset, registerSecurity } from './security.ts';
 
 export interface AppOptions {
   sql: Sql;
@@ -113,7 +113,7 @@ async function registerWeb(app: FastifyInstance, webRoot: string | undefined): P
     });
   }
   app.setNotFoundHandler((req, reply) => {
-    if (webRoot && req.method === 'GET' && !isApi(req.url)) {
+    if (webRoot && req.method === 'GET' && !isApi(req.url) && !isFilePath(req.url)) {
       // Not returned: the reply is a thenable, and awaiting it again stacks 'close' listeners on
       // the response (gate D-30, MaxListenersExceededWarning). sendFile sends it by itself.
       reply.sendFile('index.html');

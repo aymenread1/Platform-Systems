@@ -66,7 +66,7 @@ const settle = <T>(p: Promise<T>) =>
   );
 const tick = () => new Promise((r) => setImmediate(r));
 
-test('ADR-0004: queue BVA — 2 rendering + 19/20 waiting are accepted, the 21st waiting job is refused', async () => {
+test('FR-19/NFR-04 (ADR-0004): queue BVA — 2 rendering + 19/20 waiting are accepted, the 21st waiting job is refused', async () => {
   for (const [jobs, refused] of [
     [21, 0],
     [22, 0],
@@ -96,7 +96,7 @@ test('ADR-0004: queue BVA — 2 rendering + 19/20 waiting are accepted, the 21st
   }
 });
 
-test('ADR-0004: waiting jobs get a page in arrival order (FIFO)', async () => {
+test('FR-19/NFR-04 (ADR-0004): waiting jobs get a page in arrival order (FIFO)', async () => {
   const { state, launch } = fakeBrowser();
   const r = new PdfRenderer(launch, { ...LIMITS, pages: 1 });
   const all = ['a', 'b', 'c', 'd'].map((html) => r.render({ ...JOB, html }));
@@ -107,7 +107,7 @@ test('ADR-0004: waiting jobs get a page in arrival order (FIFO)', async () => {
   await r.close();
 });
 
-test('ADR-0004: property — for any burst size and limits, accepted = min(n, pages + queue), peak ≤ pages', async () => {
+test('FR-19/NFR-04 (ADR-0004): property — for any burst size and limits, accepted = min(n, pages + queue), peak ≤ pages', async () => {
   await fc.assert(
     fc.asyncProperty(
       fc.integer({ min: 0, max: 40 }),
@@ -130,7 +130,7 @@ test('ADR-0004: property — for any burst size and limits, accepted = min(n, pa
   );
 });
 
-test('ADR-0004: the browser is launched lazily, once, and again after a crash', async () => {
+test('FR-19/NFR-04 (ADR-0004): the browser is launched lazily, once, and again after a crash', async () => {
   const { state, launch } = fakeBrowser();
   state.gate.resolve();
   const r = new PdfRenderer(launch, LIMITS);
@@ -145,7 +145,7 @@ test('ADR-0004: the browser is launched lazily, once, and again after a crash', 
   assert.equal(state.closed, 1, 'the running browser is closed with the renderer');
 });
 
-test('ADR-0004: a stale disconnect (an older browser) does not drop the current one', async () => {
+test('FR-19/NFR-04 (ADR-0004): a stale disconnect (an older browser) does not drop the current one', async () => {
   const { state, launch } = fakeBrowser();
   state.gate.resolve();
   const r = new PdfRenderer(launch, LIMITS);
@@ -159,7 +159,7 @@ test('ADR-0004: a stale disconnect (an older browser) does not drop the current 
   await r.close();
 });
 
-test('ADR-0004: a failed launch fails that render only; the next one launches again', async () => {
+test('FR-19/NFR-04 (ADR-0004): a failed launch fails that render only; the next one launches again', async () => {
   const { state, launch } = fakeBrowser();
   state.gate.resolve();
   let fail = true;
@@ -174,7 +174,7 @@ test('ADR-0004: a failed launch fails that render only; the next one launches ag
   await r.close();
 });
 
-test('ADR-0004: a render past its deadline is aborted (PdfTimeoutError) and frees its page', async () => {
+test('FR-19/NFR-04 (ADR-0004): a render past its deadline is aborted (PdfTimeoutError) and frees its page', async () => {
   const { launch } = fakeBrowser(); // the gate never opens
   const r = new PdfRenderer(launch, { ...LIMITS, pages: 1, timeoutMs: 30 });
   const late = settle(r.render(JOB));
@@ -185,7 +185,7 @@ test('ADR-0004: a render past its deadline is aborted (PdfTimeoutError) and free
   await r.close();
 });
 
-test('ADR-0004: a launch that hangs still meets the deadline', async () => {
+test('FR-19/NFR-04 (ADR-0004): a launch that hangs still meets the deadline', async () => {
   const r = new PdfRenderer(() => new Promise<PdfEngine>(() => undefined), {
     ...LIMITS,
     timeoutMs: 20,
@@ -194,7 +194,7 @@ test('ADR-0004: a launch that hangs still meets the deadline', async () => {
   assert.equal(r.stats().active, 0);
 });
 
-test('ADR-0004: an engine error that is not a timeout reaches the caller unchanged', async () => {
+test('FR-19/NFR-04 (ADR-0004): an engine error that is not a timeout reaches the caller unchanged', async () => {
   const r = new PdfRenderer(
     async () => ({
       onDisconnect: () => undefined,
@@ -210,7 +210,7 @@ test('ADR-0004: an engine error that is not a timeout reaches the caller unchang
   await r.close();
 });
 
-test('ADR-0004: close() refuses queued and new jobs, lets running ones finish, closes the browser', async () => {
+test('FR-19/NFR-04 (ADR-0004): close() refuses queued and new jobs, lets running ones finish, closes the browser', async () => {
   const { state, launch } = fakeBrowser();
   const r = new PdfRenderer(launch, LIMITS);
   const running = [settle(r.render(JOB)), settle(r.render(JOB))];
@@ -227,7 +227,7 @@ test('ADR-0004: close() refuses queued and new jobs, lets running ones finish, c
   assert.equal(state.closed, 1);
 });
 
-test('ADR-0004: close() with no browser launched, or after a failed launch, just ends', async () => {
+test('FR-19/NFR-04 (ADR-0004): close() with no browser launched, or after a failed launch, just ends', async () => {
   const idle = new PdfRenderer(async () => {
     throw new Error('never called');
   }, LIMITS);
@@ -242,7 +242,7 @@ test('ADR-0004: close() with no browser launched, or after a failed launch, just
   await r.close();
 });
 
-test('ADR-0004: close() does not hang on a launch that never finished (deadline), nor on one that fails late', async () => {
+test('FR-19/NFR-04 (ADR-0004): close() does not hang on a launch that never finished (deadline), nor on one that fails late', async () => {
   const hanging = new PdfRenderer(() => new Promise<PdfEngine>(() => undefined), {
     ...LIMITS,
     timeoutMs: 20,

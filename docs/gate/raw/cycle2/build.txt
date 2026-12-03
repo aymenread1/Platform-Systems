@@ -1,0 +1,62 @@
+Thu Dec  3 16:13:00 AST 2026
+
+> build
+> npm run build -w @beh/web
+
+
+> build
+> vite build && node ../../scripts/precompress.ts dist
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 220 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.77 kB │ gzip:  0.44 kB
+dist/assets/montserrat-latin-600-normal-UVxSCcoG.woff2              18.68 kB
+dist/assets/montserrat-latin-400-normal-BLhwKU8k.woff2              18.78 kB
+dist/assets/montserrat-latin-700-normal-BdjcYUrC.woff2              18.82 kB
+dist/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2    19.16 kB
+dist/assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2    19.50 kB
+dist/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2   42.84 kB
+dist/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2   44.28 kB
+dist/assets/phrases-B7tmbaE4.css                                     0.24 kB │ gzip:  0.20 kB
+dist/assets/home-DBBmIPDK.css                                        0.59 kB │ gzip:  0.33 kB
+dist/assets/final-DBxgizUA.css                                       0.84 kB │ gzip:  0.42 kB
+dist/assets/imports-DiJ8bezb.css                                     0.92 kB │ gzip:  0.45 kB
+dist/assets/audit-DX9PNqEz.css                                       0.97 kB │ gzip:  0.45 kB
+dist/assets/content-FwNPsvhC.css                                     1.02 kB │ gzip:  0.49 kB
+dist/assets/placement-DUrSksO0.css                                   1.08 kB │ gzip:  0.50 kB
+dist/assets/reports-Cm25dBwt.css                                     1.75 kB │ gzip:  0.72 kB
+dist/assets/admin-nF9Dl6ZK.css                                       2.19 kB │ gzip:  0.80 kB
+dist/assets/units-Bc3HP8bm.css                                       2.27 kB │ gzip:  0.84 kB
+dist/assets/vocab-DevdqOGr.css                                       2.89 kB │ gzip:  1.02 kB
+dist/assets/index-_mgFBAJ2.css                                       8.89 kB │ gzip:  2.52 kB
+dist/assets/speech-C-m7fgA2.js                                       0.25 kB │ gzip:  0.17 kB
+dist/assets/ring-Dp2wEhAc.js                                         0.54 kB │ gzip:  0.35 kB
+dist/assets/use-admin-Egff6Ac5.js                                    0.70 kB │ gzip:  0.42 kB
+dist/assets/admin-DF-Pv_NU.js                                        2.00 kB │ gzip:  0.93 kB
+dist/assets/units-CE-Fxg-k.js                                        2.65 kB │ gzip:  1.32 kB
+dist/assets/placement-Dx9bUtR6.js                                    3.30 kB │ gzip:  1.62 kB
+dist/assets/final-CSDyLA9e.js                                        4.27 kB │ gzip:  1.93 kB
+dist/assets/shell-B-oCB3HC.js                                        4.33 kB │ gzip:  1.66 kB
+dist/assets/home-CJecRkbi.js                                         4.36 kB │ gzip:  1.89 kB
+dist/assets/audit-BGUIxNSj.js                                        4.46 kB │ gzip:  2.02 kB
+dist/assets/phrases-Cs3Rcn4Z.js                                      4.55 kB │ gzip:  2.11 kB
+dist/assets/tenants-d8RjaxUp.js                                      4.81 kB │ gzip:  2.01 kB
+dist/assets/vocab-BNGwGu57.js                                        4.87 kB │ gzip:  2.24 kB
+dist/assets/download-button-ICLQpYPv.js                              5.62 kB │ gzip:  2.78 kB
+dist/assets/branches-DVOA6l2J.js                                     5.64 kB │ gzip:  2.25 kB
+dist/assets/admin-BnDZFS_x.js                                        6.44 kB │ gzip:  2.84 kB
+dist/assets/placement-BjonHX_y.js                                    6.99 kB │ gzip:  2.75 kB
+dist/assets/units-CK5wcnCe.js                                        7.98 kB │ gzip:  3.00 kB
+dist/assets/final-BEe5IYe8.js                                        9.58 kB │ gzip:  3.66 kB
+dist/assets/reports-B4NpYcN0.js                                     11.19 kB │ gzip:  4.20 kB
+dist/assets/simulator-CrArVgkp.js                                   11.88 kB │ gzip:  4.51 kB
+dist/assets/imports-DHw4O1tK.js                                     12.85 kB │ gzip:  5.28 kB
+dist/assets/users-RAWBq5Am.js                                       15.34 kB │ gzip:  5.91 kB
+dist/assets/content-9M4fKBKJ.js                                     24.12 kB │ gzip:  8.61 kB
+dist/assets/index-JA3zT5d_.js                                      144.70 kB │ gzip: 46.13 kB
+
+[32m✓ built in 328ms[39m
+EXIT 0

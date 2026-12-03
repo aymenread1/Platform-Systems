@@ -177,7 +177,7 @@ test('FR-19 / FR-22: a download is audited (certificate id and serial, no name)'
   assert.ok(!JSON.stringify(rows).includes(NAME));
 });
 
-test('ADR-0004: queue full → 503 PDF_BUSY with Retry-After; ≤ 2 render; nothing audited for refusals', async () => {
+test('FR-19/NFR-06 (ADR-0004): queue full → 503 PDF_BUSY with Retry-After; ≤ 2 render; nothing audited for refusals', async () => {
   const fake = pdf.gatedEngine();
   const renderer = new PdfRenderer(fake.launch, pdf.QUEUE_ONLY);
   const app = await pdf.buildServer(dbs, clock, renderer);
@@ -235,7 +235,7 @@ const DOC = {
   verifyUrl: 'https://hub.example.sa/verify/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde',
 };
 
-test('ADR-0004: stress — 25 parallel real renders: never more than 2 pages, 22 PDFs, 3 refused', async () => {
+test('FR-19/NFR-05 (ADR-0004): stress — 25 parallel real renders: never more than 2 pages, 22 PDFs, 3 refused', async () => {
   const renderer = new PdfRenderer(() => launchChromium(), pdf.QUEUE_ONLY);
   const html = await certificateHtml(DOC);
   const out = await Promise.allSettled(
@@ -253,14 +253,14 @@ test('ADR-0004: stress — 25 parallel real renders: never more than 2 pages, 22
   await renderer.close();
 });
 
-test('ADR-0004: a wrong PDF_CHROMIUM_PATH fails that render (503), the app keeps running', async () => {
+test('FR-19/NFR-05 (ADR-0004): a wrong PDF_CHROMIUM_PATH fails that render (503), the app keeps running', async () => {
   const r = new PdfRenderer(() => launchChromium('/nonexistent/chromium'));
   await assert.rejects(r.render({ html: '<p>x</p>', landscape: true, pageNumbers: false }));
   assert.equal(r.stats().active, 0);
   await r.close();
 });
 
-test('ADR-0004: real Chromium — a deadline that closes the page, then a crash notice', async () => {
+test('FR-19/NFR-04 (ADR-0004): real Chromium — a deadline that closes the page, then a crash notice', async () => {
   const engine = await launchChromium();
   const slow = new PdfRenderer(async () => engine, {
     pages: 1,

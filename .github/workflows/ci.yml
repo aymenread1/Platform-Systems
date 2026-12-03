@@ -10,7 +10,9 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: postgres
+          # Throwaway container reachable only from this job: no password is kept in the repository
+          # (CLAUDE.md rule 3, gate D2-03). The app roles get per-run random passwords below.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
@@ -20,12 +22,7 @@ jobs:
     env:
       PGHOST: localhost
       PGUSER: postgres
-      PGPASSWORD: postgres
       PORT: "3000"
-      DATABASE_URL: postgres://beh_app:ci_app_pw@localhost:5432/beh
-      MIGRATION_DATABASE_URL: postgres://beh_owner:ci_owner_pw@localhost:5432/beh
-      TEST_DATABASE_URL: postgres://beh_app:ci_app_pw@localhost:5432/beh_test
-      TEST_MIGRATION_DATABASE_URL: postgres://beh_owner:ci_owner_pw@localhost:5432/beh_test
       SMTP_URL: smtp://localhost:1025
       MAIL_FROM: Banking English Hub <no-reply@ci.localhost>
       TEST_SMTP_URL: smtp://localhost:1025
@@ -37,14 +34,24 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Create roles and databases
+      - name: Create roles and databases with per-run random passwords
         run: |
-          psql -v ON_ERROR_STOP=1 -d postgres <<'SQL'
-          create role beh_owner login password 'ci_owner_pw';
-          create role beh_app login password 'ci_app_pw' nobypassrls;
+          owner_pw="$(openssl rand -hex 24)"
+          app_pw="$(openssl rand -hex 24)"
+          echo "::add-mask::$owner_pw"
+          echo "::add-mask::$app_pw"
+          psql -v ON_ERROR_STOP=1 -v owner_pw="$owner_pw" -v app_pw="$app_pw" -d postgres <<'SQL'
+          create role beh_owner login password :'owner_pw';
+          create role beh_app login password :'app_pw' nobypassrls;
           create database beh owner beh_owner;
           create database beh_test owner beh_owner;
           SQL
+          {
+            echo "DATABASE_URL=postgres://beh_app:${app_pw}@localhost:5432/beh"
+            echo "MIGRATION_DATABASE_URL=postgres://beh_owner:${owner_pw}@localhost:5432/beh"
+            echo "TEST_DATABASE_URL=postgres://beh_app:${app_pw}@localhost:5432/beh_test"
+            echo "TEST_MIGRATION_DATABASE_URL=postgres://beh_owner:${owner_pw}@localhost:5432/beh_test"
+          } >> "$GITHUB_ENV"
       - name: Generate throwaway OTP and certificate keys for this run
         run: |
           echo "OTP_HMAC_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"

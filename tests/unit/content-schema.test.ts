@@ -211,3 +211,29 @@ test('FR-24: seed item — key format, parent required exactly for phrase/quiz_q
     assert.equal(contentSeedItemSchema.safeParse(item(over)).success, want, JSON.stringify(over));
   }
 });
+
+// Gate cycle 2 M1: `position` (1..10,000) is the one ranged FR-24 input, so it gets the full
+// 4n+1 set (1, 2, nominal 5,000, 9,999, 10,000) plus the robust outside values 0 and 10,001.
+test('FR-24: seed item position robust BVA 0/1/2/5000/9999/10000/10001 and non-integers', () => {
+  const at = (position: unknown) =>
+    contentSeedItemSchema.safeParse({
+      key: 'term:1',
+      kind: 'term',
+      parent: null,
+      position,
+      body: VALID.term,
+    }).success;
+  const cases: Array<[unknown, boolean]> = [
+    [0, false],
+    [1, true],
+    [2, true],
+    [5_000, true],
+    [9_999, true],
+    [10_000, true],
+    [10_001, false],
+    [-1, false],
+    [1.5, false],
+    ['1', false],
+  ];
+  for (const [position, want] of cases) assert.equal(at(position), want, `position ${position}`);
+});

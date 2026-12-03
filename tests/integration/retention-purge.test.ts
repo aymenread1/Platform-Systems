@@ -104,7 +104,7 @@ const retentionAudit = () =>
       tx`select action, target, tenant_id, meta from audit_log where action like 'ops.%' order by id`,
   );
 
-test('A-05: sign-in codes and verify hits — BVA at 24 h: older purged, exactly 24 h and newer kept', async () => {
+test('FR-23 (A-05): sign-in codes and verify hits — BVA at 24 h: older purged, exactly 24 h and newer kept', async () => {
   await otpRows();
   const r = await run();
   assert.equal(r.otp, 1);
@@ -113,7 +113,7 @@ test('A-05: sign-in codes and verify hits — BVA at 24 h: older purged, exactly
   assert.equal(await count('otp_verify_hits'), 2);
 });
 
-test('A-05: import previews — BVA at expiry: expired at NOW purged (rows too), NOW + 1 ms kept', async () => {
+test('FR-23 (A-05): import previews — BVA at expiry: expired at NOW purged (rows too), NOW + 1 ms kept', async () => {
   await preview(0);
   await preview(1);
   const r = await run();
@@ -130,7 +130,7 @@ test('A-05: import previews — BVA at expiry: expired at NOW purged (rows too),
   assert.equal(await count('import_rows'), 1);
 });
 
-test('A-05: bank contract — BVA at 12 months: −1 ms and 0 erased, +1 ms kept; active banks kept', async () => {
+test('FR-23 (A-05): bank contract — BVA at 12 months: −1 ms and 0 erased, +1 ms kept; active banks kept', async () => {
   const older = await endedBank(-1);
   const exact = await endedBank(0);
   const recent = await endedBank(1);
@@ -180,7 +180,7 @@ test('FR-23: a bank purge erases only that bank — bank A users, acks and sessi
   assert.equal(await count('sessions'), 1);
 });
 
-test('A-05: certificates — BVA at 5 years: −1 ms and 0 purged, +1 ms kept', async () => {
+test('FR-23 (A-05): certificates — BVA at 5 years: −1 ms and 0 purged, +1 ms kept', async () => {
   const older = await certificate(-1);
   const exact = await certificate(0);
   const recent = await certificate(1);
@@ -194,7 +194,7 @@ test('A-05: certificates — BVA at 5 years: −1 ms and 0 purged, +1 ms kept', 
   assert.ok(![older, exact].includes(String(left[0]?.id)));
 });
 
-test('A-05: dry run reports the same counts and changes nothing, writes no audit row', async () => {
+test('FR-23 (A-05): dry run reports the same counts and changes nothing, writes no audit row', async () => {
   await otpRows();
   await preview(0);
   await endedBank(-1);

@@ -13,8 +13,18 @@ export const SEATS_BELOW_USAGE = 'urn:beh:problem:seats-below-usage';
 export const BRANCH_NAME_TAKEN = 'urn:beh:problem:branch-name-taken';
 export const LAST_ADMIN = 'urn:beh:problem:last-admin';
 
-/** FR-04/05/06 text fields: trimmed, then `min`–`max` characters. */
-export const textField = (min: number, max: number) => z.string().trim().min(min).max(max);
+/**
+ * FR-04/05/06/07 text fields: trimmed, then `min`–`max` characters. U+0000 is
+ * refused: PostgreSQL text cannot hold it, so it would otherwise reach SQL as a 500 (gate cycle 2
+ * M3: FR-07 import cells and every JSON body).
+ */
+export const textField = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .max(max)
+    .refine((s) => !s.includes('\u0000'), 'null byte');
 
 export const SEAT_LIMIT_MAX = 100_000;
 export const slugSchema = z.string().regex(/^[a-z0-9-]{3,40}$/);
