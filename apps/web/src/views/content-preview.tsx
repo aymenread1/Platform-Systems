@@ -21,6 +21,40 @@ function Options({ options }: { options: unknown }) {
   );
 }
 
+/** An English line over its Arabic translation (phrases and terms). */
+function Pair({ en, ar }: { en: string; ar: string }) {
+  return (
+    <>
+      <p class="en ce-pv-q" lang="en" dir="ltr">
+        {en}
+      </p>
+      <p lang="ar" dir="rtl">
+        {ar}
+      </p>
+    </>
+  );
+}
+
+/** A unit: Arabic and English titles, level and objectives. */
+function UnitBody({ p }: { p: Record<string, unknown> }) {
+  return (
+    <>
+      <p class="ce-pv-q" lang="ar" dir="rtl">
+        {s(p.title_ar)}
+      </p>
+      <p class="en muted" lang="en" dir="ltr">
+        {s(p.title_en)}
+        {s(p.level) && ` · ${s(p.level)}`}
+      </p>
+      {s(p.objectives_ar) && (
+        <p lang="ar" dir="rtl">
+          {s(p.objectives_ar)}
+        </p>
+      )}
+    </>
+  );
+}
+
 function Body({ d }: { d: ContentDetail }) {
   const p = d.preview ?? {};
   switch (d.kind) {
@@ -46,44 +80,11 @@ function Body({ d }: { d: ContentDetail }) {
         </>
       );
     case 'phrase':
-      return (
-        <>
-          <p class="en ce-pv-q" lang="en" dir="ltr">
-            {s(p.en)}
-          </p>
-          <p lang="ar" dir="rtl">
-            {s(p.ar)}
-          </p>
-        </>
-      );
+      return <Pair en={s(p.en)} ar={s(p.ar)} />;
     case 'term':
-      return (
-        <>
-          <p class="en ce-pv-q" lang="en" dir="ltr">
-            {s(p.term)} — {s(p.definition)}
-          </p>
-          <p lang="ar" dir="rtl">
-            {s(p.ar)}
-          </p>
-        </>
-      );
+      return <Pair en={`${s(p.term)} — ${s(p.definition)}`} ar={s(p.ar)} />;
     default:
-      return (
-        <>
-          <p class="ce-pv-q" lang="ar" dir="rtl">
-            {s(p.title_ar)}
-          </p>
-          <p class="en muted" lang="en" dir="ltr">
-            {s(p.title_en)}
-            {s(p.level) && ` · ${s(p.level)}`}
-          </p>
-          {s(p.objectives_ar) && (
-            <p lang="ar" dir="rtl">
-              {s(p.objectives_ar)}
-            </p>
-          )}
-        </>
-      );
+      return <UnitBody p={p} />;
   }
 }
 

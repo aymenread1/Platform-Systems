@@ -17,6 +17,37 @@ interface EraseProps {
   onErased: (text: string) => void;
 }
 
+/** The field where the admin types the trainee's email to confirm the erasure. */
+function ConfirmField(p: {
+  id: string;
+  email: string;
+  value: string;
+  onInput: (v: string) => void;
+}) {
+  return (
+    <div class="field">
+      <label for={p.id}>
+        {T.confirmLabel}{' '}
+        <bdi class="en" dir="ltr">
+          {p.email}
+        </bdi>
+      </label>
+      <input
+        id={p.id}
+        class="input"
+        type="text"
+        dir="ltr"
+        autocomplete="off"
+        spellcheck={false}
+        maxLength={254}
+        value={p.value}
+        aria-describedby={`${p.id}-err`}
+        onInput={(e) => p.onInput(e.currentTarget.value)}
+      />
+    </div>
+  );
+}
+
 /**
  * FR-23: the erasure dialog (modal, Esc closes it). It says what happens, that it cannot be
  * undone and that the certificate stays; the button works only once the trainee's email is typed.
@@ -53,26 +84,7 @@ function EraseDialog(p: EraseProps) {
           <li>{T.effect4}</li>
           <li>{T.effect5}</li>
         </ul>
-        <div class="field">
-          <label for={id}>
-            {T.confirmLabel}{' '}
-            <bdi class="en" dir="ltr">
-              {p.user.email}
-            </bdi>
-          </label>
-          <input
-            id={id}
-            class="input"
-            type="text"
-            dir="ltr"
-            autocomplete="off"
-            spellcheck={false}
-            maxLength={254}
-            value={typed}
-            aria-describedby={`${id}-err`}
-            onInput={(e) => setTyped(e.currentTarget.value)}
-          />
-        </div>
+        <ConfirmField id={id} email={p.user.email} value={typed} onInput={setTyped} />
         <p class="msg err" id={`${id}-err`} role="alert">
           {error}
         </p>

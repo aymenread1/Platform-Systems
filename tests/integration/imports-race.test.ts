@@ -14,6 +14,7 @@ import { withTenant } from '../../apps/server/src/db/tenant.ts';
 import * as a from './admin-helpers.ts';
 import * as h from './helpers.ts';
 import * as m from './import-helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const dbs = h.openDbs();
 let server: FastifyInstance;
@@ -131,4 +132,40 @@ test('NFR-04: stress — 5,000-row preview and commit each < 10 s (bank with 2,0
   assert.ok(upMs < 10_000, `preview ${upMs} ms`);
   assert.ok(commitMs < 10_000, `commit ${commitMs} ms`);
   assert.equal(await a.activeTrainees(dbs, bank.id), 2000 + IMPORT_MAX_ROWS);
+});
+
+// FIX-04 / gate D-21: the commit race at 200 requests at once (stress-helpers.ts rules).
+test('FR-07: stress — 200 parallel commits of one preview → applied once, every answer the same', async () => {
+  const bank = await a.bank(dbs, 50);
+  const p = await preview(bank, [m.row(BRANCH), m.row('فرع جديد'), m.row(BRANCH)]);
+  const results = await s.burst(s.STRESS, () => s.served(() => commit(bank, p.id)));
+  assert.deepEqual(s.tally(results), { 200: 200 });
+  assert.equal(new Set(results.map((r) => r.body)).size, 1);
+  assert.equal(await a.activeTrainees(dbs, bank.id), 3);
+  assert.equal(await m.countIn(dbs, bank.id, 'branches'), 2);
+  assert.equal((await a.auditRows(dbs, 'import.commit')).length, 1);
+});
+
+test('FR-07: stress — 200 parallel commits of the 3 pending previews racing for the last seats → one file applies whole', async () => {
+  // A bank keeps at most 3 pending previews; each holds 3 rows and only 4 seats are left.
+  const bank = await a.bank(dbs, 5, 1);
+  const previews: Array<{ id: string }> = [];
+  for (let i = 0; i < 3; i++)
+    previews.push(await preview(bank, [m.row(BRANCH), m.row(BRANCH), m.row(BRANCH)]));
+  const results = await s.burst(s.STRESS, (i) =>
+    s.served(() => commit(bank, (previews[i % 3] as { id: string }).id)),
+  );
+  const byPreview = [0, 1, 2].map((p) => results.filter((_, i) => i % 3 === p));
+  const winners = byPreview.filter((rs) => rs.some((r) => r.statusCode === 200));
+  assert.equal(winners.length, 1, 'exactly one file applied');
+  for (const rs of byPreview) {
+    // Every commit of one file gets the same answer: all the same result, or all refused.
+    assert.equal(new Set(rs.map((r) => r.statusCode)).size, 1, JSON.stringify(s.tally(rs)));
+  }
+  assert.equal(new Set((winners[0] ?? []).map((r) => r.body)).size, 1);
+  for (const r of results.filter((x) => x.statusCode === 409)) {
+    assert.ok([SEATS_FULL, IMPORT_STALE].includes(r.json().type), r.body);
+  }
+  assert.equal(await a.activeTrainees(dbs, bank.id), 4);
+  assert.equal((await a.auditRows(dbs, 'import.commit')).length, 1);
 });

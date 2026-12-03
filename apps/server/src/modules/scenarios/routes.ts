@@ -79,6 +79,12 @@ export function registerScenarios(app: FastifyInstance): void {
       return reply.code(201).send(scenarioRunSchema.parse(out));
     },
   );
+  registerRunWrites(app);
+}
+
+/** The step check and the run submit of a scenario run (see registerScenarios). */
+function registerRunWrites(app: FastifyInstance): void {
+  const guard = { preHandler: requireRole('trainee') };
 
   app.post(
     '/api/v1/learn/scenarios/:id/runs/:runId/steps/:stepId/check',

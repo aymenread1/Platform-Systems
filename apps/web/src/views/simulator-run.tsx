@@ -20,19 +20,14 @@ import { Answered, Pick, type Step } from './simulator-steps.tsx';
 type Reload = (notice: string) => void;
 
 /**
- * A run on the server and its calls: open the run, check each step (the server freezes the pick
+ * useRun: a run on the server and its calls: open the run, check each step (the server freezes the pick
  * before answering), then submit the run once every step is checked.
  */
-function usePlay(scenarioId: string, reload: Reload) {
+function useRun(scenarioId: string, reload: Reload) {
   const reloadRef = useRef(reload);
   reloadRef.current = reload;
   const [play, setPlay] = useState<PlayState | null>(null);
-  const [shown, setShown] = useState(1);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [pending, setPending] = useState<ScenarioSubmit | null>(null);
-  const [result, setResult] = useState<ScenarioResult | null>(null);
-
   const fail = useCallback((e: Parameters<typeof simError>[0]) => {
     if (e.kind === 'unauthorized') return;
     const out = simError(e);
@@ -46,6 +41,16 @@ function usePlay(scenarioId: string, reload: Reload) {
     fail(res.error);
   }, [scenarioId, fail]);
   useEffect(() => void open(), [open]);
+  return { play, setPlay, error, setError, fail, open };
+}
+
+/** usePlay: the open run (useRun), the steps shown, and the pick, submit and retry calls. */
+function usePlay(scenarioId: string, reload: Reload) {
+  const { play, setPlay, error, setError, fail, open } = useRun(scenarioId, reload);
+  const [shown, setShown] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<ScenarioSubmit | null>(null);
+  const [result, setResult] = useState<ScenarioResult | null>(null);
 
   const submit = async (body: ScenarioSubmit) => {
     setPending(body);
@@ -99,6 +104,42 @@ function Starting({ error, onRetry }: { error: string; onRetry: () => void }) {
   );
 }
 
+/** The customer's lines shown so far, each with the trainee's answered pick. */
+function Transcript(p: { play: PlayState; shown: number; focusLast: boolean }) {
+  const feedback = p.play.feedback;
+  return (
+    <div class="chat">
+      {p.play.run.steps.slice(0, p.shown).map((st, k) => (
+        <div key={st.id}>
+          <div class="bubble cust" lang="en">
+            <small>CUSTOMER</small>
+            {st.prompt}
+          </div>
+          {feedback[k] && (
+            <Answered step={st} fb={feedback[k]} focus={p.focusLast && k === feedback.length - 1} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A sent run not yet scored: «resend» after an error, else the scoring status. */
+function Scoring(p: { error: string; busy: boolean; onRetry: () => void }) {
+  if (p.error) {
+    return (
+      <button type="button" class="btn" disabled={p.busy} onClick={p.onRetry}>
+        {SIM_UI.resend}
+      </button>
+    );
+  }
+  return (
+    <p class="status" role="status">
+      {SIM_UI.scoring}
+    </p>
+  );
+}
+
 function Play({
   scenarioId,
   reload,
@@ -117,23 +158,7 @@ function Play({
   const canNext = feedback.length === p.shown && p.shown < steps.length;
   return (
     <div class="card">
-      <div class="chat">
-        {steps.slice(0, p.shown).map((st, k) => (
-          <div key={st.id}>
-            <div class="bubble cust" lang="en">
-              <small>CUSTOMER</small>
-              {st.prompt}
-            </div>
-            {feedback[k] && (
-              <Answered
-                step={st}
-                fb={feedback[k]}
-                focus={!p.pending && k === feedback.length - 1}
-              />
-            )}
-          </div>
-        ))}
-      </div>
+      <Transcript play={p.play} shown={p.shown} focusLast={!p.pending} />
       {waiting && (
         <Pick step={current} focus={p.shown > 1} busy={p.busy} onPick={(id) => void p.pick(id)} />
       )}
@@ -145,16 +170,7 @@ function Play({
       <p class="msg err" role="alert">
         {p.error}
       </p>
-      {p.pending && !p.result && p.error && (
-        <button type="button" class="btn" disabled={p.busy} onClick={p.retry}>
-          {SIM_UI.resend}
-        </button>
-      )}
-      {p.pending && !p.result && !p.error && (
-        <p class="status" role="status">
-          {SIM_UI.scoring}
-        </p>
-      )}
+      {p.pending && !p.result && <Scoring error={p.error} busy={p.busy} onRetry={p.retry} />}
       {p.result && <Score result={p.result} onAgain={() => reload('')} onClose={onClose} />}
     </div>
   );

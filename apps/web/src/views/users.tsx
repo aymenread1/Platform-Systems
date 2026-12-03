@@ -63,6 +63,22 @@ function Filters(p: {
   );
 }
 
+/** Name, email, role, branch, employee number and state of one user. */
+function UserSummary({ u }: { u: User }) {
+  return (
+    <div class="item-main">
+      <strong>{u.fullName}</strong>
+      <bdi class="en muted" dir="ltr">
+        {u.email}
+      </bdi>
+      <span class="pill">{ROLE_TEXT[u.role]}</span>
+      {u.branchName && <span class="muted">{u.branchName}</span>}
+      {u.employeeNo && <bdi class="muted">#{u.employeeNo}</bdi>}
+      <span class={u.active ? 'pill ok' : 'pill off'}>{u.active ? T.active : T.inactive}</span>
+    </div>
+  );
+}
+
 function UserCard(p: {
   user: User;
   onEdit: () => void;
@@ -74,16 +90,7 @@ function UserCard(p: {
   const [final, setFinal] = useState(false);
   return (
     <li class="card item">
-      <div class="item-main">
-        <strong>{u.fullName}</strong>
-        <bdi class="en muted" dir="ltr">
-          {u.email}
-        </bdi>
-        <span class="pill">{ROLE_TEXT[u.role]}</span>
-        {u.branchName && <span class="muted">{u.branchName}</span>}
-        {u.employeeNo && <bdi class="muted">#{u.employeeNo}</bdi>}
-        <span class={u.active ? 'pill ok' : 'pill off'}>{u.active ? T.active : T.inactive}</span>
-      </div>
+      <UserSummary u={u} />
       <div class="row">
         <button
           type="button"
@@ -186,9 +193,16 @@ function Notices(p: { seats: UserList['seats'] | undefined; notice: string }) {
   );
 }
 
+/** Enables or disables `u`; the notice that says which, or why not. */
+async function toggleNotice(u: User): Promise<string> {
+  const res = await setUserActive(u.id, !u.active);
+  if (!res.ok) return adminErrorText(res.error);
+  return fill(res.value.active ? T.enabled : T.disabled, { name: u.fullName });
+}
+
 /**
  * FR-06 (bank_admin): search, filter and page the bank's users; add, edit, disable, enable.
- * FR-23: export a user's data, erase a trainee.
+ * FR-23: export a user's data, erase a trainee. `done` takes a notice template with {name}.
  */
 export function Users() {
   const [filter, setFilter] = useState(NO_FILTER);
@@ -197,19 +211,13 @@ export function Users() {
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const branchList = branches.data?.items ?? [];
-  /** `text` is a notice template with {name}. */
   const done = (u: User | null, text: string) => {
     setEditing(null);
     if (u) setNotice(fill(text, { name: u.fullName }));
     reload();
   };
-  const toggle = async (u: User) => {
-    const res = await setUserActive(u.id, !u.active);
-    setNotice(
-      res.ok
-        ? fill(res.value.active ? T.enabled : T.disabled, { name: u.fullName })
-        : adminErrorText(res.error),
-    );
+  const tell = (text: string) => {
+    setNotice(text);
     reload();
   };
   const row = (u: User) =>
@@ -222,11 +230,8 @@ export function Users() {
         key={u.id}
         user={u}
         onEdit={() => setEditing(u.id)}
-        onToggle={() => void toggle(u)}
-        onErased={(text) => {
-          setNotice(text);
-          reload();
-        }}
+        onToggle={() => void toggleNotice(u).then(tell)}
+        onErased={tell}
       />
     );
   return (

@@ -103,7 +103,12 @@ export async function fetchFile(
     if (error.kind === 'unauthorized') sessionEnded();
     return { ok: false, error };
   }
-  const name = attachmentName(res.headers.get('content-disposition'), fallbackName);
+  // A fetched PDF carries its name in X-Filename (server attachment.ts: Edge would swallow it).
+  const xName = res.headers.get('x-filename');
+  const disposition = xName
+    ? `attachment; filename="${xName}"`
+    : res.headers.get('content-disposition');
+  const name = attachmentName(disposition, fallbackName);
   return { ok: true, file: { blob: await res.blob(), filename: name } };
 }
 

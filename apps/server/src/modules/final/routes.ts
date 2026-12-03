@@ -91,7 +91,12 @@ export function registerFinal(app: FastifyInstance, keys: CertKeys): void {
     const res = finalAttemptSchema.parse(out.attempt);
     return reply.code(out.kind === 'created' ? 201 : 200).send(res);
   });
+  registerFinalSubmit(app, keys);
+}
 
+/** POST /api/v1/learn/final/:attemptId/submit (see registerFinal). */
+function registerFinalSubmit(app: FastifyInstance, keys: CertKeys): void {
+  const guard = { preHandler: requireRole('trainee') };
   app.post(
     '/api/v1/learn/final/:attemptId/submit',
     { ...guard, bodyLimit: 8192 },

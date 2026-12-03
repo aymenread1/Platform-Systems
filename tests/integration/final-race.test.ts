@@ -11,6 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import * as f from './final-helpers.ts';
 import * as h from './helpers.ts';
 import * as p from './placement-helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const dbs = h.openDbs();
 const T0 = Date.parse('2026-12-01T08:00:00.000Z');
@@ -128,4 +129,55 @@ test('FR-20: stress — 200 concurrent verifications (distinct addresses) all 20
   );
   assert.ok(all.every((r) => r.statusCode === 200));
   assert.equal(new Set(all.map((r) => r.body)).size, 1);
+});
+
+// FIX-04 / gate D-21: the start and submit races at 200 requests at once (stress-helpers.ts).
+test('FR-18: stress — 200 parallel starts → one attempt (one 201, 199 × 200 with the same id)', async () => {
+  const t = await f.trainee(dbs, h.BANK_A, 7);
+  const all = await s.burst(s.STRESS, async () => {
+    const res = await s.served(() => f.call(api, t, 'POST', f.URL_START));
+    return { res, id: res.statusCode < 300 ? String(res.json().id) : null };
+  });
+  assert.deepEqual(s.tally(all.map((x) => x.res)), { 200: 199, 201: 1 });
+  assert.equal(new Set(all.map((x) => x.id)).size, 1);
+  assert.equal((await f.attemptRows(dbs)).length, 1);
+  assert.equal((await f.auditRows(dbs, 'final.start')).length, 1);
+});
+
+test('FR-19: stress — 200 parallel passing submissions → one grading, exactly one certificate', async () => {
+  const t = await f.trainee(dbs, h.BANK_A, 7);
+  const { attempt } = await f.start(api, t);
+  assert.ok(attempt);
+  const sheet = f.sheetFor(attempt, key, 45);
+  const all = await s.burst(s.STRESS, () => s.served(() => f.submit(api, t, attempt.id, sheet)));
+  assert.deepEqual(s.tally(all), { 200: 199, 201: 1 });
+  assert.equal(new Set(all.map((r) => r.body)).size, 1, 'every answer is the same result');
+  const certs = await f.certRows(dbs);
+  assert.equal(certs.length, 1);
+  assert.equal(all[0]?.json().certificate, certs[0]?.serial);
+  assert.equal((await f.auditRows(dbs, 'certificate.issue')).length, 1);
+  assert.equal((await f.auditRows(dbs, 'final.submit')).length, 1);
+});
+
+test('FR-19: stress — 200 trainees pass at once → 200 certificates, 200 distinct serials', async () => {
+  // Bank A seats 100 by default: room for 200 more trainees (beforeEach reseeds it).
+  await h.unrestricted(
+    dbs,
+    ['tenants'],
+    (tx) => tx`update tenants set seat_limit = 1000 where id = ${h.BANK_A}`,
+  );
+  const people: f.User[] = [];
+  for (let i = 0; i < s.STRESS; i++) people.push(await f.trainee(dbs, h.BANK_A, 7));
+  const started = await s.burst(s.STRESS, (i) => f.start(api, people[i] as f.User));
+  const all = await s.burst(s.STRESS, (i) => {
+    const attempt = started[i]?.attempt;
+    assert.ok(attempt);
+    return s.served(() =>
+      f.submit(api, people[i] as f.User, attempt.id, f.sheetFor(attempt, key, 45)),
+    );
+  });
+  assert.deepEqual(s.tally(all), { 201: 200 });
+  const certs = await f.certRows(dbs);
+  assert.equal(certs.length, 200);
+  assert.equal(new Set(certs.map((c) => c.serial)).size, 200, 'no serial issued twice');
 });

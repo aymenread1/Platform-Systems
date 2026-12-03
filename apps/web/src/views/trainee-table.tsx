@@ -145,6 +145,29 @@ function ExportBar(p: { filter: ReportFilter; t: TableState }) {
   );
 }
 
+/** The page of trainees under headers that sort by their column. */
+function Table(p: { items: TraineeRow[]; t: TableState; onSort: (col: ReportSort) => void }) {
+  return (
+    <div class="table-wrap">
+      <table class="trainees">
+        <thead>
+          <tr>
+            {COLUMNS.map(([col, key]) => (
+              <SortHeader key={col} col={col} label={T[key]} t={p.t} onSort={() => p.onSort(col)} />
+            ))}
+            <th scope="col">{T.colAlert}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {p.items.map((x) => (
+            <Row key={x.id} x={x} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** FR-16 trainee table: search, sort by any column, page through; same filter as the summary. */
 export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
   const [st, setSt] = useState({ ...FIRST_TABLE, filter: p.filter });
@@ -172,29 +195,7 @@ export function TraineeTable(p: { filter: ReportFilter; enabled: boolean }) {
         empty={data && data.total === 0 ? T.noMatch : null}
       />
       {data && data.items.length > 0 && (
-        <div class="table-wrap">
-          <table class="trainees">
-            <thead>
-              <tr>
-                {COLUMNS.map(([col, key]) => (
-                  <SortHeader
-                    key={col}
-                    col={col}
-                    label={T[key]}
-                    t={t}
-                    onSort={() => setT(nextSort(t, col))}
-                  />
-                ))}
-                <th scope="col">{T.colAlert}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((x) => (
-                <Row key={x.id} x={x} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table items={data.items} t={t} onSort={(col) => setT(nextSort(t, col))} />
       )}
       {data && data.total > 0 && (
         <Pager

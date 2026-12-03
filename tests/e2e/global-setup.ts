@@ -49,6 +49,10 @@ export const AUDIT_ADMIN = 'audit-admin@platform.sa';
 /** T-15 / T-16: a bank admin of bank B used only by the import spec. */
 export const IMPORT_ADMIN = 'import-admin@bank-b.sa';
 
+/** FIX-10: a trainee and a bank admin of bank A used only by the keyboard spec. */
+export const KEYBOARD_USER = 'keyboard@bank-a.sa';
+export const KEYBOARD_ADMIN = 'keyboard-admin@bank-a.sa';
+
 export default async function globalSetup(): Promise<void> {
   const dbs = openDbs();
   try {
@@ -66,6 +70,7 @@ export default async function globalSetup(): Promise<void> {
         ...HOME_USERS,
         CONTENT_USER,
         I18N_USER,
+        KEYBOARD_USER,
       ]) {
         await tx`insert into users (tenant_id, email, full_name, role, branch_id)
                  values (${BANK_A}, ${email}, 'متدرب', 'trainee', ${b?.id})`;
@@ -103,6 +108,8 @@ export default async function globalSetup(): Promise<void> {
       const [b] = await tx`select id from branches limit 1`;
       await tx`insert into users (tenant_id, email, full_name, role)
                values (${BANK_A}, ${PDPL_ADMIN}, 'مسؤول الخصوصية', 'bank_admin')`;
+      await tx`insert into users (tenant_id, email, full_name, role)
+               values (${BANK_A}, ${KEYBOARD_ADMIN}, 'مسؤول لوحة المفاتيح', 'bank_admin')`;
       return tx`insert into users (tenant_id, email, full_name, role, branch_id, employee_no)
                 values (${BANK_A}, ${PDPL_USER}, 'ريم للحذف', 'trainee', ${b?.id}, 'PD-7')
                 returning id`;

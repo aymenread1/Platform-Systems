@@ -148,6 +148,57 @@ function Pager(p: {
   );
 }
 
+/** The editor of the item being edited (null id: a new one), else the «add» button. */
+function EditorOrAdd(p: {
+  editing: { id: string | null } | null;
+  kind: ContentKind;
+  parents: ReadonlyArray<readonly [string, string]>;
+  parentId: string;
+  onDone: (text: string) => void;
+  onAdd: () => void;
+}) {
+  if (!p.editing) {
+    return (
+      <button type="button" class="btn" onClick={p.onAdd}>
+        {fill(T.addTo, { kind: KIND_TEXT[p.kind] })}
+      </button>
+    );
+  }
+  return (
+    <ContentEditor
+      key={p.editing.id ?? 'new'}
+      kind={p.kind}
+      id={p.editing.id}
+      parents={p.parents}
+      parentId={p.parentId}
+      onDone={p.onDone}
+    />
+  );
+}
+
+/** The listed items of one kind, each with its edit and open-children actions. */
+function Items(p: {
+  items: ContentListItem[];
+  kind: ContentKind;
+  onEdit: (id: string) => void;
+  onOpen: (child: ContentKind, parent: string) => void;
+}) {
+  if (p.items.length === 0) return null;
+  return (
+    <ul class="items" aria-label={KIND_TEXT[p.kind]}>
+      {p.items.map((it) => (
+        <Row
+          key={it.id}
+          item={it}
+          kind={p.kind}
+          onEdit={() => p.onEdit(it.id)}
+          onOpen={(child) => p.onOpen(child, it.id)}
+        />
+      ))}
+    </ul>
+  );
+}
+
 /** FR-21 (platform_admin): kinds, the unit/scenario tree, items with their state, the editor. */
 export function Content() {
   const [kind, setKind] = useState<ContentKind>('unit');
@@ -180,34 +231,21 @@ export function Content() {
         onKind={(k) => open(k, NO_FILTER)}
         onFilter={setF}
       />
-      {editing ? (
-        <ContentEditor
-          key={editing.id ?? 'new'}
-          kind={kind}
-          id={editing.id}
-          parents={parents}
-          parentId={f.parent}
-          onDone={done}
-        />
-      ) : (
-        <button type="button" class="btn" onClick={() => setEditing({ id: null })}>
-          {fill(T.addTo, { kind: KIND_TEXT[kind] })}
-        </button>
-      )}
+      <EditorOrAdd
+        editing={editing}
+        kind={kind}
+        parents={parents}
+        parentId={f.parent}
+        onDone={done}
+        onAdd={() => setEditing({ id: null })}
+      />
       <ListState loading={!data} error={error} empty={data && !items.length ? T.empty : null} />
-      {items.length > 0 && (
-        <ul class="items" aria-label={KIND_TEXT[kind]}>
-          {items.map((it) => (
-            <Row
-              key={it.id}
-              item={it}
-              kind={kind}
-              onEdit={() => setEditing({ id: it.id })}
-              onOpen={(child) => open(child, { ...NO_FILTER, parent: it.id })}
-            />
-          ))}
-        </ul>
-      )}
+      <Items
+        items={items}
+        kind={kind}
+        onEdit={(id) => setEditing({ id })}
+        onOpen={(child, parent) => open(child, { ...NO_FILTER, parent })}
+      />
       <Pager f={f} shown={items.length} total={data?.total ?? 0} onPage={setF} />
     </div>
   );

@@ -78,8 +78,21 @@ test('FR-12: search in English and Arabic, normalised; unit filter; axe and scre
 test('FR-12: copy puts the English phrase on the clipboard and says so', async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Playwright can grant clipboard permissions in Chromium and Firefox only; in WebKit the page's
+  // own writeText (allowed on a click) is recorded instead, so the same text is checked.
+  const recorded = browserName === 'webkit';
+  if (recorded) {
+    await page.addInitScript(() => {
+      const w = window as unknown as { copied?: string };
+      const real = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = (text: string) => {
+        w.copied = text;
+        return real(text);
+      };
+    });
+  } else await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openPhrases(page, PHRASE_USERS[0], false);
   await search(page).fill('beneficiary');
   await expect(rows(page)).toHaveCount(1);
@@ -87,7 +100,10 @@ test('FR-12: copy puts the English phrase on the clipboard and says so', async (
     .getByRole('button', { name: "نسخ: Could you confirm the beneficiary's name and bank?" })
     .click();
   await expect(page.getByText('تم نسخ العبارة.')).toBeVisible();
-  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  const clip = await page.evaluate(
+    (r) => (r ? (window as unknown as { copied?: string }).copied : navigator.clipboard.readText()),
+    recorded,
+  );
   expect(clip).toBe("Could you confirm the beneficiary's name and bank?");
 });
 

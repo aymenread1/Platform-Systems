@@ -115,6 +115,26 @@ function Feedback({ result, onRetry }: { result: QuizResult; onRetry: () => void
   );
 }
 
+/** The quiz's error line and its send button (enabled once every question is answered). */
+function SendBar(p: { error: string; sending: boolean; ready: boolean; onSend: () => void }) {
+  return (
+    <>
+      <p class="msg err" role="alert">
+        {p.error}
+      </p>
+      <button
+        type="button"
+        class="btn"
+        aria-busy={p.sending}
+        disabled={!p.ready}
+        onClick={p.onSend}
+      >
+        {p.sending ? T.sending : T.send}
+      </button>
+    </>
+  );
+}
+
 function Quiz({ unit, reload }: { unit: UnitDetail; reload: (notice: string) => void }) {
   const qs = unit.questions;
   const [answers, setAnswers] = useState<Answers>(emptyAnswers(qs.length));
@@ -158,20 +178,7 @@ function Quiz({ unit, reload }: { unit: UnitDetail; reload: (notice: string) => 
       {result ? (
         <Feedback result={result} onRetry={retry} />
       ) : (
-        <>
-          <p class="msg err" role="alert">
-            {error}
-          </p>
-          <button
-            type="button"
-            class="btn"
-            aria-busy={sending}
-            disabled={!payload}
-            onClick={submit}
-          >
-            {sending ? T.sending : T.send}
-          </button>
-        </>
+        <SendBar error={error} sending={sending} ready={!!payload} onSend={submit} />
       )}
     </>
   );

@@ -103,20 +103,13 @@ interface TestProps {
   onClosed: (text: string) => void;
 }
 
-/** FR-18: one attempt — 20 questions, free navigation, the server's 40-minute timer. */
-export function FinalTest({ attempt, onDone, onClosed }: TestProps) {
-  const [answers, setAnswers] = useState<Array<number | null>>(() =>
-    attempt.questions.map(() => null),
-  );
-  const [index, setIndex] = useState(0);
+/** Sends the sheet once at a time; at 0:00 the answers so far go by themselves. */
+function useSubmit(p: TestProps, answers: Array<number | null>, left: number) {
+  const { attempt, onDone, onClosed } = p;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const left = useTimeLeft(attempt);
   const sent = useRef(false);
   const auto = useRef(false);
-  const total = attempt.questions.length;
-  const answered = answers.filter((a) => a !== null).length;
-
   const submit = async () => {
     if (sent.current) return;
     sent.current = true;
@@ -136,8 +129,23 @@ export function FinalTest({ attempt, onDone, onClosed }: TestProps) {
     auto.current = true;
     void submit();
   });
+  return { sending, error, submit };
+}
+
+/** FR-18: one attempt — 20 questions, free navigation, the server's 40-minute timer. */
+export function FinalTest(props: TestProps) {
+  const { attempt } = props;
+  const [answers, setAnswers] = useState<Array<number | null>>(() =>
+    attempt.questions.map(() => null),
+  );
+  const [index, setIndex] = useState(0);
+  const left = useTimeLeft(attempt);
+  const { sending, error, submit } = useSubmit(props, answers, left);
+  const total = attempt.questions.length;
+  const answered = answers.filter((a) => a !== null).length;
 
   const choose = (o: number) => setAnswers(answers.map((a, i) => (i === index ? o : a)));
+
   return (
     <div class="card">
       <Timer left={left} />

@@ -66,27 +66,28 @@ npm run dev
 
 كلها من جذر المستودع (`package.json`):
 
-| الأمر                    | ما يفعله                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`           | يشغّل الخادم (وضع المراقبة) وخادم Vite للواجهة معًا؛ يتطلب PostgreSQL محليًا           |
-| `npm run build`         | يبني الواجهة (Vite) مع الضغط المسبق br/gz للأصول                                     |
-| `npm test`              | اختبارات الوحدات والتكامل بـ `node:test` على قاعدة `beh_test`                       |
-| `npm run test:cov`      | الاختبارات نفسها مع التغطية وحدود الفروع حسب الخطورة                                 |
-| `npm run test:e2e`      | اختبارات Playwright من طرف إلى طرف مع فحص axe لإمكانية الوصول                        |
-| `npm run test:load`     | حمل k6: 200 مستخدم متزامن ثم إجهاد 400 (يبني ويبذر قاعدة اختبار ويشغّل الخادم محليًا) |
-| `npm run lint`          | `biome check` مع `tsc --noEmit` لكل الحزم والاختبارات                                |
-| `npm run db:migrate`    | يطبّق ترحيلات `db/migrations/NNN_name.sql` بدور المالك                                |
-| `npm run db:seed`       | يبذر المحتوى (من النموذج الأولي) بشكل متكرر آمن                                      |
-| `npm run ops:backup`    | نسخة احتياطية منطقية مشفرة AES-256-GCM (انظر التشغيل أدناه)                         |
-| `npm run ops:restore`   | استعادة نسخة مشفرة إلى قاعدة فارغة جديدة                                            |
-| `npm run ops:retention` | الاحتفاظ والحذف المجدول: تقسيم سجل التدقيق والتنظيف                                  |
+| الأمر                        | ما يفعله                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`               | يشغّل الخادم (وضع المراقبة) وخادم Vite للواجهة معًا؛ يتطلب PostgreSQL محليًا                                                 |
+| `npm run build`             | يبني الواجهة (Vite) مع الضغط المسبق br/gz للأصول                                                                           |
+| `npm test`                  | اختبارات الوحدات والتكامل بـ `node:test` على قاعدة `beh_test`                                                             |
+| `npm run test:cov`          | الاختبارات نفسها مع التغطية وحدود الفروع حسب الخطورة                                                                       |
+| `npm run test:e2e`          | Playwright من طرف إلى طرف مع axe ولوحة المفاتيح على Chromium وFirefox وWebKit (وEdge إن كان مثبتًا)، كل متصفح بتشغيل مستقل |
+| `npm run test:e2e:chromium` | Playwright على Chromium وحده (للتطوير السريع)                                                                             |
+| `npm run test:load`         | حمل k6: 200 مستخدم متزامن ثم إجهاد 400 (يبني ويبذر قاعدة اختبار ويشغّل الخادم محليًا)                                       |
+| `npm run lint`              | `biome check` مع `tsc --noEmit` لكل الحزم والاختبارات، وفحص طول الدوال (50) والملفات (300) `scripts/check-length.ts`       |
+| `npm run db:migrate`        | يطبّق ترحيلات `db/migrations/NNN_name.sql` بدور المالك                                                                      |
+| `npm run db:seed`           | يبذر المحتوى (من النموذج الأولي) بشكل متكرر آمن                                                                            |
+| `npm run ops:backup`        | نسخة احتياطية منطقية مشفرة AES-256-GCM (انظر التشغيل أدناه)                                                               |
+| `npm run ops:restore`       | استعادة نسخة مشفرة إلى قاعدة فارغة جديدة                                                                                  |
+| `npm run ops:retention`     | الاحتفاظ والحذف المجدول: تقسيم سجل التدقيق والتنظيف                                                                        |
 
 ## الاختبار
 
 ```
 npm test                       # الوحدات والتكامل
 npm run test:cov               # مع التغطية (يستغرق نحو 9 دقائق)
-npm run test:e2e               # Playwright (الواجهة المبنية على beh_test)
+npm run test:e2e               # Playwright على كل المتصفحات (tests/e2e/run-all.ts)؛ أول مرة: npx playwright install chromium firefox webkit
 npm run test:load              # k6؛ متغيرات LOAD_SCENARIOS وLOAD_DURATION وK6 موثقة في tests/load/run.ts
 npm run lint                   # Biome + tsc (الخطأ صفر شرط)
 ```

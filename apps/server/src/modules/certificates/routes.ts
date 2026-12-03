@@ -1,5 +1,6 @@
 import { CERTIFICATE_REVOKED, revokeResultSchema, revokeSchema, uuidSchema } from '@beh/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { attachmentHeaders } from '../../attachment.ts';
 import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
 import { WindowLimiter } from '../../rate-limit.ts';
@@ -83,9 +84,8 @@ function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): vo
       await inTenant(req, (tx) =>
         audit(tx, req, { action: 'certificate.download', target: `certificate:${found.id}`, meta }),
       );
-      return reply
+      return attachmentHeaders(req, reply, `certificate-${c.serial}.pdf`)
         .type('application/pdf')
-        .header('content-disposition', `attachment; filename="certificate-${c.serial}.pdf"`)
         .header('cache-control', 'no-store')
         .send(file);
     },
@@ -111,7 +111,7 @@ export function registerCertificates(app: FastifyInstance, deps: CertificateDeps
   const { keys } = deps;
   registerVerify(app);
   registerCertificatePdf(app, deps);
-  const admin = { preHandler: requireRole('bank_admin') };
+  registerCertificateAdmin(app);
 
   app.get('/api/v1/learn/certificate', { preHandler: requireRole('trainee') }, async (req) => {
     const { userId } = currentSession(req);
@@ -119,6 +119,11 @@ export function registerCertificates(app: FastifyInstance, deps: CertificateDeps
     if (!out) throw new NotFoundError();
     return out;
   });
+}
+
+/** The bank admin's final-test view, reset and certificate revocation (FR-19). */
+function registerCertificateAdmin(app: FastifyInstance): void {
+  const admin = { preHandler: requireRole('bank_admin') };
 
   app.get('/api/v1/admin/users/:id/final', admin, async (req) => {
     const id = idOf(req);

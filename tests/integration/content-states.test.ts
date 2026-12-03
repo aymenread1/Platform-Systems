@@ -15,6 +15,7 @@ import { VALID } from '../unit/content-fixtures.ts';
 import * as a from './admin-helpers.ts';
 import * as c from './content-helpers.ts';
 import * as h from './helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const dbs = h.openDbs();
 let server: FastifyInstance;
@@ -200,4 +201,33 @@ test('FR-21: 10 parallel edits of a published item → one draft n+1; then 10 pa
   await invariant(d.id, 'parallel chains');
   const pub = (await c.storedVersions(dbs, d.id)).filter((v) => v.status === 'published');
   assert.equal(pub.length, 1);
+});
+
+// FIX-04 / gate D-21: the publish and edit races at 200 requests at once (stress-helpers.ts).
+test('FR-21: stress — 200 parallel publishes of one draft → exactly one 200, 199 × 409, one published', async () => {
+  const d = await ed.create('term');
+  const res = await s.burst(s.STRESS, () =>
+    s.served(() => ed.call('POST', c.PUBLISH, { id: d.id, version: 1 })),
+  );
+  assert.deepEqual(s.tally(res), { 200: 1, 409: 199 });
+  await invariant(d.id, 'stress publish');
+  assert.equal((await c.auditRows(dbs)).filter((r) => r.action === 'content.publish').length, 1);
+});
+
+test('FR-21: stress — 200 parallel edits of a published item → all 200, one draft n+1, the published version untouched', async () => {
+  const d = await ed.live('term');
+  const saves = await s.burst(s.STRESS, (i) =>
+    s.served(() =>
+      ed.call('PUT', c.urlItem('term', d.id), { body: { ...VALID.term, term: `S${i}` } }),
+    ),
+  );
+  assert.deepEqual(s.tally(saves), { 200: 200 });
+  assert.deepEqual(
+    (await c.storedVersions(dbs, d.id)).map((v) => [v.version, v.status]),
+    [
+      [1, 'published'],
+      [2, 'draft'],
+    ],
+  );
+  await invariant(d.id, 'stress edits');
 });

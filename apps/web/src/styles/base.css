@@ -27,7 +27,10 @@ input {
 button {
   cursor: pointer;
 }
-:focus-visible {
+:focus-visible,
+/* FIX-10 (WCAG 2.4.7): when the calendar button inside a date field has focus, Chromium does not
+   match the field to :focus or :focus-visible, so the field gets the ring whenever it holds focus. */
+input[type="date"]:focus-within {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
 }

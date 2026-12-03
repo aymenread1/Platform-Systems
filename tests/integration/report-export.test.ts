@@ -9,12 +9,15 @@ import { EXPORT_TOO_LARGE, PDF_BUSY } from '@beh/shared';
 import ExcelJS from 'exceljs';
 import fc from 'fast-check';
 import type { FastifyInstance } from 'fastify';
+import { buildApp } from '../../apps/server/src/app.ts';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
 import { PdfRenderer } from '../../apps/server/src/pdf/renderer.ts';
+import { RATE_LIMITS } from '../../apps/server/src/rate-limit.ts';
 import * as a from './admin-helpers.ts';
 import * as h from './helpers.ts';
 import * as pdf from './pdf-helpers.ts';
 import * as r from './reports-helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const EXPORT = '/api/v1/reports/export';
 const dbs = h.openDbs();
@@ -367,4 +370,91 @@ test("FR-17: property — a manager's export equals the trainee table (same filt
     }),
     { numRuns: 25 },
   );
+});
+
+// FIX-04 / gate D-21: exports at 200 requests at once (stress-helpers.ts rules).
+const exportAudits = async () =>
+  (
+    await h.unrestricted(
+      dbs,
+      ['audit_log'],
+      (tx) => tx`select 1 from audit_log where action = 'report.export'`,
+    )
+  ).length;
+
+test('ADR-0004 / FR-17: stress — 200 parallel PDF exports: 2 render, 20 queue, 178 → 503 PDF_BUSY with Retry-After', async () => {
+  await h.reset(dbs);
+  const w = await r.world(dbs, 1);
+  const fake = pdf.gatedEngine();
+  const renderer = new PdfRenderer(fake.launch, pdf.QUEUE_ONLY);
+  const app = await pdf.buildServer(dbs, clock, renderer);
+  const pending = Array.from({ length: s.STRESS }, () =>
+    get(`${EXPORT}?format=pdf`, w.adminToken, app),
+  );
+  let refused = 0;
+  for (const p of pending) void p.then((res) => res.statusCode === 503 && refused++);
+  while (refused < 178) await new Promise((res) => setTimeout(res, 5));
+  assert.deepEqual([renderer.stats().active, renderer.stats().queued], [2, 20]);
+  fake.state.gate.resolve();
+  const all = await Promise.all(pending);
+  for (const x of all) s.checkAnswer(x, 'pdf export');
+  assert.deepEqual(s.tally(all), { 200: 22, 503: 178 });
+  for (const b of all.filter((x) => x.statusCode === 503)) {
+    assert.equal(b.headers['retry-after'], '5');
+    assert.equal(b.json().type, PDF_BUSY);
+  }
+  assert.equal(fake.state.peak, 2);
+  assert.equal(await exportAudits(), 22, 'only the files actually made are audited');
+  await app.close();
+});
+
+test('FR-17: stress — 200 parallel Excel exports → 200 complete workbooks, 200 audit rows', async () => {
+  await h.reset(dbs);
+  const w = await r.world(dbs, 1);
+  for (let i = 0; i < 3; i++) await r.trainee(dbs, w, w.branches[0] as string);
+  const all = await s.burst(s.STRESS, () =>
+    s.served(() => get(`${EXPORT}?format=xlsx`, w.adminToken)),
+  );
+  assert.deepEqual(s.tally(all), { 200: 200 });
+  for (const x of all) assert.equal((await sheet(x.rawPayload)).length, 4, 'header + 3 trainees');
+  assert.equal(await exportAudits(), 200);
+});
+
+test('ADR-0007 / FR-17: stress — 200 parallel exports by one user with the real one-at-a-time slot → the rest 429 with Retry-After', async () => {
+  await h.reset(dbs);
+  const w = await r.world(dbs, 1);
+  const app = await buildApp({
+    sql: dbs.db,
+    rateLimits: { ...h.UNLIMITED, sessionExports: RATE_LIMITS.sessionExports },
+    auth: {
+      hmacKey: Buffer.alloc(32, 7),
+      certKeys: { current: Buffer.alloc(32, 9) },
+      mailer: { sendOtp: async () => {} },
+      now: () => new Date(clock.now),
+    },
+  });
+  const all = await s.burst(s.STRESS, () => get(`${EXPORT}?format=xlsx`, w.adminToken, app));
+  for (const x of all) s.checkAnswer(x, 'slot');
+  const t = s.tally(all);
+  assert.deepEqual(Object.keys(t).sort(), (t[429] ? ['200', '429'] : ['200']).sort());
+  assert.ok((t[200] ?? 0) >= 1);
+  for (const x of all.filter((y) => y.statusCode === 429)) {
+    assert.equal(x.headers['retry-after'], String(RATE_LIMITS.slotRetryAfterS));
+  }
+  assert.equal(await exportAudits(), t[200], 'a refused export is not audited');
+  await app.close();
+});
+
+test('FR-17 (FIX-10, Edge): a PDF fetched by the page names itself in X-Filename, without Content-Disposition', async () => {
+  await h.reset(dbs);
+  const w = await r.world(dbs, 1);
+  const res = await server.inject({
+    method: 'GET',
+    url: `${EXPORT}?format=pdf`,
+    headers: { cookie: `__Host-sid=${w.adminToken}`, 'sec-fetch-dest': 'empty' },
+  });
+  assert.equal(res.statusCode, 200);
+  assert.match(String(res.headers['x-filename']), /^trainees-\d{4}-\d{2}-\d{2}\.pdf$/);
+  assert.equal(res.headers['content-disposition'], undefined);
+  assert.equal(res.rawPayload.subarray(0, 5).toString(), '%PDF-');
 });

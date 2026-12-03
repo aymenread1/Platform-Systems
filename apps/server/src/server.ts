@@ -10,6 +10,7 @@ import {
   parseTrustProxy,
 } from './config.ts';
 import { connectDb } from './db/client.ts';
+import { installFatalHandlers } from './fatal.ts';
 import { createMailer } from './modules/auth/mailer.ts';
 import { keyId } from './modules/certificates/token.ts';
 
@@ -52,6 +53,13 @@ const app = await buildApp({
     allowedOrigins[0] as string,
     production,
   ),
+});
+
+// RUNBOOK §10: an uncaught exception or unhandled rejection is logged (fatal) and exits with 1.
+installFatalHandlers({
+  on: (event, listener) => process.on(event, listener),
+  log: app.log,
+  exit: (code) => process.exit(code),
 });
 
 app.log.info(

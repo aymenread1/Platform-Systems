@@ -20,8 +20,8 @@ export const CONTENT_NAMESPACE = '3f6c2a8e-5b1d-4c7a-9e42-0d8b6f1a7c35';
 export function uuidV5(name: string, namespace = CONTENT_NAMESPACE): string {
   const ns = Buffer.from(namespace.replaceAll('-', ''), 'hex');
   const h = createHash('sha1').update(ns).update(name, 'utf8').digest().subarray(0, 16);
-  h[6] = ((h[6] ?? 0) & 0x0f) | 0x50;
-  h[8] = ((h[8] ?? 0) & 0x3f) | 0x80;
+  h[6] = (h.readUInt8(6) & 0x0f) | 0x50; // version 5 (a SHA-1 digest always has 20 bytes)
+  h[8] = (h.readUInt8(8) & 0x3f) | 0x80; // variant 10
   const x = h.toString('hex');
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
 }

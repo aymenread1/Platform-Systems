@@ -7,6 +7,7 @@ import {
   traineeQuerySchema,
 } from '@beh/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { attachmentHeaders } from '../../attachment.ts';
 import type { PdfRenderer } from '../../pdf/renderer.ts';
 import { sendProblem } from '../../problem.ts';
 import { audit } from '../audit/service.ts';
@@ -44,6 +45,7 @@ const tooLarge = (reply: FastifyReply, maxRows: number) =>
 
 /** Sends the file: the PDF once rendered, the workbook streamed as ExcelJS writes it. */
 async function sendExport(
+  req: FastifyRequest,
   reply: FastifyReply,
   pdf: PdfRenderer,
   d: ExportDoc,
@@ -53,10 +55,7 @@ async function sendExport(
 ) {
   const name = `trainees-${stamp(d.generatedAt).slice(0, 10)}.${q.format}`;
   // The attachment headers go on only once there is a file: a 503 (renderer busy) carries none.
-  const attach = () =>
-    reply
-      .header('content-disposition', `attachment; filename="${name}"`)
-      .header('cache-control', 'no-store');
+  const attach = () => attachmentHeaders(req, reply, name).header('cache-control', 'no-store');
   if (q.format === 'pdf') {
     const job = { html: reportHtml(d), landscape: true, pageNumbers: true };
     const file = await pdf.render(job, bank);
@@ -112,6 +111,6 @@ export function registerReports(app: FastifyInstance, pdf: PdfRenderer): void {
     const d = await inTenant(req, (tx) => exportDoc(tx, session, q.data, now));
     if ('tooLarge' in d) return tooLarge(reply, d.tooLarge);
     const audited = () => auditExport(req, q.data, d.rows.length);
-    return sendExport(reply, pdf, d, q.data, audited, session.tenantId as string);
+    return sendExport(req, reply, pdf, d, q.data, audited, session.tenantId as string);
   });
 }

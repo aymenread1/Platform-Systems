@@ -11,6 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
 import * as a from './admin-helpers.ts';
 import * as h from './helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const dbs = h.openDbs();
 const URL = '/api/v1/platform/tenants';
@@ -171,4 +172,56 @@ test('FR-04: concurrency — 10 parallel creates of one slug → exactly one 201
                where t.slug = ${slug}`,
   );
   assert.equal(admins[0]?.n, 1, 'one bank, one first admin; the losers left nothing');
+});
+
+// FIX-04 / gate D-21: the same races at 200 requests at once (stress-helpers.ts rules).
+test('FR-04: stress — 200 parallel creates of one slug → exactly one 201, 199 × 409, one first admin', async () => {
+  const slug = 'stress-bank';
+  const results = await s.burst(s.STRESS, (i) =>
+    s.served(() =>
+      a.call(server, 'POST', URL, root, {
+        nameAr: 'بنك الضغط',
+        nameEn: 'Stress Bank',
+        slug,
+        adminEmail: `stress-${i}@bank.test`,
+        seatLimit: 10,
+      }),
+    ),
+  );
+  assert.deepEqual(s.tally(results), { 201: 1, 409: 199 });
+  for (const r of results.filter((x) => x.statusCode === 409)) {
+    assert.equal(r.json().type, SLUG_TAKEN);
+  }
+  const [n] = await h.unrestricted(
+    dbs,
+    ['users', 'tenants'],
+    (tx) => tx`select count(distinct t.id)::int as banks, count(u.id)::int as admins
+               from tenants t left join users u on u.tenant_id = t.id where t.slug = ${slug}`,
+  );
+  assert.deepEqual({ ...n }, { banks: 1, admins: 1 });
+});
+
+test('FR-04: stress — 200 parallel creates of different banks → 200 × 201, 200 banks and admins, ids unique', async () => {
+  const results = await s.burst(s.STRESS, (i) =>
+    s.served(() =>
+      a.call(server, 'POST', URL, root, {
+        nameAr: `بنك ${i}`,
+        nameEn: `Bank ${i}`,
+        slug: `stress-${i}`,
+        adminEmail: `first-${i}@stress.test`,
+        seatLimit: 5,
+      }),
+    ),
+  );
+  assert.deepEqual(s.tally(results), { 201: 200 });
+  assert.equal(new Set(results.map((r) => r.json().id)).size, 200);
+  const [n] = await h.unrestricted(
+    dbs,
+    ['users', 'tenants'],
+    (tx) => tx`select (select count(*)::int from tenants where slug like 'stress-%') as banks,
+                      (select count(*)::int from users where email like 'first-%@stress.test'
+                                                     and role = 'bank_admin') as admins`,
+  );
+  assert.deepEqual({ ...n }, { banks: 200, admins: 200 });
+  assert.equal((await a.auditRows(dbs, 'tenant.create')).length, 200);
 });

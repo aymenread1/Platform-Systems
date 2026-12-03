@@ -26,7 +26,11 @@ function LanguageToggle() {
         type="button"
         class="btn ghost lang-toggle"
         lang={other.locale}
-        onClick={() => setLocale(other.locale)}
+        onClick={(e) => {
+          // Focus stays on the switch, also where a click does not focus a button (Safari).
+          e.currentTarget.focus();
+          setLocale(other.locale);
+        }}
       >
         {other.name}
       </button>

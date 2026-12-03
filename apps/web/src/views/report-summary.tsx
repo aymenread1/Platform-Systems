@@ -17,6 +17,30 @@ import {
 } from '../lib/reports.ts';
 import { SelectField } from '../ui/form.tsx';
 
+/** One date of the period, described by the error when there is one, else by the hint. */
+function DateField(p: {
+  k: 'from' | 'to';
+  label: string;
+  value: string;
+  error: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div class="field">
+      <label for={`rf-${p.k}`}>{p.label}</label>
+      <input
+        id={`rf-${p.k}`}
+        class="input"
+        type="date"
+        value={p.value}
+        aria-invalid={p.error ? true : undefined}
+        aria-describedby={p.error ? 'rf-err' : 'rf-hint'}
+        onInput={(e) => p.onChange(e.currentTarget.value)}
+      />
+    </div>
+  );
+}
+
 /** Branch (when there is a choice) and an optional period of Riyadh days. */
 export function Filters(p: {
   filter: ReportFilter;
@@ -26,18 +50,7 @@ export function Filters(p: {
 }) {
   const set = (k: keyof ReportFilter) => (value: string) => p.onChange({ ...p.filter, [k]: value });
   const date = (k: 'from' | 'to', label: string) => (
-    <div class="field">
-      <label for={`rf-${k}`}>{label}</label>
-      <input
-        id={`rf-${k}`}
-        class="input"
-        type="date"
-        value={p.filter[k]}
-        aria-invalid={p.error ? true : undefined}
-        aria-describedby={p.error ? 'rf-err' : 'rf-hint'}
-        onChange={(e) => set(k)(e.currentTarget.value)}
-      />
-    </div>
+    <DateField k={k} label={label} value={p.filter[k]} error={p.error} onChange={set(k)} />
   );
   return (
     <fieldset class="card report-filters">

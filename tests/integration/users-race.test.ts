@@ -12,6 +12,7 @@ import type { FastifyInstance } from 'fastify';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
 import * as a from './admin-helpers.ts';
 import * as h from './helpers.ts';
+import * as s from './stress-helpers.ts';
 
 const dbs = h.openDbs();
 const URL = '/api/v1/admin/users';
@@ -168,4 +169,41 @@ test('FR-06: property — random operation sequences never exceed the seat limit
     ),
     { numRuns: 30 },
   );
+});
+
+// FIX-04 / gate D-21: the seat races at 200 requests at once (stress-helpers.ts rules).
+test('FR-06: stress — 200 parallel trainee creates at n−1 → exactly one 201, 199 × 409 SEATS_FULL', async () => {
+  const bank = await a.bank(dbs, 50, 49);
+  const results = await s.burst(s.STRESS, () =>
+    s.served(() =>
+      a.call(server, 'POST', URL, bank.adminToken, a.userBody({ branchId: bank.branch })),
+    ),
+  );
+  assert.deepEqual(s.tally(results), { 201: 1, 409: 199 });
+  for (const r of results.filter((x) => x.statusCode === 409))
+    assert.equal(r.json().type, SEATS_FULL);
+  assert.equal(await a.activeTrainees(dbs, bank.id), 50);
+  assert.equal((await a.auditRows(dbs, 'user.create')).length, 1);
+});
+
+test('FR-06: stress — 200 parallel creates with seats for all → 200 × 201, 200 distinct users', async () => {
+  const bank = await a.bank(dbs, 1000, 0);
+  const results = await s.burst(s.STRESS, () =>
+    s.served(() =>
+      a.call(server, 'POST', URL, bank.adminToken, a.userBody({ branchId: bank.branch })),
+    ),
+  );
+  assert.deepEqual(s.tally(results), { 201: 200 });
+  assert.equal(new Set(results.map((r) => r.json().id)).size, 200);
+  assert.equal(await a.activeTrainees(dbs, bank.id), 200);
+});
+
+test('FR-06: stress — 200 parallel enables at n−1 → exactly one 200, 199 × 409', async () => {
+  const bank = await a.bank(dbs, 10, 9);
+  const off = await s.burst(s.STRESS, () => addUser(bank, 'trainee', false));
+  const results = await s.burst(s.STRESS, (i) =>
+    s.served(() => a.call(server, 'POST', `${URL}/${off[i]}/enable`, bank.adminToken)),
+  );
+  assert.deepEqual(s.tally(results), { 200: 1, 409: 199 });
+  assert.equal(await a.activeTrainees(dbs, bank.id), 10);
 });
