@@ -51,6 +51,7 @@ const ISOLATION: Record<string, Files> = {
   'POST /api/v1/learn/final/:attemptId/submit': both('final-security'),
   'GET /api/v1/learn/certificate': both('cross-bank-api'),
   'GET /api/v1/learn/certificate.pdf': both('certificate-pdf'),
+  'GET /api/v1/learn/certificate/file': both('certificate-pdf'),
   'GET /api/v1/reports/summary': both('reports-summary'),
   'GET /api/v1/reports/trainees': both('reports-summary'),
   'GET /api/v1/reports/export': both('report-export'),

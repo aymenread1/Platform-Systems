@@ -60,10 +60,22 @@ function registerVerify(app: FastifyInstance): void {
  * a QR code of the verify URL. No certificate → 404; revoked → 409 CERTIFICATE_REVOKED (the
  * record stays readable, but no fresh copy of a revoked certificate is handed out); renderer busy
  * → 503 + Retry-After. The download is audited after the file is made (certificate id and serial).
+ * GET /api/v1/learn/certificate/file is the same file (FIX-10): Microsoft Edge takes over any
+ * fetched URL ending in «.pdf» and the page's fetch() receives an empty 204, so the page uses
+ * this path; the .pdf path stays for links and existing clients.
  */
+export const CERTIFICATE_PDF_PATHS = [
+  '/api/v1/learn/certificate.pdf',
+  '/api/v1/learn/certificate/file',
+];
+
 function registerCertificatePdf(app: FastifyInstance, deps: CertificateDeps): void {
+  for (const path of CERTIFICATE_PDF_PATHS) registerCertificatePdfAt(app, deps, path);
+}
+
+function registerCertificatePdfAt(app: FastifyInstance, deps: CertificateDeps, path: string): void {
   app.get(
-    '/api/v1/learn/certificate.pdf',
+    path,
     { preHandler: requireRole('trainee'), config: { rateLimit: 'certificatePdfTenant' } },
     async (req, reply) => {
       const session = currentSession(req);

@@ -86,7 +86,7 @@ export function CertificateCard() {
       <p class="note">{FINAL_UI.certNote}</p>
       {!c.revoked && (
         <DownloadButton
-          path="/learn/certificate.pdf"
+          path="/learn/certificate/file"
           label={FINAL_UI.download}
           fallbackName={`certificate-${c.serial}.pdf`}
         />

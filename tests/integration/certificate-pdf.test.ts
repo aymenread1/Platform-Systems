@@ -17,6 +17,8 @@ import * as pdf from './pdf-helpers.ts';
 import type * as p from './placement-helpers.ts';
 
 const URL_PDF = '/api/v1/learn/certificate.pdf';
+/** FIX-10: the same file at a path Edge does not take over (the page uses this one). */
+const URL_FILE = '/api/v1/learn/certificate/file';
 const NAME = 'عبدالرحمن بن محمد الفلاني';
 const dbs = h.openDbs();
 const clock: p.Clock = { now: Date.parse('2026-12-01T08:00:00.000Z') };
@@ -137,12 +139,29 @@ test('FR-19: no certificate → 404 (also when another bank has one); revoked �
   assert.ok(cert.serial);
 });
 
-test('FR-19: roles — manager, bank_admin, platform_admin → 403; no session → 401', async () => {
-  for (const k of ['manager', 'admin', 'platform'] as const) {
-    const res = await f.call(api, { id: ids[k], bank: h.USERS[k].bank }, 'GET', URL_PDF);
-    assert.equal(res.statusCode, 403, k);
+test('FR-19: roles — manager, bank_admin, platform_admin → 403; no session → 401 (both paths)', async () => {
+  for (const url of [URL_PDF, URL_FILE]) {
+    for (const k of ['manager', 'admin', 'platform'] as const) {
+      const res = await f.call(api, { id: ids[k], bank: h.USERS[k].bank }, 'GET', url);
+      assert.equal(res.statusCode, 403, `${k} ${url}`);
+    }
+    assert.equal((await f.call(api, null, 'GET', url)).statusCode, 401, url);
   }
-  assert.equal((await f.call(api, null, 'GET', URL_PDF)).statusCode, 401);
+});
+
+test('FR-19 (FIX-10): /learn/certificate/file — the same PDF; another bank’s trainee → 404; revoked → 409', async () => {
+  const other = await f.trainee(dbs, h.BANK_B, 7);
+  const { t } = await certified(api);
+  assert.equal((await f.call(api, other, 'GET', URL_FILE)).statusCode, 404, 'bank A’s certificate');
+  const res = await f.call(api, t, 'GET', URL_FILE);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers['content-type'], 'application/pdf');
+  assert.match(String(res.headers['content-disposition']), /^attachment; filename="certificate-/);
+  assert.equal(res.rawPayload.subarray(0, 5).toString(), '%PDF-');
+  const admin = { id: ids.admin, bank: h.BANK_A };
+  const [row] = await f.certRows(dbs);
+  await f.call(api, admin, 'POST', f.urlRevoke(String(row?.id)), { reason: 'خطأ' });
+  assert.equal((await f.call(api, t, 'GET', URL_FILE)).json().type, CERTIFICATE_REVOKED);
 });
 
 test('FR-19 / FR-22: a download is audited (certificate id and serial, no name)', async () => {

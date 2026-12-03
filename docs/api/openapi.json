@@ -5975,6 +5975,93 @@
         "x-roles": ["trainee"]
       }
     },
+    "/api/v1/learn/certificate/file": {
+      "get": {
+        "tags": ["learn"],
+        "operationId": "certificateFile",
+        "summary": "The own certificate as a PDF with a QR code (FR-19); the same file as /learn/certificate.pdf, at a path Microsoft Edge does not take over",
+        "description": "404 no certificate; 409 certificate-revoked; 503 pdf-busy + Retry-After; 429 export limits (one at a time per session, per-bank minute budget).",
+        "responses": {
+          "200": {
+            "description": "PDF attachment",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: wrong role, privacy notice not acknowledged (urn:beh:problem:privacy-ack-required) or Origin not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (unknown id, another bank's id, or not visible to the caller: always one body)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: a rule (see the problem type)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Overloaded or temporarily unavailable; see Retry-After",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-roles": ["trainee"]
+      }
+    },
     "/verify/{token}": {
       "get": {
         "tags": ["public"],
