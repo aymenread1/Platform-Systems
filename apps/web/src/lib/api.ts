@@ -65,12 +65,37 @@ async function readJson(res: Response): Promise<unknown> {
   return res.json();
 }
 
+/** A prefetched answer is used only this soon after it was asked for. */
+export const PREFETCH_TTL_MS = 10_000;
+const prefetched = new Map<string, { at: number; result: Promise<ApiResult> }>();
+
+/**
+ * Starts a GET now (NFR-11, FIX-28): the next request() for the same path takes this answer,
+ * once, within PREFETCH_TTL_MS, instead of asking again. Used when /session has answered and the
+ * first view's data can travel with its chunk rather than after it.
+ */
+export function prefetch(path: string): void {
+  prefetched.set(path, { at: Date.now(), result: send(path, {}, fetch) });
+}
+
+function takePrefetched(path: string): Promise<ApiResult> | undefined {
+  const hit = prefetched.get(path);
+  if (!hit) return undefined;
+  prefetched.delete(path);
+  return Date.now() - hit.at < PREFETCH_TTL_MS ? hit.result : undefined;
+}
+
 /** Calls the API under /api/v1. Never throws: network and parse failures become errors. */
-export async function request(
+export function request(
   path: string,
   opts: RequestOptions = {},
   fetchImpl: FetchLike = fetch,
 ): Promise<ApiResult> {
+  const early = (opts.method ?? 'GET') === 'GET' ? takePrefetched(path) : undefined;
+  return early ?? send(path, opts, fetchImpl);
+}
+
+async function send(path: string, opts: RequestOptions, fetchImpl: FetchLike): Promise<ApiResult> {
   const init: RequestInit = { method: opts.method ?? 'GET', credentials: 'same-origin' };
   if (opts.body !== undefined) {
     init.headers = { 'content-type': 'application/json' };

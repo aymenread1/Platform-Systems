@@ -16,6 +16,9 @@ const results: string[] = [];
 let failed = 0;
 for (const name of chosen) {
   const project = name ? [`--project=${name}`] : [];
+  // WebKit workers each take ~1 GB; more than 2 ran this 8 GB machine out of memory (FIX-28).
+  if (name === 'webkit' && !args.some((a) => a.startsWith('--workers')))
+    project.push('--workers=2');
   console.log(`\n=== playwright test ${[...project, ...args].join(' ')}`);
   const r = spawnSync(process.execPath, [cli, 'test', ...project, ...args], { stdio: 'inherit' });
   const ok = r.status === 0;

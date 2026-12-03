@@ -1,0 +1,19 @@
+
+> banking-english-hub@1.0.0 lint
+> biome check . && npm run typecheck --workspaces --if-present && tsc -p tests && node scripts/check-length.ts
+
+Checked 520 files in 247ms. No fixes applied.
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+check-length: 214 files, 0 over the limits
+exit 0

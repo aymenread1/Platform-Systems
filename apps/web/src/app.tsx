@@ -1,12 +1,14 @@
 import type { MeResponse } from '@beh/shared';
 import type { ComponentType } from 'preact';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { CORE } from './i18n/core.ts';
 import { setUnauthorizedHandler } from './lib/api.ts';
 import { errorText, fetchSession, signOut, TEXT } from './lib/auth.ts';
 import { getLocale, onLocaleChange } from './lib/i18n.ts';
+import { preloadSection } from './lib/sections.ts';
 import type { SessionControls } from './ui/top-bar.tsx';
 import { Privacy } from './views/privacy.tsx';
+import { PRELOAD } from './views/section-views.ts';
 import { SignIn } from './views/sign-in.tsx';
 
 type Phase =
@@ -66,6 +68,21 @@ function useSignOut(me: MeResponse | null, toSignIn: (notice: string) => void) {
   return me ? { role: me.role, onSignOut, signingOut, signOutError } : null;
 }
 
+/**
+ * FR-02: a 401 anywhere returns the app to sign-in with «expired». A request still in flight when
+ * the user signed out answers 401 after the sign-out: the sign-in page already shows «signed
+ * out», which must not turn into «expired».
+ */
+function useSessionEnded(phase: Phase['name'], toSignIn: (notice: string) => void) {
+  const current = useRef(phase);
+  current.current = phase;
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (current.current !== 'signin') toSignIn(TEXT.expired);
+    });
+  }, [toSignIn]);
+}
+
 /** FR-25: the whole tree re-renders when the language changes, so every text is re-read. */
 function useLocale() {
   const [locale, setLocale] = useState(getLocale());
@@ -90,15 +107,16 @@ export function App() {
       // Signed out: the first load just shows sign-in; later (after sign-in or the privacy ack)
       // it means the session ended in between.
       if (!me) return firstLoad ? setPhase({ name: 'signin', notice: '' }) : toSignIn(TEXT.expired);
-      setPhase(me.privacyAcked ? { name: 'shell', me } : { name: 'privacy', me });
+      if (!me.privacyAcked) return setPhase({ name: 'privacy', me });
+      // FIX-28: the landing view's chunk and data start now, beside the shell (NFR-11).
+      preloadSection(me.role, location.hash, PRELOAD);
+      setPhase({ name: 'shell', me });
     },
     [toSignIn],
   );
 
-  useEffect(() => {
-    setUnauthorizedHandler(() => toSignIn(TEXT.expired));
-    void load(true);
-  }, [load, toSignIn]);
+  useSessionEnded(phase.name, toSignIn);
+  useEffect(() => void load(true), [load]);
 
   const me = phase.name === 'privacy' || phase.name === 'shell' ? phase.me : null;
   const session = useSignOut(me, toSignIn);

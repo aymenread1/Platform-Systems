@@ -1,0 +1,70 @@
+
+> banking-english-hub@1.0.0 test:e2e
+> node --env-file-if-exists=.env tests/e2e/run-all.ts --project=msedge
+
+
+=== playwright test --project=msedge
+
+Running 55 tests using 8 workers
+
+  ok  3 [msedge] › tests\e2e\health.spec.ts:10:1 › NFR-07 (T-00): health API reports the database up (56ms)
+  ok  4 [msedge] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request (667ms)
+  ok  5 [msedge] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers (609ms)
+  ok  6 [msedge] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message (480ms)
+  ok  7 [msedge] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px (486ms)
+  ok  8 [msedge] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px (483ms)
+  ok  9 [msedge] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api (1.7s)
+  ok 15 [msedge] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours (1.2s)
+  ok 16 [msedge] › tests\e2e\health.spec.ts:102:1 › NFR-11: the initial script arrives pre-compressed (br, else gzip) and is cached immutably (66ms)
+  ok  1 [msedge] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px (6.9s)
+  ok 17 [msedge] › tests\e2e\health.spec.ts:122:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded (759ms)
+  ok 18 [msedge] › tests\e2e\health.spec.ts:144:1 › NFR-10: the page raises no CSP violation (no eval probe) while it boots and parses /session (1.1s)
+  ok 14 [msedge] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 (5.5s)
+  ok 13 [msedge] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee (8.3s)
+  ok 19 [msedge] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step (3.6s)
+  ok  2 [msedge] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused (14.7s)
+  ok 23 [msedge] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis (2.3s)
+  ok 12 [msedge] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate (12.0s)
+  ok 10 [msedge] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) (12.7s)
+  ok 20 [msedge] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back (6.5s)
+  ok 25 [msedge] › tests\e2e\final.spec.ts:101:1 › FR-20: the public verify page shows a valid certificate, nothing private (1.9s)
+  ok 22 [msedge] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear (7.0s)
+  ok 11 [msedge] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays (14.8s)
+  ok 30 [msedge] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent (1.1s)
+  ok 26 [msedge] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers (3.8s)
+  ok 32 [msedge] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser (1.1s)
+  ok 29 [msedge] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one (3.6s)
+  ok 28 [msedge] › tests\e2e\final.spec.ts:114:1 › FR-19/FR-20: the bank admin revokes it from «المستخدمون»; the page then says revoked (5.3s)
+  ok 27 [msedge] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px (5.6s)
+  ok 34 [msedge] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out (1.4s)
+  ok 38 [msedge] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs (1.2s)
+  ok 24 [msedge] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px (10.0s)
+  ok 35 [msedge] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state (2.6s)
+  ok 39 [msedge] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation (1.1s)
+  ok 33 [msedge] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px (6.0s)
+  ok 42 [msedge] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends (1.1s)
+  ok 40 [msedge] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown (1.7s)
+  ok 43 [msedge] › tests\e2e\sign-in.spec.ts:176:1 › FR-01: 429 on verify locks the sign-in button with the server wait (842ms)
+  ok 41 [msedge] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees (3.6s)
+  ok 36 [msedge] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px (8.0s)
+  ok 31 [msedge] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 (11.9s)
+  ok 37 [msedge] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px (9.3s)
+  ok 45 [msedge] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table (4.1s)
+  ok 47 [msedge] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so (1.3s)
+  ok 44 [msedge] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 (6.6s)
+  ok 46 [msedge] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis (2.1s)
+  ok 21 [msedge] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap (21.8s)
+  ok 48 [msedge] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis (1.1s)
+  ok 51 [msedge] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis (1.1s)
+  ok 50 [msedge] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost (1.5s)
+  ok 53 [msedge] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button (1.0s)
+  ok 54 [msedge] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis (1.8s)
+  ok 49 [msedge] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF (3.7s)
+  ok 52 [msedge] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable (7.6s)
+  ok 55 [msedge] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button (4.9s)
+
+  55 passed (53.2s)
+
+=== e2e summary
+--project=msedge: passed
+exit 0

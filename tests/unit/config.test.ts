@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSmtpUrl, parseHost, parseTrustProxy } from '../../apps/server/src/config.ts';
+import {
+  checkSmtpUrl,
+  listenScope,
+  parseHost,
+  parseTrustProxy,
+} from '../../apps/server/src/config.ts';
 
 const proxyCases: Array<[string, string | undefined, false | string[]]> = [
   ['unset', undefined, false],
@@ -73,3 +78,27 @@ for (const [label, input, expected] of hostCases) {
     else assert.equal(parseHost(input), expected);
   });
 }
+
+// FIX-28 (D2-18): the default stays 0.0.0.0 because the RUNBOOK §1 deployment is a container
+// service behind a load balancer on another host (127.0.0.1 inside a container is unreachable
+// from it). The bound scope is logged at startup so an all-interfaces bind is never silent.
+const scopeCases: Array<[string, string, 'all-interfaces' | 'loopback' | 'specific']> = [
+  ['IPv4 any', '0.0.0.0', 'all-interfaces'],
+  ['IPv6 any', '::', 'all-interfaces'],
+  ['IPv4 loopback', '127.0.0.1', 'loopback'],
+  ['IPv4 loopback range end', '127.255.255.254', 'loopback'],
+  ['IPv6 loopback', '::1', 'loopback'],
+  ['localhost', 'localhost', 'loopback'],
+  ['just outside loopback', '128.0.0.1', 'specific'],
+  ['private address', '10.1.2.3', 'specific'],
+  ['host name', 'app-1.internal', 'specific'],
+];
+for (const [label, host, scope] of scopeCases) {
+  test(`NFR-09: HOST ${label} (${host}) listens on scope ${scope}`, () => {
+    assert.equal(listenScope(host), scope);
+  });
+}
+
+test('NFR-09: HOST unset → 0.0.0.0, logged as all interfaces', () => {
+  assert.equal(listenScope(parseHost(undefined)), 'all-interfaces');
+});

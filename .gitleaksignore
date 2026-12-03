@@ -1,0 +1,20 @@
+# Reviewed gitleaks findings (FIX-28, D2-20). Every entry is a test fixture, not a secret.
+# Each finding is listed twice: commit-qualified (git history scan) and path-only (tree scan).
+# A new finding is never added here without review; real secrets live only in .env (git-ignored).
+
+# Fake opaque token used to prove the error log redacts tokens (never a real credential).
+ab5c29732c55f8311f55439d73ccc37f702461ba:tests/unit/error-log.test.ts:generic-api-key:12
+tests/unit/error-log.test.ts:generic-api-key:12
+# Made-up certificate verify token used to prove /verify/<token> is redacted in request logs.
+e414c29e7f34225bc727dca05bcd99f462d26b98:tests/unit/cert-keys.test.ts:generic-api-key:114
+tests/unit/cert-keys.test.ts:generic-api-key:114
+# Fixed UUID used as an idempotency key in the quiz-grading schema test.
+dd3d9ee39f054bd34169f8cc8c155a2a665ed0f4:tests/unit/units-grade.test.ts:generic-api-key:132
+tests/unit/units-grade.test.ts:generic-api-key:132
+# Fixed UUID used as an idempotency key in the web units client test.
+dd3d9ee39f054bd34169f8cc8c155a2a665ed0f4:tests/unit/web-units.test.ts:generic-api-key:23
+tests/unit/web-units.test.ts:generic-api-key:23
+# Fixed UUID used as an idempotency key in the web placement client test (line 24 in the
+# commit that added it, line 23 in the tree today).
+1f261dd8b87973b99baa0bd0f08dd4889953d4cb:tests/unit/web-placement.test.ts:generic-api-key:24
+tests/unit/web-placement.test.ts:generic-api-key:23

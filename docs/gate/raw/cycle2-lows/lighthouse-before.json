@@ -1,0 +1,166 @@
+{
+  "signin": [
+    {
+      "lcp": 1607.132,
+      "fcp": 1426.132,
+      "tbt": 6,
+      "cls": 0.03118558487291035,
+      "perf": 0.99,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"lede\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 1659.6351,
+      "fcp": 1209.6351,
+      "tbt": 2,
+      "cls": 0.03118558487291035,
+      "perf": 1,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"lede\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 1665.071,
+      "fcp": 1215.071,
+      "tbt": 7,
+      "cls": 0.03118558487291035,
+      "perf": 1,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"lede\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    }
+  ],
+  "trainee-home": [
+    {
+      "lcp": 2444.7893999999997,
+      "fcp": 1370.3947000000003,
+      "tbt": 6,
+      "cls": 0.001666177535699298,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"en home-pod-en\" lang=\"en\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2425.6856000000002,
+      "fcp": 1366.3428,
+      "tbt": 4,
+      "cls": 0.0016395604568240753,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"en home-pod-en\" lang=\"en\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2466.8727999999996,
+      "fcp": 1213.1864,
+      "tbt": 3,
+      "cls": 0.001666177535699298,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"en home-pod-en\" lang=\"en\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    }
+  ],
+  "manager-reports": [
+    {
+      "lcp": 2451.9344499999997,
+      "fcp": 1361.9563000000003,
+      "tbt": 0,
+      "cls": 0.0001438120475992458,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p id=\"rf-hint\" class=\"hint\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2440.4905,
+      "fcp": 1362.3269999999998,
+      "tbt": 10,
+      "cls": 0.0001438120475992458,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p id=\"rf-hint\" class=\"hint\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2456.70915,
+      "fcp": 1216.8061,
+      "tbt": 0,
+      "cls": 0.0001260147708689043,
+      "perf": 0.97,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p id=\"rf-hint\" class=\"hint\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    }
+  ],
+  "platform-audit": [
+    {
+      "lcp": 2323.7077499999996,
+      "fcp": 1216.833,
+      "tbt": 5,
+      "cls": 0.0001005826989299073,
+      "perf": 0.98,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"msg info\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2317.79775,
+      "fcp": 1366.313,
+      "tbt": 3,
+      "cls": 0.0001005826989299073,
+      "perf": 0.98,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"msg info\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    },
+    {
+      "lcp": 2337.5092,
+      "fcp": 1372.8624,
+      "tbt": 8,
+      "cls": 0.0001005826989299073,
+      "perf": 0.98,
+      "a11y": 1,
+      "bp": 1,
+      "lcpElement": "<p class=\"msg info\">",
+      "issues": 1,
+      "consoleErrors": 1,
+      "chain": "see json"
+    }
+  ]
+}

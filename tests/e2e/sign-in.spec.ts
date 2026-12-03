@@ -150,6 +150,8 @@ test('FR-01: 429 on request shows the wait from Retry-After and locks the button
   // Fake timers, paused: the countdown only moves when the test advances it.
   await page.clock.install({ time: new Date('2026-12-01T08:00:00Z') });
   await page.goto('/');
+  // Pause only once the sign-in form is up: a render still queued on a timer would never run.
+  await expect(emailField(page)).toBeVisible();
   await page.clock.pauseAt(new Date('2026-12-01T08:00:10Z'));
   await emailField(page).fill('someone@bank-a.sa');
   await page.getByRole('button', { name: 'إرسال رمز الدخول' }).click();

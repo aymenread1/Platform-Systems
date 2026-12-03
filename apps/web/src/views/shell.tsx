@@ -4,6 +4,7 @@ import { CORE } from '../i18n/core.ts';
 import { fetchMe } from '../lib/auth.ts';
 import { hrefFor, ROLE_TABS, resolveTab } from '../lib/router.ts';
 import { type SessionControls, TopBar } from '../ui/top-bar.tsx';
+import { openSection, VIEWS } from './section-views.ts';
 
 const TITLE = 'Banking English Hub';
 
@@ -32,41 +33,21 @@ function Soon() {
   );
 }
 
-/** Built sections, each its own chunk, fetched the first time its tab opens. */
-const VIEWS: Readonly<Record<string, () => Promise<ComponentType>>> = {
-  home: () => import('./home.tsx').then((m) => m.Home),
-  placement: () => import('./placement.tsx').then((m) => m.Placement),
-  units: () => import('./units.tsx').then((m) => m.Units),
-  vocab: () => import('./vocab.tsx').then((m) => m.Vocab),
-  phrases: () => import('./phrases.tsx').then((m) => m.Phrases),
-  sim: () => import('./simulator.tsx').then((m) => m.Simulator),
-  final: () => import('./final.tsx').then((m) => m.Final),
-  tenants: () => import('./tenants.tsx').then((m) => m.Tenants),
-  content: () => import('./content.tsx').then((m) => m.Content),
-  branches: () => import('./branches.tsx').then((m) => m.Branches),
-  users: () => import('./users.tsx').then((m) => m.Users),
-  import: () => import('./imports.tsx').then((m) => m.Imports),
-  branch: () => import('./reports.tsx').then((m) => m.BranchBoard),
-  reports: () => import('./reports.tsx').then((m) => m.Reports),
-  audit: () => import('./audit.tsx').then((m) => m.Audit),
-};
 const loaded = new Map<string, ComponentType>();
 
 function useSection(key: string): ComponentType | 'loading' | 'failed' | null {
   const [, setTick] = useState(0);
   const [failed, setFailed] = useState('');
-  const loader = VIEWS[key];
+  const known = key in VIEWS;
   useEffect(() => {
-    if (!loader || loaded.has(key)) return;
-    loader().then(
-      (view) => {
-        loaded.set(key, view);
-        setTick((n) => n + 1);
-      },
-      () => setFailed(key),
-    );
-  }, [key, loader]);
-  if (!loader) return null;
+    if (loaded.has(key)) return;
+    void openSection(key)?.then((view) => {
+      if (!view) return setFailed(key);
+      loaded.set(key, view);
+      setTick((n) => n + 1);
+    });
+  }, [key]);
+  if (!known) return null;
   if (failed === key) return 'failed';
   return loaded.get(key) ?? 'loading';
 }

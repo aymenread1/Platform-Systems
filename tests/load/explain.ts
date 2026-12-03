@@ -4,23 +4,33 @@
 //   node --env-file=.env tests/load/explain.ts <out.txt>
 // report_rows* are plpgsql, so EXPLAIN shows them as one Function Scan; their bodies (from
 // pg_proc) are explained too, with the parameters bound and the function's own settings.
+// FIX-28: plus the platform-admin audit list at 2,500,000 audit rows (explain-audit.ts).
 import { writeFileSync } from 'node:fs';
 import { withTenant } from '../../apps/server/src/db/tenant.ts';
 import * as a from '../integration/admin-helpers.ts';
 import * as h from '../integration/helpers.ts';
 import { restoreBranchStats, seedPerf } from '../integration/reports-perf-seed.ts';
+import { explainAudit, seedAudit } from './explain-audit.ts';
 
 const out = process.argv[2] ?? 'explain.txt';
 const dbs = h.openDbs();
 const lines: string[] = [];
 type Tx = Parameters<Parameters<typeof withTenant>[2]>[0];
 
-async function explain(title: string, bank: string, run: (tx: Tx) => Promise<unknown>) {
-  const plan = (await withTenant(dbs.db, bank, run)) as Array<Record<string, string>>;
+function record(title: string, plan: Array<Record<string, string>>) {
   const text = plan.map((r) => r['QUERY PLAN']).join('\n');
   const exec = /Execution Time: ([\d.]+) ms/.exec(text)?.[1];
   lines.push(`## ${title}\nExecution Time: ${exec} ms\n${text}\n`);
   console.log(title, exec, 'ms');
+}
+
+async function explain(title: string, bank: string, run: (tx: Tx) => Promise<unknown>) {
+  record(title, (await withTenant(dbs.db, bank, run)) as Array<Record<string, string>>);
+}
+
+/** As the owner, the way the SECURITY DEFINER audit_list() runs its query. */
+async function explainOwner(title: string, run: (tx: Tx) => Promise<unknown>) {
+  record(title, (await dbs.owner.begin(run)) as Array<Record<string, string>>);
 }
 
 /** The body of a `return query` plpgsql function, its parameters as $1..$3. */
@@ -48,6 +58,9 @@ const one = all.slice(0, 1);
 const E = 'explain (analyze, buffers, format text) ';
 const bankBody = await body('report_rows_bank');
 const scopedBody = await body('report_rows_scoped');
+const t1 = performance.now();
+const audit = await seedAudit(dbs, bank.id);
+console.log('audit seed', Math.round(performance.now() - t1), 'ms');
 
 // Two passes: the first warms the cache; the file keeps the second.
 for (const pass of ['warm-up', 'measured']) {
@@ -107,6 +120,7 @@ for (const pass of ['warm-up', 'measured']) {
   await explain('session lookup: auth_session_touch (every authenticated request)', bank.id, (tx) =>
     tx.unsafe(`${E}select * from auth_session_touch($1, now())`, [h.sha256(token)]),
   );
+  await explainAudit(explainOwner, bank.id, audit);
 }
 writeFileSync(out, lines.join('\n'));
 await restoreBranchStats(dbs);

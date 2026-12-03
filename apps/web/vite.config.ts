@@ -1,8 +1,12 @@
 import preact from '@preact/preset-vite';
 import { defineConfig, type HtmlTagDescriptor, loadEnv, type Plugin } from 'vite';
 
-/** NFR-11: the face painted first (Arabic body text) starts loading with the HTML. */
-const FONT = /^assets\/ibm-plex-sans-arabic-arabic-400-normal-[\w-]+\.woff2$/;
+/**
+ * NFR-11: the faces painted first start loading with the HTML: Arabic body text, and Montserrat
+ * 400, which draws the Latin glyphs of every page (spaces and digits in Arabic text too, FIX-28).
+ */
+const FONT =
+  /^assets\/(?:ibm-plex-sans-arabic-arabic-400-normal|montserrat-latin-400-normal)-[\w-]+\.woff2$/;
 /** The shell chunk every signed-in page needs next, fetched while /session is answered. */
 const SHELL = /^assets\/shell-[\w-]+\.js$/;
 

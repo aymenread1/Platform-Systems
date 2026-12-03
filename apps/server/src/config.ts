@@ -98,8 +98,9 @@ const HOST_NAME =
   /^(?=.*[a-z])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i;
 
 /**
- * HOST: the address the server listens on. Unset → 0.0.0.0 (every interface, as before; the
- * platform publishes the port), e.g. 127.0.0.1 when only a proxy on the same host may reach it.
+ * HOST: the address the server listens on. Unset → 0.0.0.0 (every interface): the RUNBOOK §1
+ * deployment is a container behind a load balancer on another host, which cannot reach a
+ * container's loopback. Set 127.0.0.1 when the proxy runs on the same host (RUNBOOK §3).
  * An IP literal or a host name; anything else (a URL, a port, a list) is refused at startup.
  */
 export function parseHost(value: string | undefined): string {
@@ -107,4 +108,11 @@ export function parseHost(value: string | undefined): string {
   if (!v) return '0.0.0.0';
   if (isIP(v) || HOST_NAME.test(v)) return v;
   throw new Error('HOST must be an IP address or a host name');
+}
+
+/** The scope a listen address opens, logged at startup so an all-interfaces bind is explicit. */
+export function listenScope(host: string): 'all-interfaces' | 'loopback' | 'specific' {
+  if (host === '0.0.0.0' || host === '::') return 'all-interfaces';
+  if (host === '::1' || host === 'localhost' || /^127\./.test(host)) return 'loopback';
+  return 'specific';
 }

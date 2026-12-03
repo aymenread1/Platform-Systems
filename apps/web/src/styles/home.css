@@ -41,7 +41,9 @@
 }
 .home-pod-en {
   font-size: 19px;
-  font-weight: 600;
+  /* 700, the Montserrat face the shell already loads: a 600 face only for this line was the last
+     request before the home's largest paint (FIX-28, LCP). */
+  font-weight: 700;
   text-align: left;
   margin: 6px 0;
   overflow-wrap: anywhere;

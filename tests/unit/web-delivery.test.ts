@@ -39,7 +39,11 @@ test('NFR-10: index.html and every web stylesheet reference no external origin',
 test('NFR-10/NFR-11: self-hosted faces — Arabic + Latin only, swap, local woff2 that exist', async () => {
   const css = await readFile(path.join(WEB, 'src/styles/fonts.css'), 'utf8');
   const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
-  assert.equal(faces.length, 7);
+  // FIX-28 (D2-14): Plex Arabic 400/700 + Montserrat 400/600/700. The Plex Latin faces are gone:
+  // Latin glyphs inside Arabic text (spaces, digits) use Montserrat, the brand's Latin face, which
+  // the pages load anyway — 39 KB less before the LCP on every page.
+  assert.equal(faces.length, 5);
+  assert.doesNotMatch(css, /ibm-plex-sans-arabic-latin/);
   for (const face of faces) {
     assert.match(face, /font-display: swap;/);
     assert.match(face, /unicode-range:\s+U\+/);
@@ -50,6 +54,8 @@ test('NFR-10/NFR-11: self-hosted faces — Arabic + Latin only, swap, local woff
   }
   const main = await readFile(path.join(WEB, 'src/main.tsx'), 'utf8');
   assert.match(main, /import '\.\/styles\/fonts\.css';/);
+  const tokens = await readFile(path.join(WEB, 'src/styles/tokens.css'), 'utf8');
+  assert.match(tokens, /--ar: "IBM Plex Sans Arabic", "Montserrat",/);
 });
 
 const hashedCases: Array<[string, boolean]> = [

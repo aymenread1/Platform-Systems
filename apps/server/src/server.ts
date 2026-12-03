@@ -3,6 +3,7 @@ import nodemailer from 'nodemailer';
 import { buildApp } from './app.ts';
 import {
   checkSmtpUrl,
+  listenScope,
   parseCertKeys,
   parseHost,
   parseOrigins,
@@ -31,7 +32,7 @@ const certKeys = parseCertKeys(
   hmacKey,
 );
 const trustProxy = parseTrustProxy(process.env.TRUST_PROXY, production);
-// HOST: the listen address, 0.0.0.0 when unset (config.ts parseHost; RUNBOOK §3).
+// HOST: the listen address, 0.0.0.0 when unset (config.ts parseHost; RUNBOOK §1, §3).
 const host = parseHost(process.env.HOST);
 const mailer = createMailer(
   nodemailer.createTransport(checkSmtpUrl(required('SMTP_URL'), production)),
@@ -90,4 +91,6 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   });
 }
 
-await app.listen({ port: Number(process.env.PORT ?? 3000), host });
+const port = Number(process.env.PORT ?? 3000);
+await app.listen({ port, host });
+app.log.info({ host, port, scope: listenScope(host) }, 'listen address');

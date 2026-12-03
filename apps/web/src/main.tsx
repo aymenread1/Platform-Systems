@@ -1,3 +1,5 @@
+// Must stay the first import: turns zod's eval probe off before any schema exists (FIX-28).
+import './lib/no-eval.ts';
 import { render } from 'preact';
 import './styles/fonts.css';
 import './styles/tokens.css';

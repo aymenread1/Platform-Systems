@@ -20,7 +20,7 @@
   --warn-bg: #fff3dc;
   --bad: #b3261e;
   --bad-bg: #fde8e6;
-  --ar: "IBM Plex Sans Arabic", Tajawal, "Segoe UI", sans-serif;
+  --ar: "IBM Plex Sans Arabic", "Montserrat", Tajawal, "Segoe UI", sans-serif;
   --en: "Montserrat", "Segoe UI", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {

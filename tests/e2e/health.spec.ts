@@ -82,6 +82,9 @@ test('NFR-10: the built page references and loads nothing from another origin; f
   expect(html).toMatch(
     /<link rel="preload" href="\/assets\/ibm-plex-sans-arabic-arabic-400-normal-/,
   );
+  // FIX-28: Montserrat 400 draws the Latin glyphs of every page (spaces and digits in Arabic text
+  // too), so it starts with the HTML instead of after the first layout.
+  expect(html).toMatch(/<link rel="preload" href="\/assets\/montserrat-latin-400-normal-/);
   const origins = new Set<string>();
   page.on('request', (r) => {
     origins.add(new URL(r.url()).origin);
@@ -133,4 +136,26 @@ test('NFR-11: /session is preloaded with the page and fetched once; the shell ch
   // WebKit does not hand a `preload as=fetch` response to the page's fetch (it asks again): two
   // requests there, still one sign-in page and no error. Every other engine uses the preload.
   expect(calls).toBe(browserName === 'webkit' ? 2 : 1);
+});
+
+// FIX-28 (D2-15): Chrome's Issues panel showed one "Content security policy" entry on every page:
+// zod's JIT probe (`new Function('')`) on the first parse, caught by zod but still reported as an
+// eval violation of `script-src 'self'`. The page must raise no CSP violation at all.
+test('NFR-10: the page raises no CSP violation (no eval probe) while it boots and parses /session', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.defineProperty(window, '__cspViolations', { value: seen });
+    document.addEventListener('securitypolicyviolation', (e) =>
+      seen.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
+    );
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: signInHeading })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const violations = await page.evaluate(
+    () => (window as unknown as { __cspViolations: string[] }).__cspViolations,
+  );
+  expect(violations).toEqual([]);
 });
