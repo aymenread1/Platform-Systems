@@ -1,0 +1,987 @@
+[
+  {
+    "key": "final-a2-01",
+    "body": {
+      "text": "Which sentence is a polite way to greet a customer?",
+      "options": [
+        "What do you want?",
+        "Hurry up, please.",
+        "Good morning. How can I help you?",
+        "Next one."
+      ],
+      "correct": 2,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-02",
+    "body": {
+      "text": "A customer wants to put money into their account. They want to make a ___.",
+      "options": ["deposit", "withdrawal", "complaint", "loan"],
+      "correct": 0,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-03",
+    "body": {
+      "text": "A customer wants to take cash out of their account. This is a ___.",
+      "options": ["deposit", "statement", "receipt", "withdrawal"],
+      "correct": 3,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-04",
+    "body": {
+      "text": "\"Please ___ here. I need your signature.\"",
+      "options": ["save", "sign", "sell", "sit"],
+      "correct": 1,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-05",
+    "body": {
+      "text": "Which document do you need to open a new account?",
+      "options": [
+        "A restaurant menu",
+        "A valid ID card or passport",
+        "A bus ticket",
+        "A school timetable"
+      ],
+      "correct": 1,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-06",
+    "body": {
+      "text": "What does ATM stand for?",
+      "options": [
+        "Automatic Transfer Money",
+        "Advanced Tax Method",
+        "Account Total Meter",
+        "Automated Teller Machine"
+      ],
+      "correct": 3,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-07",
+    "body": {
+      "text": "A customer lost his card. What should you say?",
+      "options": [
+        "I will block your card now.",
+        "Please come back next year.",
+        "Cards are not important.",
+        "You should buy a new phone."
+      ],
+      "correct": 0,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-08",
+    "body": {
+      "text": "What is a PIN?",
+      "options": [
+        "A type of loan",
+        "A bank branch",
+        "A secret number for your card",
+        "A foreign currency"
+      ],
+      "correct": 2,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-09",
+    "body": {
+      "text": "Your account balance is the ___ of money in your account.",
+      "options": ["colour", "speed", "name", "amount"],
+      "correct": 3,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-10",
+    "body": {
+      "text": "How do you say 2,500 SAR?",
+      "options": [
+        "twenty-five riyals",
+        "two thousand five hundred riyals",
+        "two hundred fifty riyals",
+        "two million five riyals"
+      ],
+      "correct": 1,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-11",
+    "body": {
+      "text": "\"The branch is closed on Friday.\" Which sentence has the same meaning?",
+      "options": [
+        "The branch is open all day Friday.",
+        "The branch opens early on Friday.",
+        "The branch is not open on Friday.",
+        "The branch is new on Friday."
+      ],
+      "correct": 2,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-12",
+    "body": {
+      "text": "A customer says, \"I want to send money to my brother in Jeddah.\" What does he want?",
+      "options": ["To make a transfer", "To open a safe box", "To change his PIN", "To get a loan"],
+      "correct": 0,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-13",
+    "body": {
+      "text": "Which question asks for the customer's phone number?",
+      "options": [
+        "What is your mobile number?",
+        "Where is your mobile number?",
+        "Who is your mobile number?",
+        "When is your mobile number?"
+      ],
+      "correct": 0,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-14",
+    "body": {
+      "text": "\"Please wait. The manager is ___ a meeting.\"",
+      "options": ["on", "at", "in", "by"],
+      "correct": 2,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-15",
+    "body": {
+      "text": "A fee is money you ___ to the bank for a service.",
+      "options": ["win", "pay", "find", "forget"],
+      "correct": 1,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-16",
+    "body": {
+      "text": "In online banking, \"log in\" means to ___.",
+      "options": [
+        "close your account",
+        "print your statement",
+        "cancel your card",
+        "enter your username and password"
+      ],
+      "correct": 3,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-17",
+    "body": {
+      "text": "The customer is angry. Which sentence is polite?",
+      "options": [
+        "That is not my problem.",
+        "Calm down!",
+        "I am sorry for the problem. Let me help you.",
+        "You are wrong."
+      ],
+      "correct": 2,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-a2-18",
+    "body": {
+      "text": "An appointment is a ___ time to meet someone.",
+      "options": ["lost", "planned", "cheap", "heavy"],
+      "correct": 1,
+      "weight": 1,
+      "level": "A2"
+    }
+  },
+  {
+    "key": "final-b1-01",
+    "body": {
+      "text": "Your transfer will arrive ___ two working days.",
+      "options": ["since", "among", "between", "within"],
+      "correct": 3,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-02",
+    "body": {
+      "text": "A customer asks what an IBAN is. What is the best answer?",
+      "options": [
+        "It is a type of credit card.",
+        "It is the international number that identifies a bank account.",
+        "It is the bank's opening hours.",
+        "It is a fee for foreign transfers."
+      ],
+      "correct": 1,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-03",
+    "body": {
+      "text": "\"If you ___ your PIN, you can reset it at any ATM.\"",
+      "options": ["forget", "forgot", "forgetting", "will forget"],
+      "correct": 0,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-04",
+    "body": {
+      "text": "What is the difference between a debit card and a credit card?",
+      "options": [
+        "A debit card uses money lent by the bank; a credit card uses your own money.",
+        "A debit card works only abroad; a credit card works only locally.",
+        "A debit card uses your own money; a credit card uses money lent by the bank.",
+        "There is no difference between them."
+      ],
+      "correct": 2,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-05",
+    "body": {
+      "text": "The exchange rate today is 3.75 riyals to the dollar. This means:",
+      "options": [
+        "one riyal costs 3.75 US dollars.",
+        "the fee is 3.75 percent.",
+        "one US dollar costs 3.75 riyals.",
+        "the loan lasts 3.75 years."
+      ],
+      "correct": 2,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-06",
+    "body": {
+      "text": "A customer wants to complain. What is the best first response?",
+      "options": [
+        "I'm sorry to hear that. Could you tell me what happened?",
+        "That's impossible.",
+        "You should have read the terms.",
+        "Please complain somewhere else."
+      ],
+      "correct": 0,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-07",
+    "body": {
+      "text": "A text message asks you to click a link and enter your password. This is probably ___.",
+      "options": ["banking", "phishing", "saving", "budgeting"],
+      "correct": 1,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-08",
+    "body": {
+      "text": "Which is the best way to ask for a customer's ID politely?",
+      "options": [
+        "Give me your ID.",
+        "Show ID now.",
+        "Where is your ID? Hurry up.",
+        "May I see your ID, please?"
+      ],
+      "correct": 3,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-09",
+    "body": {
+      "text": "\"Monthly installment\" means:",
+      "options": [
+        "a fixed amount you pay every month to repay a loan",
+        "a yearly fee for your card",
+        "the profit you earn on your savings",
+        "a bank holiday"
+      ],
+      "correct": 0,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-10",
+    "body": {
+      "text": "\"Your account is overdrawn.\" What does this mean?",
+      "options": [
+        "You have a lot of savings.",
+        "Your account is closed forever.",
+        "You have spent more than the balance.",
+        "Your card is new."
+      ],
+      "correct": 2,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-11",
+    "body": {
+      "text": "Which sentence confirms that you understood the customer?",
+      "options": [
+        "Whatever.",
+        "I don't care.",
+        "Just sign here.",
+        "So, if I understand correctly, you would like to close your savings account."
+      ],
+      "correct": 3,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-12",
+    "body": {
+      "text": "For a transfer to another country you need the beneficiary's name, IBAN and the ___.",
+      "options": ["card PIN", "SWIFT/BIC code", "branch parking number", "email password"],
+      "correct": 1,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-13",
+    "body": {
+      "text": "A \"statement\" in banking is:",
+      "options": [
+        "a spoken complaint",
+        "a record of the transactions on an account",
+        "a type of loan",
+        "a bank guarantee"
+      ],
+      "correct": 1,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-14",
+    "body": {
+      "text": "Murabaha is an Islamic financing method in which the bank:",
+      "options": [
+        "lends cash and charges a hidden penalty",
+        "insures your car for a year",
+        "exchanges foreign currency",
+        "buys an asset and sells it to you at a disclosed profit"
+      ],
+      "correct": 3,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-15",
+    "body": {
+      "text": "\"Please call us ___ you notice any unknown transaction.\"",
+      "options": ["unless", "although", "if", "during"],
+      "correct": 2,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-16",
+    "body": {
+      "text": "How do you politely say you cannot do something?",
+      "options": [
+        "I'm afraid I can't do that, but I can offer you another option.",
+        "No way.",
+        "That's your problem.",
+        "Impossible. Next."
+      ],
+      "correct": 0,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-17",
+    "body": {
+      "text": "\"Would Tuesday at 10 a.m. ___ you?\"",
+      "options": ["wear", "match", "carry", "suit"],
+      "correct": 3,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b1-18",
+    "body": {
+      "text": "Which is a good safety tip for customers?",
+      "options": [
+        "Give your OTP to anyone who calls from the bank.",
+        "Use your birthday as your PIN.",
+        "Never share your OTP or password with anyone.",
+        "Write your PIN on the back of the card."
+      ],
+      "correct": 2,
+      "weight": 2,
+      "level": "B1"
+    }
+  },
+  {
+    "key": "final-b2-01",
+    "body": {
+      "text": "A \"flat fee\" is a fee that:",
+      "options": [
+        "is a fixed amount whatever the size of the transaction",
+        "grows with the size of the transaction",
+        "is paid only once a year by cheque",
+        "is hidden in the contract"
+      ],
+      "correct": 0,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-02",
+    "body": {
+      "text": "\"Had the customer reported the card earlier, the bank ___ the fraudulent transactions.\"",
+      "options": ["can prevent", "would prevent", "could have prevented", "prevented"],
+      "correct": 2,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-03",
+    "body": {
+      "text": "On a financing offer, \"APR\" stands for:",
+      "options": [
+        "average payment record",
+        "annual percentage rate",
+        "approved personal request",
+        "account profit ratio"
+      ],
+      "correct": 1,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-04",
+    "body": {
+      "text": "A customer disputes a card transaction and asks the bank to reverse it. This is called a ___.",
+      "options": ["standing order", "rollover", "top-up", "chargeback"],
+      "correct": 3,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-05",
+    "body": {
+      "text": "A \"standing order\" is:",
+      "options": [
+        "a one-off payment made at the counter",
+        "a request to close an account",
+        "an order for a new cheque book",
+        "a fixed instruction to pay the same amount at regular intervals"
+      ],
+      "correct": 3,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-06",
+    "body": {
+      "text": "A customer asks, \"Why is the fee higher this month?\" What is the best response?",
+      "options": [
+        "It's in the terms, so please read them.",
+        "Let me check the breakdown, and I'll explain each charge to you.",
+        "Fees are always like that.",
+        "I didn't set the fee, so I can't say."
+      ],
+      "correct": 1,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-07",
+    "body": {
+      "text": "The bank \"freezes\" an account when it:",
+      "options": [
+        "pays a higher profit rate",
+        "closes the account and pays out the balance",
+        "temporarily blocks transactions, for example due to suspected fraud",
+        "upgrades it to a premium account"
+      ],
+      "correct": 2,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-08",
+    "body": {
+      "text": "Which sentence shows empathy?",
+      "options": [
+        "I completely understand how frustrating this must be for you.",
+        "It's not our fault.",
+        "Everyone has this problem.",
+        "You should have been more careful."
+      ],
+      "correct": 0,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-09",
+    "body": {
+      "text": "\"Collateral\" is:",
+      "options": [
+        "a monthly bank fee",
+        "an asset pledged as security for a loan",
+        "the rate of profit on a deposit",
+        "a type of insurance policy"
+      ],
+      "correct": 1,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-10",
+    "body": {
+      "text": "In a diminishing musharaka, the customer:",
+      "options": [
+        "pays only a late-payment penalty",
+        "never owns any part of the asset",
+        "acts as the bank's guarantor",
+        "gradually buys the bank's share in the asset"
+      ],
+      "correct": 3,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-11",
+    "body": {
+      "text": "Which is the strongest warning sign of phishing?",
+      "options": [
+        "An email saying your account will close in two hours unless you click a link",
+        "A monthly statement downloaded from the official app",
+        "A transaction alert you recognise, sent from the bank's usual number",
+        "A reminder of the appointment you booked yesterday"
+      ],
+      "correct": 0,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-12",
+    "body": {
+      "text": "Which phrase best asks a customer to wait while you check the system?",
+      "options": [
+        "Wait.",
+        "The system is slow, not me.",
+        "Would you mind holding for a moment while I look into this?",
+        "Come back later, I'm busy."
+      ],
+      "correct": 2,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-13",
+    "body": {
+      "text": "In a transfer, the \"remitter\" is the person who:",
+      "options": [
+        "receives the money",
+        "approves the bank's budget",
+        "sends the money",
+        "audits the account"
+      ],
+      "correct": 2,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-14",
+    "body": {
+      "text": "The \"value date\" of a transaction is:",
+      "options": [
+        "the date on which the funds become available or start earning",
+        "the date the customer opened the account",
+        "the date of the bank's anniversary",
+        "the date the card expires"
+      ],
+      "correct": 0,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-15",
+    "body": {
+      "text": "\"I'll need to ___ this to my supervisor, as it is beyond my authority.\"",
+      "options": ["elevate", "exaggerate", "evacuate", "escalate"],
+      "correct": 3,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-16",
+    "body": {
+      "text": "Which is the most appropriate closing for a formal email to a customer?",
+      "options": ["Cheers, mate,", "Kind regards,", "Later,", "Catch you soon,"],
+      "correct": 1,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-17",
+    "body": {
+      "text": "\"Two-factor authentication\" means:",
+      "options": [
+        "using two different proofs of identity, such as a password and a one-time code",
+        "opening two accounts at once",
+        "needing two employees to approve a transfer",
+        "logging in twice a day"
+      ],
+      "correct": 0,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-b2-18",
+    "body": {
+      "text": "\"Your application is pending.\" This means:",
+      "options": [
+        "it has been approved",
+        "it has been rejected",
+        "it has been cancelled by the customer",
+        "it has been received but no decision has been made yet"
+      ],
+      "correct": 3,
+      "weight": 3,
+      "level": "B2"
+    }
+  },
+  {
+    "key": "final-c1-01",
+    "body": {
+      "text": "\"We reserve the right to amend these terms upon prior notice.\" This means the bank:",
+      "options": [
+        "must never change the terms",
+        "may change the terms after informing you",
+        "will refund you if terms change",
+        "cannot give you any notice"
+      ],
+      "correct": 1,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-02",
+    "body": {
+      "text": "Which reply is the most diplomatic way to decline a request that breaches policy?",
+      "options": [
+        "No, rules are rules.",
+        "That's against policy, so no.",
+        "I can't, ask someone else.",
+        "I'd love to help, but regrettably that falls outside what I'm authorised to do. May I suggest an alternative?"
+      ],
+      "correct": 3,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-03",
+    "body": {
+      "text": "\"After the error, the customer was left holding the bag.\" This means he:",
+      "options": [
+        "was handed a bag of cash",
+        "was asked to carry luggage",
+        "was left to bear the loss or blame that others should share",
+        "was praised for his patience"
+      ],
+      "correct": 2,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-04",
+    "body": {
+      "text": "\"Customer due diligence\" refers to:",
+      "options": [
+        "the checks made to verify a customer's identity and risk profile",
+        "paying invoices on time",
+        "an award for hard-working staff",
+        "the monthly cost of an account"
+      ],
+      "correct": 0,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-05",
+    "body": {
+      "text": "Which term describes passing illegally obtained money through accounts to hide its origin?",
+      "options": ["money laundering", "arbitrage", "amortisation", "liquidation"],
+      "correct": 0,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-06",
+    "body": {
+      "text": "A \"politically exposed person\" (PEP) requires enhanced due diligence because:",
+      "options": [
+        "they are employees of the bank",
+        "they have very low incomes",
+        "their position carries a higher risk of bribery or corruption",
+        "they live outside the Kingdom"
+      ],
+      "correct": 2,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-07",
+    "body": {
+      "text": "\"This product is not capital-protected.\" This means:",
+      "options": [
+        "your principal is guaranteed",
+        "your profit is guaranteed",
+        "the bank pays all your fees",
+        "you may lose part or all of your initial investment"
+      ],
+      "correct": 3,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-08",
+    "body": {
+      "text": "Compound interest is calculated on:",
+      "options": [
+        "the principal only",
+        "the principal plus the interest already accumulated",
+        "the fees only",
+        "the exchange rate"
+      ],
+      "correct": 1,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-09",
+    "body": {
+      "text": "A customer says, \"I'm at my wits' end with this issue.\" He is:",
+      "options": [
+        "very pleased with the service",
+        "in a great hurry to leave",
+        "extremely frustrated and out of ideas",
+        "an expert on the subject"
+      ],
+      "correct": 2,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-10",
+    "body": {
+      "text": "Which sentence uses \"notwithstanding\" correctly?",
+      "options": [
+        "Notwithstanding the fee waiver, the customer remains liable for the outstanding balance.",
+        "The fee was notwithstanding because of the waiver.",
+        "Notwithstanding to the waiver, the customer pays.",
+        "The customer notwithstanding the account yesterday."
+      ],
+      "correct": 0,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-11",
+    "body": {
+      "text": "Under Sharia principles, riba is prohibited. Riba is best described as:",
+      "options": [
+        "rent paid for a leased asset",
+        "interest, or an unjustified excess charged on a loan",
+        "a service fee agreed in advance",
+        "a charitable gift"
+      ],
+      "correct": 1,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-12",
+    "body": {
+      "text": "\"We are unable to proceed owing to insufficient documentation.\" This is closest in meaning to:",
+      "options": [
+        "We processed your request with extra papers.",
+        "You sent too many papers.",
+        "Your request has been completed.",
+        "We can't continue because some required papers are missing."
+      ],
+      "correct": 3,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-13",
+    "body": {
+      "text": "Which phrase best accepts responsibility in a complaint reply without admitting legal liability?",
+      "options": [
+        "It was entirely our fault and we will pay whatever you demand.",
+        "The problem is clearly your own responsibility.",
+        "No one at the bank is responsible for this.",
+        "We sincerely apologise for the inconvenience caused and are looking into the matter."
+      ],
+      "correct": 3,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-14",
+    "body": {
+      "text": "In a cross-border payment, a \"correspondent bank\" is:",
+      "options": [
+        "the customer's relative who works at a bank",
+        "an intermediary bank that helps to carry out the payment",
+        "a bank's press office",
+        "the regulator that supervises the payment"
+      ],
+      "correct": 1,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-15",
+    "body": {
+      "text": "On a SWIFT payment, the charge option \"OUR\" means that:",
+      "options": [
+        "the sender pays all the charges",
+        "the beneficiary pays all the charges",
+        "the charges are shared equally",
+        "no charges apply"
+      ],
+      "correct": 0,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-16",
+    "body": {
+      "text": "A \"force majeure\" clause releases the parties from their obligations when:",
+      "options": [
+        "one party simply changes its mind",
+        "the price of the service increases",
+        "an extraordinary event beyond their control prevents performance",
+        "the customer is late with a payment"
+      ],
+      "correct": 2,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-17",
+    "body": {
+      "text": "A customer asks about an \"indicative\" exchange rate. You explain that it is:",
+      "options": [
+        "locked in and guaranteed",
+        "a guide that may change before the deal is executed",
+        "the lowest rate ever offered",
+        "a fee added to the transaction"
+      ],
+      "correct": 1,
+      "weight": 4,
+      "level": "C1"
+    }
+  },
+  {
+    "key": "final-c1-18",
+    "body": {
+      "text": "Which statement about unsolicited calls requesting credentials is accurate and appropriately firm?",
+      "options": [
+        "Genuine bank staff will never ask for your PIN or OTP; if in doubt, hang up and call the number on your card.",
+        "Share your OTP only if the caller knows your name.",
+        "Banks sometimes ask for your PIN to verify you.",
+        "You may share your OTP if the caller ID shows the bank's name."
+      ],
+      "correct": 0,
+      "weight": 4,
+      "level": "C1"
+    }
+  }
+]

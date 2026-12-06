@@ -1,0 +1,53 @@
+﻿java.exe : No check for updates for over 3 month - add-ons may well be out of date
+At line:1 char:470
++ ... s=Get-Date; & java -Xmx1g -jar zap-2.17.1.jar -cmd -dir "$t\zaphome"  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No check for up... be out of date:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Job spider set context = beh
+Job spider set url = http://127.0.0.1:3201/
+Job spider set maxDuration = 3
+Job requestor set url = http://127.0.0.1:3201/verify/abc
+Job requestor set method = GET
+Job requestor set url = http://127.0.0.1:3201/verify/
+Job requestor set method = GET
+Job requestor set url = http://127.0.0.1:3201/sign-in
+Job requestor set method = GET
+Job requestor set url = http://127.0.0.1:3201/robots.txt
+Job requestor set method = GET
+Job requestor set url = http://127.0.0.1:3201/sitemap.xml
+Job requestor set method = GET
+Job passiveScan-wait set maxDuration = 5
+Job report set template = traditional-json
+Job report set reportDir = C:/Users/DELL/AppData/Local/beh-tools/report-c2
+Job report set reportFile = zap-baseline
+Job report set template = traditional-html
+Job report set reportDir = C:/Users/DELL/AppData/Local/beh-tools/report-c2
+Job report set reportFile = zap-baseline
+Job report set template = traditional-md
+Job report set reportDir = C:/Users/DELL/AppData/Local/beh-tools/report-c2
+Job report set reportFile = zap-baseline
+Job spider started
+Job spider requesting URL http://127.0.0.1:3201/
+Job spider found 16 URLs
+Job spider finished, time taken: 00:00:00
+Job requestor started
+Job requestor requesting URL http://127.0.0.1:3201/verify/abc
+Job requestor requesting URL http://127.0.0.1:3201/verify/
+Job requestor requesting URL http://127.0.0.1:3201/sign-in
+Job requestor requesting URL http://127.0.0.1:3201/robots.txt
+Job requestor requesting URL http://127.0.0.1:3201/sitemap.xml
+Job requestor finished, time taken: 00:00:00
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:03
+Job report started
+Job report generated report C:\Users\DELL\AppData\Local\beh-tools\report-c2\zap-baseline.json
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report C:\Users\DELL\AppData\Local\beh-tools\report-c2\zap-baseline.html
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report C:\Users\DELL\AppData\Local\beh-tools\report-c2\zap-baseline.md
+Job report finished, time taken: 00:00:00
+Automation plan succeeded!

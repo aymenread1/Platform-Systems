@@ -1,0 +1,22 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!legacy",
+      "!**/dist",
+      "!**/coverage",
+      "!**/node_modules",
+      "!**/test-results",
+      "!**/playwright-report",
+      "!tests/load/.data",
+      "!docs/gate/raw/zap-baseline.html",
+      "!docs/gate/raw/cycle2/zap-baseline.html"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": {
+    "enabled": true,
+    "rules": { "preset": "recommended", "suspicious": { "noExplicitAny": "error" } }
+  }
+}

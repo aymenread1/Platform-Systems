@@ -1,0 +1,7 @@
+2026-12-03T14:24:16.940Z
+--- npm run ops:backup -- --out <file>: exit 0, wall ms 1439
+{"file":"<scratchpad>/drill2/gate.behbak","bytes":305794,"ms":717,"database":"beh_dev","rows":483}
+--- npm run ops:restore -- --file <file> --wipe (into beh_test): exit 0, wall ms 1636
+{"target":"beh_test","ms":{"verify":15,"restore":839,"check":75,"total":928},"pending":[],"result":"ok"}
+--- negative: ops:restore again without --wipe: exit 1, wall ms 776
+restore failed: OpsError: target beh_test is not empty: pass --wipe (scratch databases only)

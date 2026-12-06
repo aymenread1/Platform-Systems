@@ -1,0 +1,208 @@
+# 2026-12-03T18:43:50+03:00 K6=k6 LOAD_SCRIPT=tests/load/k6-gate.js LOAD_SCENARIOS=break LOAD_OUT_DIR=docs/gate/raw/cycle2 npm run test:load
+> test:load
+> node --env-file-if-exists=.env tests/load/run.ts
+> build
+> npm run build -w @beh/web
+> build
+> vite build && node ../../scripts/precompress.ts dist
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 220 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.92 kB │ gzip:  0.51 kB
+dist/assets/montserrat-latin-600-normal-UVxSCcoG.woff2              18.68 kB
+dist/assets/montserrat-latin-400-normal-BLhwKU8k.woff2              18.78 kB
+dist/assets/montserrat-latin-700-normal-BdjcYUrC.woff2              18.82 kB
+dist/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2    19.16 kB
+dist/assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2    19.50 kB
+dist/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2   42.84 kB
+dist/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2   44.28 kB
+dist/assets/phrases-B7tmbaE4.css                                     0.24 kB │ gzip:  0.20 kB
+dist/assets/home-DBBmIPDK.css                                        0.59 kB │ gzip:  0.33 kB
+dist/assets/final-DBxgizUA.css                                       0.84 kB │ gzip:  0.42 kB
+dist/assets/imports-DiJ8bezb.css                                     0.92 kB │ gzip:  0.45 kB
+dist/assets/audit-DX9PNqEz.css                                       0.97 kB │ gzip:  0.45 kB
+dist/assets/content-FwNPsvhC.css                                     1.02 kB │ gzip:  0.49 kB
+dist/assets/placement-DUrSksO0.css                                   1.08 kB │ gzip:  0.50 kB
+dist/assets/reports-Cm25dBwt.css                                     1.75 kB │ gzip:  0.72 kB
+dist/assets/admin-nF9Dl6ZK.css                                       2.19 kB │ gzip:  0.80 kB
+dist/assets/units-Bc3HP8bm.css                                       2.27 kB │ gzip:  0.84 kB
+dist/assets/vocab-DevdqOGr.css                                       2.89 kB │ gzip:  1.02 kB
+dist/assets/index-_mgFBAJ2.css                                       8.89 kB │ gzip:  2.52 kB
+dist/assets/speech-C-m7fgA2.js                                       0.25 kB │ gzip:  0.17 kB
+dist/assets/ring-BrLAzJlH.js                                         0.54 kB │ gzip:  0.35 kB
+dist/assets/use-admin-D7WMno6p.js                                    0.70 kB │ gzip:  0.42 kB
+dist/assets/admin-vU1TuFdm.js                                        2.00 kB │ gzip:  0.93 kB
+dist/assets/units-B2CfmjU9.js                                        2.65 kB │ gzip:  1.32 kB
+dist/assets/placement-C2YQVHsu.js                                    3.30 kB │ gzip:  1.61 kB
+dist/assets/final-DywgSGi8.js                                        4.27 kB │ gzip:  1.93 kB
+dist/assets/shell-XIhhyrA5.js                                        4.33 kB │ gzip:  1.65 kB
+dist/assets/home-DZHTDUY6.js                                         4.36 kB │ gzip:  1.89 kB
+dist/assets/audit-HAEjTkE8.js                                        4.46 kB │ gzip:  2.01 kB
+dist/assets/phrases-BOMnz9v5.js                                      4.55 kB │ gzip:  2.11 kB
+dist/assets/tenants-DeE3hhMp.js                                      4.81 kB │ gzip:  2.01 kB
+dist/assets/vocab-CxomKmqB.js                                        4.87 kB │ gzip:  2.24 kB
+dist/assets/download-button-DdqlcFD3.js                              5.62 kB │ gzip:  2.78 kB
+dist/assets/branches-B6qkqIyq.js                                     5.64 kB │ gzip:  2.25 kB
+dist/assets/admin-D6jDTJek.js                                        6.44 kB │ gzip:  2.84 kB
+dist/assets/placement-CzF0-Mc9.js                                    6.99 kB │ gzip:  2.75 kB
+dist/assets/units-NMxUfvgu.js                                        7.98 kB │ gzip:  3.00 kB
+dist/assets/final-COZWDiYB.js                                        9.58 kB │ gzip:  3.65 kB
+dist/assets/reports-Ba5Ixksz.js                                     11.19 kB │ gzip:  4.20 kB
+dist/assets/simulator-DUmCGV3X.js                                   11.88 kB │ gzip:  4.51 kB
+dist/assets/imports-DDfVQRfc.js                                     12.85 kB │ gzip:  5.28 kB
+dist/assets/users-CK0QKTOF.js                                       15.34 kB │ gzip:  5.91 kB
+dist/assets/content-DBH0APwp.js                                     24.12 kB │ gzip:  8.60 kB
+dist/assets/index-D-URqkAa.js                                      144.74 kB │ gzip: 46.14 kB
+[32m✓ built in 246ms[39m
+seeded { users: 2000, attempts: 74100 }
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: tests/load/k6-gate.js
+        output: -
+     scenarios: (100.00%) 2 scenarios, 1000 max VUs, 14m16s max duration (incl. graceful stop):
+              * ramp: Up to 1000 looping VUs for 10m41s over 17 stages (gracefulRampDown: 5s, exec: ramp, gracefulStop: 30s)
+              * probe: 1 iterations for each of 1 VUs (maxDuration: 3m0s, exec: probe, startTime: 10m46s, gracefulStop: 30s)
+Init    [  32% ] 0322/1000 VUs initialized
+Init    [  65% ] 0653/1000 VUs initialized
+Init    [  96% ] 0961/1000 VUs initialized
+  █ THRESHOLDS 
+    errors{stage:s1}
+    ✗ 'rate<0.01' rate=22.17%
+    errors{stage:s2}
+    ✗ 'rate<0.01' rate=18.73%
+    errors{stage:s3}
+    ✗ 'rate<0.01' rate=6.99%
+    errors{stage:s4}
+    ✓ 'rate<0.01' rate=0.25%
+    errors{stage:s5}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s6}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s7}
+    ✓ 'rate<0.01' rate=0.00%
+    errors{stage:s8}
+    ✓ 'rate<0.01' rate=0.00%
+    http_req_duration{kind:api,stage:s1}
+    ✓ 'p(95)<300' p(95)=42.82ms
+    http_req_duration{kind:api,stage:s2}
+    ✓ 'p(95)<300' p(95)=88.41ms
+    http_req_duration{kind:api,stage:s3}
+    ✓ 'p(95)<300' p(95)=175.14ms
+    http_req_duration{kind:api,stage:s4}
+    ✓ 'p(95)<300' p(95)=275.61ms
+    http_req_duration{kind:api,stage:s5}
+    ✗ 'p(95)<300' p(95)=388.13ms
+    http_req_duration{kind:api,stage:s6}
+    ✗ 'p(95)<300' p(95)=546.16ms
+    http_req_duration{kind:api,stage:s7}
+    ✗ 'p(95)<300' p(95)=725.38ms
+    http_req_duration{kind:api,stage:s8}
+    ✗ 'p(95)<300' p(95)=943.97ms
+    http_reqs{name:quiz,status:0}
+    ✓ 'count>=0' count=0
+    http_reqs{name:quiz,status:201}
+    ✓ 'count>=0' count=98564
+    http_reqs{name:quiz,status:503}
+    ✓ 'count>=0' count=0
+    http_reqs{name:quiz}
+    ✓ 'count>=0' count=127221
+    http_reqs{stage:s1}
+    ✓ 'count>=0' count=123622
+    http_reqs{stage:s2}
+    ✓ 'count>=0' count=117934
+    http_reqs{stage:s3}
+    ✓ 'count>=0' count=107208
+    http_reqs{stage:s4}
+    ✓ 'count>=0' count=100182
+    http_reqs{stage:s5}
+    ✓ 'count>=0' count=99090
+    http_reqs{stage:s6}
+    ✓ 'count>=0' count=97916
+    http_reqs{stage:s7}
+    ✓ 'count>=0' count=97258
+    http_reqs{stage:s8}
+    ✓ 'count>=0' count=97890
+    http_reqs{status:0}
+    ✓ 'count>=0' count=0
+    http_reqs{status:200}
+    ✓ 'count>=0' count=685279
+    http_reqs{status:201}
+    ✓ 'count>=0' count=98564
+    http_reqs{status:409}
+    ✓ 'count>=0' count=0
+    http_reqs{status:429}
+    ✓ 'count>=0' count=57267
+    http_reqs{status:500}
+    ✓ 'count>=0' count=0
+    http_reqs{status:503}
+    ✓ 'count>=0' count=0
+    recovery_seconds
+    ✓ 'max<60' max=5.088
+  █ TOTAL RESULTS 
+    checks_total.......: 127221 195.392642/s
+    checks_succeeded...: 77.47% 98564 out of 127221
+    checks_failed......: 22.52% 28657 out of 127221
+    ✗ quiz 201 or 503
+      ↳  77% — ✓ 98564 / ✗ 28657
+    CUSTOM
+    errors.........................: 6.80%  57267 out of 841110
+      { stage:s1 }.................: 22.17% 27417 out of 123622
+      { stage:s2 }.................: 18.73% 22093 out of 117934
+      { stage:s3 }.................: 6.99%  7500 out of 107208
+      { stage:s4 }.................: 0.25%  257 out of 100182
+      { stage:s5 }.................: 0.00%  0 out of 99090
+      { stage:s6 }.................: 0.00%  0 out of 97916
+      { stage:s7 }.................: 0.00%  0 out of 97258
+      { stage:s8 }.................: 0.00%  0 out of 97890
+    recovery_seconds...............: min=5.088    med=5.088    avg=5.088    p(90)=5.088    p(95)=5.088    p(99)=5.088    max=5.088   
+    HTTP
+    http_req_duration..............: min=505.1µs  med=245.77ms avg=324.71ms p(90)=731.61ms p(95)=840.69ms p(99)=905.62ms max=1.07s   
+      { expected_response:true }...: min=505.1µs  med=267.91ms avg=346.27ms p(90)=737.74ms p(95)=843.47ms p(99)=910.73ms max=1.07s   
+      { kind:api,stage:s1 }........: min=505.1µs  med=33.41ms  avg=30.25ms  p(90)=40.55ms  p(95)=42.82ms  p(99)=48.08ms  max=97.83ms 
+      { kind:api,stage:s2 }........: min=10.02ms  med=72.96ms  avg=65.68ms  p(90)=83.43ms  p(95)=88.41ms  p(99)=97.96ms  max=142.53ms
+      { kind:api,stage:s3 }........: min=28.82ms  med=152.69ms avg=145.11ms p(90)=168.5ms  p(95)=175.14ms p(99)=187.74ms max=299.14ms
+      { kind:api,stage:s4 }........: min=70.89ms  med=239.46ms avg=235.32ms p(90)=263.13ms p(95)=275.61ms p(99)=293.77ms max=374.07ms
+      { kind:api,stage:s5 }........: min=208.05ms med=320.67ms avg=319.29ms p(90)=373.8ms  p(95)=388.13ms p(99)=418.4ms  max=503.72ms
+      { kind:api,stage:s6 }........: min=286.74ms med=490.53ms avg=485.39ms p(90)=534.9ms  p(95)=546.16ms p(99)=590.58ms max=656.75ms
+      { kind:api,stage:s7 }........: min=479.78ms med=663.53ms avg=655.2ms  p(90)=710.11ms p(95)=725.38ms p(99)=785.96ms max=846.63ms
+      { kind:api,stage:s8 }........: min=47.48ms  med=833.32ms avg=813.25ms p(90)=899.2ms  p(95)=943.97ms p(99)=1s       max=1.07s   
+    http_req_failed................: 6.80%  57267 out of 841110
+    http_reqs......................: 841110 1291.820571/s
+      { name:quiz,status:0 }.......: 0      0/s
+      { name:quiz,status:201 }.....: 98564  151.379728/s
+      { name:quiz,status:503 }.....: 0      0/s
+      { name:quiz }................: 127221 195.392642/s
+      { stage:s1 }.................: 123622 189.86511/s
+      { stage:s2 }.................: 117934 181.129183/s
+      { stage:s3 }.................: 107208 164.655633/s
+      { stage:s4 }.................: 100182 153.864736/s
+      { stage:s5 }.................: 99090  152.187586/s
+      { stage:s6 }.................: 97916  150.384496/s
+      { stage:s7 }.................: 97258  149.373905/s
+      { stage:s8 }.................: 97890  150.344563/s
+      { status:0 }.................: 0      0/s
+      { status:200 }...............: 685279 1052.4872/s
+      { status:201 }...............: 98564  151.379728/s
+      { status:409 }...............: 0      0/s
+      { status:429 }...............: 57267  87.953643/s
+      { status:500 }...............: 0      0/s
+      { status:503 }...............: 0      0/s
+    EXECUTION
+    iteration_duration.............: min=22.33ms  med=1.14s    avg=1.64s    p(90)=4.14s    p(95)=4.97s    p(99)=5.28s    max=5.65s   
+    iterations.....................: 166109 255.118859/s
+    vus............................: 1      min=0               max=1000
+    vus_max........................: 1000   min=322             max=1000
+    NETWORK
+    data_received..................: 2.6 GB 4.0 MB/s
+    data_sent......................: 242 MB 372 kB/s
+time="2026-12-03T18:55:09+03:00" level=error msg="thresholds on metrics 'errors{stage:s1}, errors{stage:s2}, errors{stage:s3}, http_req_duration{kind:api,stage:s5}, http_req_duration{kind:api,stage:s6}, http_req_duration{kind:api,stage:s7}, http_req_duration{kind:api,stage:s8}' have been crossed"
+k6 break: exit 99 → docs/gate/raw/cycle2/k6-break.json
+exit 1 at 2026-12-03T18:55:10+03:00
+# (k6 per-second progress lines removed; last one:)
+running (10m51.1s), 0000/1000 VUs, 166109 complete and 0 interrupted iterations

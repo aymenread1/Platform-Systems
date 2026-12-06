@@ -1,0 +1,49 @@
+{
+  "name": "banking-english-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/server",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @beh/web",
+    "test": "node --env-file-if-exists=.env --import ./tests/setup/fail-on-unhandled.ts --test --test-concurrency=1 \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:cov": "node --env-file-if-exists=.env --import ./tests/setup/fail-on-unhandled.ts --test --test-concurrency=1 --experimental-test-coverage --test-coverage-branches=80 --test-coverage-lines=80 --test-coverage-include=\"apps/server/src/**\" --test-coverage-include=\"packages/shared/src/**\" --test-coverage-include=\"apps/web/src/lib/**\" --test-coverage-exclude=\"apps/server/src/server.ts\" --test-coverage-exclude=\"apps/server/src/db/migrate-cli.ts\" --test-coverage-exclude=\"apps/server/src/db/seed-cli.ts\" \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:e2e": "node --env-file-if-exists=.env tests/e2e/run-all.ts",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "test:load": "node --env-file-if-exists=.env tests/load/run.ts",
+    "check:openapi": "node scripts/check-openapi.ts",
+    "lint": "biome check . && npm run typecheck --workspaces --if-present && tsc -p tests && node scripts/check-length.ts",
+    "db:migrate": "node --env-file-if-exists=.env apps/server/src/db/migrate-cli.ts",
+    "db:seed": "node --env-file-if-exists=.env apps/server/src/db/seed-cli.ts",
+    "ops:backup": "node --env-file-if-exists=.env scripts/backup.ts",
+    "ops:restore": "node --env-file-if-exists=.env scripts/restore.ts",
+    "ops:retention": "node --env-file-if-exists=.env scripts/retention.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.9",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
+    "@playwright/test": "^1.65.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  }
+}

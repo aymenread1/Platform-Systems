@@ -1,0 +1,762 @@
+# 2026-12-03T17:15:44+03:00 npm run test:e2e @ 437bf8a
+
+> test:e2e
+> node --env-file-if-exists=.env tests/e2e/run-all.ts
+
+
+=== playwright test --project=chromium
+
+Running 55 tests using 8 workers
+
+  ok  4 [chromium] › tests\e2e\health.spec.ts:10:1 › NFR-07 (T-00): health API reports the database up (73ms)
+  ok  3 [chromium] › tests\e2e\certificate.spec.ts:13:1 › FR-19: the certificate page matches its reference (Arabic shaping, fonts, layout) (671ms)
+  ok  5 [chromium] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request (444ms)
+  ok  6 [chromium] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers (440ms)
+  ok  7 [chromium] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message (340ms)
+  ok  8 [chromium] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px (362ms)
+  ok  9 [chromium] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px (397ms)
+  ok 10 [chromium] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api (417ms)
+  ok 15 [chromium] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours (510ms)
+  ok 16 [chromium] › tests\e2e\health.spec.ts:99:1 › NFR-11: the initial script arrives pre-compressed (br, else gzip) and is cached immutably (65ms)
+  ok 17 [chromium] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded (518ms)
+  ok  1 [chromium] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px (5.2s)
+  ok 18 [chromium] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 (2.8s)
+  ok 14 [chromium] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee (6.1s)
+  ok 19 [chromium] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step (2.9s)
+  ok 13 [chromium] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate (8.3s)
+  ok  2 [chromium] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused (11.6s)
+  ok 23 [chromium] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis (1.5s)
+  ok 20 [chromium] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back (4.3s)
+  ok 11 [chromium] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) (8.7s)
+  ok 24 [chromium] › tests\e2e\final.spec.ts:101:1 › FR-20: the public verify page shows a valid certificate, nothing private (1.3s)
+  ok 21 [chromium] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear (4.9s)
+  ok 12 [chromium] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays (10.5s)
+  ok 27 [chromium] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers (2.7s)
+  ok 30 [chromium] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent (704ms)
+  ok 32 [chromium] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser (834ms)
+  ok 26 [chromium] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px (4.3s)
+  ok 29 [chromium] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one (2.9s)
+  ok 28 [chromium] › tests\e2e\final.spec.ts:114:1 › FR-19/FR-20: the bank admin revokes it from «المستخدمون»; the page then says revoked (4.1s)
+  ok 34 [chromium] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out (1.1s)
+  ok 38 [chromium] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs (712ms)
+  ok 36 [chromium] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state (1.8s)
+  ok 39 [chromium] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation (836ms)
+  ok 25 [chromium] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px (7.3s)
+  ok 41 [chromium] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends (612ms)
+  ok 31 [chromium] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px (4.4s)
+  ok 43 [chromium] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait (596ms)
+  ok 42 [chromium] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown (1.2s)
+  ok 40 [chromium] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees (2.5s)
+  ok 35 [chromium] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px (6.0s)
+  ok 45 [chromium] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table (3.1s)
+  ok 46 [chromium] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis (1.7s)
+  ok 37 [chromium] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px (7.1s)
+  ok 44 [chromium] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 (5.1s)
+  ok 48 [chromium] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis (809ms)
+  ok 33 [chromium] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 (9.6s)
+  ok 49 [chromium] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis (666ms)
+  ok 50 [chromium] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button (820ms)
+  ok 51 [chromium] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so (1.1s)
+  ok 47 [chromium] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF (3.2s)
+  ok 52 [chromium] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost (983ms)
+  ok 53 [chromium] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis (1.6s)
+  ok 22 [chromium] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap (19.3s)
+  ok 54 [chromium] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable (7.9s)
+  ok 55 [chromium] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button (5.0s)
+
+  55 passed (49.7s)
+
+=== playwright test --project=firefox
+
+Running 54 tests using 8 workers
+
+  x   1 [firefox] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px (3ms)
+  x   2 [firefox] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused (3ms)
+  ok  3 [firefox] › tests\e2e\health.spec.ts:10:1 › NFR-07 (T-00): health API reports the database up (51ms)
+  x   4 [firefox] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request (2ms)
+  x   5 [firefox] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers (3ms)
+  x   6 [firefox] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message (4ms)
+  x   9 [firefox] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 (4ms)
+  x  10 [firefox] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee (3ms)
+  x  11 [firefox] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate (4ms)
+  -  12 [firefox] › tests\e2e\final.spec.ts:101:1 › FR-20: the public verify page shows a valid certificate, nothing private
+  -  13 [firefox] › tests\e2e\final.spec.ts:114:1 › FR-19/FR-20: the bank admin revokes it from «المستخدمون»; the page then says revoked
+  x   7 [firefox] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) (2ms)
+  x   8 [firefox] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays (2ms)
+  x  14 [firefox] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back (4ms)
+  x  15 [firefox] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear (3ms)
+  x  16 [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px (3ms)
+  x  17 [firefox] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one (3ms)
+  x  18 [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px (3ms)
+  x  19 [firefox] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api (3ms)
+  x  20 [firefox] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state (3ms)
+  x  22 [firefox] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step (3ms)
+  x  21 [firefox] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 (3ms)
+  x  23 [firefox] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap (4ms)
+  x  24 [firefox] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers (1ms)
+  x  25 [firefox] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px (3ms)
+  x  26 [firefox] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px (4ms)
+  x  27 [firefox] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours (3ms)
+  x  28 [firefox] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees (3ms)
+  x  29 [firefox] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent (2ms)
+  ok 30 [firefox] › tests\e2e\health.spec.ts:99:1 › NFR-11: the initial script arrives pre-compressed (br, else gzip) and is cached immutably (89ms)
+  x  31 [firefox] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded (1ms)
+  x  32 [firefox] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table (2ms)
+  x  33 [firefox] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser (3ms)
+  x  35 [firefox] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out (3ms)
+  x  34 [firefox] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF (3ms)
+  x  36 [firefox] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis (3ms)
+  x  37 [firefox] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so (4ms)
+  x  38 [firefox] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable (4ms)
+  x  39 [firefox] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown (4ms)
+  x  40 [firefox] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px (1ms)
+  x  41 [firefox] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs (2ms)
+  x  42 [firefox] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation (2ms)
+  x  43 [firefox] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px (1ms)
+  x  44 [firefox] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends (2ms)
+  x  46 [firefox] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait (2ms)
+  x  47 [firefox] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost (3ms)
+  x  45 [firefox] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px (2ms)
+  x  49 [firefox] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 (3ms)
+  x  48 [firefox] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button (4ms)
+  x  50 [firefox] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis (1ms)
+  x  51 [firefox] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis (2ms)
+  x  52 [firefox] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis (2ms)
+  x  53 [firefox] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis (1ms)
+  x  54 [firefox] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button (1ms)
+
+
+  1) [firefox] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-d0vMgQ -juggler-pipe -silent
+
+
+    Error Context: test-results\a11y-NFR-12-NFR-13-sign-in-2de74-axe-clean-at-360-and-1280px-firefox\error-context.md
+
+  2) [firefox] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-3SLuvy -juggler-pipe -silent
+
+
+    Error Context: test-results\admin-FR-04-05-06-create-a-dbf31--trainee-seat-limit-refused-firefox\error-context.md
+
+  3) [firefox] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-5C9UF5 -juggler-pipe -silent
+
+
+    Error Context: test-results\audit-FR-22-the-audit-tab--af03a-d-keyset-paging-Arabic-RTL--firefox\error-context.md
+
+  4) [firefox] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-oOGbNk -juggler-pipe -silent
+
+
+    Error Context: test-results\audit-FR-22-the-audit-tab--3cdaf-or-as-an-alert-and-recovers-firefox\error-context.md
+
+  5) [firefox] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-7z3Zqc -juggler-pipe -silent
+
+
+    Error Context: test-results\audit-FR-22-FR-25-the-audi-81aac-axe-clean-at-360-and-1280px-firefox\error-context.md
+
+  6) [firefox] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-mx6754 -juggler-pipe -silent
+
+
+    Error Context: test-results\content-FR-21-edit-a-quiz--6bbf6-ees-v2-the-old-result-stays-firefox\error-context.md
+
+    Error Context: test-results\content-FR-21-edit-a-quiz--6bbf6-ees-v2-the-old-result-stays-firefox\error-context.md
+
+  7) [firefox] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-bnwocs -juggler-pipe -silent
+
+
+    Error Context: test-results\data-requests-FR-23-bank-a-fb9d4-ata-then-erases-the-trainee-firefox\error-context.md
+
+  8) [firefox] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-zzFKNt -juggler-pipe -silent
+
+
+    Error Context: test-results\final-FR-18-FR-19-a-traine-07d72-al-and-sees-the-certificate-firefox\error-context.md
+
+  9) [firefox] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-cYWLJU -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-13-T-00-home-is-5df04-rrors-and-no-failed-request-firefox\error-context.md
+
+  10) [firefox] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-MIkidc -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-07-T-00-server--9ad65--message-and-retry-recovers-firefox\error-context.md
+
+  11) [firefox] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-3vwVs2 -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-07-T-00-network-failure-shows-the-same-message-firefox\error-context.md
+
+  12) [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px ───
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-YjQrkV -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-13-T-00-no-horizontal-overflow-at-360px-firefox\error-context.md
+
+  13) [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px ──
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-4iGZbL -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-13-T-00-no-horizontal-overflow-at-1280px-firefox\error-context.md
+
+  14) [firefox] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-PKBZo8 -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-11-T-00-SPA-fal-264e7-em-json-404-for-unknown-api-firefox\error-context.md
+
+  15) [firefox] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-1Zi7Oq -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-10-the-built-pa-846ba-other-origin-fonts-are-ours-firefox\error-context.md
+
+  16) [firefox] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-jbVnpX -juggler-pipe -silent
+
+
+    Error Context: test-results\health-NFR-11-session-is-p-0e74f-ll-chunk-is-modulepreloaded-firefox\error-context.md
+
+  17) [firefox] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-fICc8m -juggler-pipe -silent
+
+
+    Error Context: test-results\home-FR-14-a-trainee-witho-811a3--the-next-step-axe-360-1280-firefox\error-context.md
+
+  18) [firefox] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-V9JkVh -juggler-pipe -silent
+
+
+    Error Context: test-results\home-FR-14-after-the-place-5b0b6-first-unit-as-the-next-step-firefox\error-context.md
+
+  19) [firefox] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-7iB1CN -juggler-pipe -silent
+
+
+    Error Context: test-results\home-FR-13-FR-14-the-phras-47515-den-without-speechSynthesis-firefox\error-context.md
+
+  20) [firefox] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-8kevuW -juggler-pipe -silent
+
+
+    Error Context: test-results\i18n-FR-25-the-language-sw-c63fe-ists-across-reload-and-back-firefox\error-context.md
+
+  21) [firefox] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-0QwrWG -juggler-pipe -silent
+
+
+    Error Context: test-results\i18n-FR-25-the-manager-s-r-2552e-axe-clean-at-360-and-1280px-firefox\error-context.md
+
+  22) [firefox] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-SzWsUs -juggler-pipe -silent
+
+
+    Error Context: test-results\import-FR-07-upload-a-CSV--ac948-review-confirm-users-appear-firefox\error-context.md
+
+  23) [firefox] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-6vgbbJ -juggler-pipe -silent
+
+
+    Error Context: test-results\keyboard-FIX-10-NFR-12-the-a5477-ible-never-obscured-no-trap-firefox\error-context.md
+
+  24) [firefox] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-8yMkZQ -juggler-pipe -silent
+
+
+    Error Context: test-results\keyboard-FIX-10-NFR-12-the-63871--and-Space-export-reachable-firefox\error-context.md
+
+  25) [firefox] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-NTc8Ax -juggler-pipe -silent
+
+
+    Error Context: test-results\keyboard-FIX-10-NFR-12-a-m-72dfc-loses-it-back-to-its-button-firefox\error-context.md
+
+  26) [firefox] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-57TlSj -juggler-pipe -silent
+
+
+    Error Context: test-results\phrases-FR-12-search-in-En-a28aa-xe-and-screenshots-360-1280-firefox\error-context.md
+
+  27) [firefox] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-z99JEa -juggler-pipe -silent
+
+
+    Error Context: test-results\phrases-FR-12-copy-puts-th-48b85-n-the-clipboard-and-says-so-firefox\error-context.md
+
+  28) [firefox] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-Ix1K8s -juggler-pipe -silent
+
+
+    Error Context: test-results\phrases-FR-12-without-a-cl-c0a40-opy-by-hand-nothing-is-lost-firefox\error-context.md
+
+  29) [firefox] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-hR2t86 -juggler-pipe -silent
+
+
+    Error Context: test-results\phrases-FR-13-the-listen-b-15e2e-den-without-speechSynthesis-firefox\error-context.md
+
+  30) [firefox] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-ZKgTs7 -juggler-pipe -silent
+
+
+    Error Context: test-results\placement-FR-08-trainee-co-4cbf2-vel-axe-clean-at-360-1280px-firefox\error-context.md
+
+  31) [firefox] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-T4w1jL -juggler-pipe -silent
+
+
+    Error Context: test-results\placement-FR-08-without-sp-8dd50-stening-button-is-not-shown-firefox\error-context.md
+
+  32) [firefox] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-cmvMRl -juggler-pipe -silent
+
+
+    Error Context: test-results\reports-FR-15-the-manager--c18ea--two-branches-only-then-one-firefox\error-context.md
+
+  33) [firefox] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-7q9zJQ -juggler-pipe -silent
+
+
+    Error Context: test-results\reports-FR-15-a-manager-of-9b465-ainees-sees-the-empty-state-firefox\error-context.md
+
+  34) [firefox] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-tCAjAH -juggler-pipe -silent
+
+
+    Error Context: test-results\reports-FR-16-the-manager--7026b-ble-table-of-their-trainees-firefox\error-context.md
+
+  35) [firefox] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-K8zv2P -juggler-pipe -silent
+
+
+    Error Context: test-results\reports-FR-16-the-bank-adm-f53e3--period-and-pages-the-table-firefox\error-context.md
+
+  36) [firefox] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-Ph8gKV -juggler-pipe -silent
+
+
+    Error Context: test-results\reports-FR-17-the-manager--3298b--screen-as-Excel-and-as-PDF-firefox\error-context.md
+
+  37) [firefox] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-4zponH -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-invalid-emai-2d30b-bic-message-no-request-sent-firefox\error-context.md
+
+  38) [firefox] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-oNeWCN -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-wrong-code-s-e2a7e-e-is-refused-in-the-browser-firefox\error-context.md
+
+  39) [firefox] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-tRJNap -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-FR-23-traine-47c84--trainee-tabs-and-signs-out-firefox\error-context.md
+
+  40) [firefox] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-TTWrVm -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-FR-03-bank-admin-sees-only-the-bank-admin-tabs-firefox\error-context.md
+
+  41) [firefox] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-dpOoUy -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-02-a-401-anywhe-a16b2-sign-in-with-an-explanation-firefox\error-context.md
+
+  42) [firefox] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-jbuEb3 -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-429-on-reque-d8a94-ks-the-button-until-it-ends-firefox\error-context.md
+
+  43) [firefox] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-ZsCiC9 -juggler-pipe -silent
+
+
+    Error Context: test-results\sign-in-FR-01-429-on-verif-81450-button-with-the-server-wait-firefox\error-context.md
+
+  44) [firefox] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-aJCBjK -juggler-pipe -silent
+
+
+    Error Context: test-results\simulator-FR-11-scenarios--ed042--63-axe-clean-at-360-1280px-firefox\error-context.md
+
+  45) [firefox] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-79J1qZ -juggler-pipe -silent
+
+
+    Error Context: test-results\simulator-FR-11-FR-13-the--12b77-den-without-speechSynthesis-firefox\error-context.md
+
+  46) [firefox] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-yuRlrM -juggler-pipe -silent
+
+
+    Error Context: test-results\units-FR-09-1-3-shows-the--d5a93-nit-axe-clean-at-360-1280px-firefox\error-context.md
+
+  47) [firefox] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-iqBN02 -juggler-pipe -silent
+
+
+    Error Context: test-results\units-FR-09-listening-butt-40f60-den-without-speechSynthesis-firefox\error-context.md
+
+  48) [firefox] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-mYe8EB -juggler-pipe -silent
+
+
+    Error Context: test-results\units-FR-09-with-speechSyn-90a44-a-labelled-listening-button-firefox\error-context.md
+
+  49) [firefox] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-Sx1zHk -juggler-pipe -silent
+
+
+    Error Context: test-results\vocab-FR-10-flip-rate-know-7deb0--second-device-axe-360-1280-firefox\error-context.md
+
+  50) [firefox] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis 
+
+    Error: browserType.launch: spawn UNKNOWN
+    Call log:
+      - <launching> C:\Users\DELL\AppData\Local\ms-playwright\firefox-1572\firefox\firefox.exe -no-remote -headless -profile C:\Users\DELL\AppData\Local\Temp\playwright_firefoxdev_profile-QEwPCU -juggler-pipe -silent
+
+
+    Error Context: test-results\vocab-FR-10-FR-13-the-list-2d79a-den-without-speechSynthesis-firefox\error-context.md
+
+  50 failed
+    [firefox] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px 
+    [firefox] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused 
+    [firefox] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) 
+    [firefox] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers 
+    [firefox] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px 
+    [firefox] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays 
+    [firefox] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee 
+    [firefox] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate 
+    [firefox] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request 
+    [firefox] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers 
+    [firefox] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message 
+    [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px ─────
+    [firefox] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px ────
+    [firefox] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api 
+    [firefox] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours 
+    [firefox] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded 
+    [firefox] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 
+    [firefox] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step 
+    [firefox] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis 
+    [firefox] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back 
+    [firefox] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px 
+    [firefox] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear 
+    [firefox] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap 
+    [firefox] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable 
+    [firefox] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button 
+    [firefox] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 
+    [firefox] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so 
+    [firefox] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost 
+    [firefox] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis 
+    [firefox] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px 
+    [firefox] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown 
+    [firefox] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one 
+    [firefox] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state 
+    [firefox] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees 
+    [firefox] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table 
+    [firefox] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF 
+    [firefox] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent 
+    [firefox] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser 
+    [firefox] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out 
+    [firefox] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs 
+    [firefox] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation 
+    [firefox] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends 
+    [firefox] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait 
+    [firefox] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px 
+    [firefox] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis 
+    [firefox] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px 
+    [firefox] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis 
+    [firefox] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button 
+    [firefox] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 
+    [firefox] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis 
+  2 did not run
+  2 passed (22.4s)
+
+=== playwright test --project=webkit
+
+Running 54 tests using 8 workers
+
+  ok  3 [webkit] › tests\e2e\health.spec.ts:10:1 › NFR-07 (T-00): health API reports the database up (64ms)
+  ok  4 [webkit] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request (1.0s)
+  ok  5 [webkit] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers (1.0s)
+  ok 11 [webkit] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message (1.6s)
+  ok 12 [webkit] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px (1.4s)
+  ok 13 [webkit] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px (1.3s)
+  ok 14 [webkit] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api (1.3s)
+  ok  1 [webkit] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px (8.5s)
+  ok 10 [webkit] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 (6.9s)
+  ok 15 [webkit] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours (1.4s)
+  ok 17 [webkit] › tests\e2e\health.spec.ts:99:1 › NFR-11: the initial script arrives pre-compressed (br, else gzip) and is cached immutably (44ms)
+  ok 18 [webkit] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded (1.3s)
+  ok  8 [webkit] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee (10.2s)
+  ok 16 [webkit] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step (7.1s)
+  ok  6 [webkit] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) (14.2s)
+  ok  7 [webkit] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate (15.5s)
+  ok  2 [webkit] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused (19.6s)
+  ok 19 [webkit] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back (8.5s)
+  ok 24 [webkit] › tests\e2e\final.spec.ts:101:1 › FR-20: the public verify page shows a valid certificate, nothing private (2.4s)
+  ok  9 [webkit] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays (18.3s)
+  ok 22 [webkit] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis (5.4s)
+  ok 23 [webkit] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers (5.4s)
+  ok 21 [webkit] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear (9.2s)
+  ok 31 [webkit] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent (2.2s)
+  ok 25 [webkit] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px (7.0s)
+  ok 32 [webkit] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser (2.2s)
+  ok 28 [webkit] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one (5.7s)
+  ok 26 [webkit] › tests\e2e\final.spec.ts:114:1 › FR-19/FR-20: the bank admin revokes it from «المستخدمون»; the page then says revoked (7.9s)
+  ok 29 [webkit] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px (7.0s)
+  ok 34 [webkit] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out (3.3s)
+  ok 35 [webkit] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state (4.4s)
+  ok 38 [webkit] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs (2.2s)
+  ok 27 [webkit] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px (12.6s)
+  ok 40 [webkit] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation (2.6s)
+  ok 30 [webkit] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 (13.2s)
+  ok 20 [webkit] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap (23.6s)
+  ok 41 [webkit] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown (3.5s)
+  ok 39 [webkit] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees (5.5s)
+  ok 42 [webkit] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends (2.2s)
+  ok 43 [webkit] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so (3.0s)
+  ok 46 [webkit] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait (1.6s)
+  ok 33 [webkit] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px (12.3s)
+  ok 37 [webkit] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 (11.0s)
+  ok 36 [webkit] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px (12.7s)
+  ok 47 [webkit] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost (2.6s)
+  ok 49 [webkit] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis (2.0s)
+  ok 50 [webkit] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis (2.1s)
+  ok 45 [webkit] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table (6.3s)
+  ok 48 [webkit] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis (4.5s)
+  ok 51 [webkit] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis (3.7s)
+  ok 52 [webkit] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button (1.8s)
+  ok 44 [webkit] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable (10.3s)
+  ok 53 [webkit] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF (3.6s)
+  ok 54 [webkit] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button (6.0s)
+
+  54 passed (59.9s)
+
+=== playwright test --project=msedge
+
+Running 54 tests using 8 workers
+
+  ok  3 [msedge] › tests\e2e\health.spec.ts:10:1 › NFR-07 (T-00): health API reports the database up (86ms)
+  ok  4 [msedge] › tests\e2e\health.spec.ts:16:1 › NFR-13 (T-00): home is the rtl sign-in page with no console errors and no failed request (693ms)
+  ok  5 [msedge] › tests\e2e\health.spec.ts:34:1 › NFR-07 (T-00): server failure shows message and retry recovers (648ms)
+  ok  6 [msedge] › tests\e2e\health.spec.ts:46:1 › NFR-07 (T-00): network failure shows the same message (542ms)
+  ok  7 [msedge] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 360px (525ms)
+  ok  8 [msedge] › tests\e2e\health.spec.ts:53:3 › NFR-13 (T-00): no horizontal overflow at 1280px (546ms)
+  ok  9 [msedge] › tests\e2e\health.spec.ts:64:1 › NFR-11 (T-00): SPA fallback for pages, problem+json 404 for unknown api (625ms)
+  ok 15 [msedge] › tests\e2e\health.spec.ts:75:1 › NFR-10: the built page references and loads nothing from another origin; fonts are ours (2.1s)
+  ok  1 [msedge] › tests\e2e\a11y.spec.ts:7:1 › NFR-12/NFR-13: sign-in, code step, privacy notice and shell are axe-clean at 360 and 1280px (6.7s)
+  ok 16 [msedge] › tests\e2e\health.spec.ts:99:1 › NFR-11: the initial script arrives pre-compressed (br, else gzip) and is cached immutably (211ms)
+  ok 17 [msedge] › tests\e2e\health.spec.ts:119:1 › NFR-11: /session is preloaded with the page and fetched once; the shell chunk is modulepreloaded (806ms)
+  ok 14 [msedge] › tests\e2e\home.spec.ts:24:1 › FR-14: a trainee without a placement sees «تحديد المستوى» as the next step; axe 360/1280 (5.4s)
+  ok 11 [msedge] › tests\e2e\data-requests.spec.ts:27:1 › FR-23: bank admin exports a trainee’s data, then erases the trainee (8.8s)
+  ok 18 [msedge] › tests\e2e\home.spec.ts:50:1 › FR-14: after the placement the home shows the level and the first unit as the next step (3.6s)
+  ok  2 [msedge] › tests\e2e\admin.spec.ts:85:1 › FR-04/05/06: create a bank, its admin adds a branch and a trainee; seat limit refused (14.9s)
+  ok 12 [msedge] › tests\e2e\final.spec.ts:52:1 › FR-18/FR-19: a trainee with 7 units passes the final and sees the certificate (11.5s)
+  ok 22 [msedge] › tests\e2e\home.spec.ts:75:1 › FR-13/FR-14: the phrase of the day can be listened to, and the button is hidden without speechSynthesis (2.3s)
+  ok 10 [msedge] › tests\e2e\audit.spec.ts:70:1 › FR-22: the audit tab lists events with filters and keyset paging (Arabic, RTL) (12.4s)
+  ok 19 [msedge] › tests\e2e\i18n.spec.ts:35:1 › FR-25: the language switch turns the UI to English/LTR, persists across reload, and back (6.2s)
+  ok 23 [msedge] › tests\e2e\final.spec.ts:101:1 › FR-20: the public verify page shows a valid certificate, nothing private (1.8s)
+  ok 20 [msedge] › tests\e2e\import.spec.ts:34:1 › FR-07: upload a CSV with errors, preview, confirm, users appear (7.0s)
+  ok 13 [msedge] › tests\e2e\content.spec.ts:131:1 › FR-21: edit a quiz question, preview, publish; the trainee sees v2, the old result stays (13.9s)
+  ok 29 [msedge] › tests\e2e\sign-in.spec.ts:17:1 › FR-01: invalid email is refused in the browser with an Arabic message, no request sent (1.0s)
+  ok 25 [msedge] › tests\e2e\audit.spec.ts:117:1 › FR-22: the audit tab shows loading, then a server error as an alert, and recovers (3.6s)
+  ok 31 [msedge] › tests\e2e\sign-in.spec.ts:41:1 › FR-01: wrong code shows the generic message; a short code is refused in the browser (1.2s)
+  ok 28 [msedge] › tests\e2e\reports.spec.ts:32:1 › FR-15: the manager dashboard shows their two branches only, then one (3.8s)
+  ok 26 [msedge] › tests\e2e\i18n.spec.ts:75:1 › FR-25: the manager's reports in English are axe-clean at 360 and 1280px (5.7s)
+  ok 33 [msedge] › tests\e2e\sign-in.spec.ts:73:1 › FR-01/FR-23: trainee signs in, meets the privacy gate, then sees the trainee tabs and signs out (1.5s)
+  ok 27 [msedge] › tests\e2e\final.spec.ts:114:1 › FR-19/FR-20: the bank admin revokes it from «المستخدمون»; the page then says revoked (6.1s)
+  ok 36 [msedge] › tests\e2e\sign-in.spec.ts:110:1 › FR-01/FR-03: bank admin sees only the bank-admin tabs (1.2s)
+  ok 34 [msedge] › tests\e2e\reports.spec.ts:50:1 › FR-15: a manager of a branch without trainees sees the empty state (2.6s)
+  ok 24 [msedge] › tests\e2e\placement.spec.ts:19:1 › FR-08: trainee completes the placement test and sees a level; axe-clean at 360/1280px (9.6s)
+  ok 38 [msedge] › tests\e2e\sign-in.spec.ts:121:1 › FR-02: a 401 anywhere returns to sign-in with an explanation (1.2s)
+  ok 41 [msedge] › tests\e2e\sign-in.spec.ts:137:1 › FR-01: 429 on request shows the wait from Retry-After and locks the button until it ends (1.0s)
+  ok 32 [msedge] › tests\e2e\audit.spec.ts:145:1 › FR-22/FR-25: the audit tab in English (LTR) is axe-clean at 360 and 1280px (6.1s)
+  ok 40 [msedge] › tests\e2e\placement.spec.ts:78:1 › FR-08: without speechSynthesis the listening button is not shown (1.6s)
+  ok 42 [msedge] › tests\e2e\sign-in.spec.ts:174:1 › FR-01: 429 on verify locks the sign-in button with the server wait (949ms)
+  ok 39 [msedge] › tests\e2e\reports.spec.ts:58:1 › FR-16: the manager's reports — sortable, searchable table of their trainees (3.3s)
+  ok 35 [msedge] › tests\e2e\simulator.spec.ts:53:1 › FR-11: scenarios by level, step-by-step feedback, server score 63%; axe-clean at 360/1280px (7.8s)
+  ok 44 [msedge] › tests\e2e\reports.spec.ts:77:1 › FR-16: the bank admin filters by branch and period and pages the table (3.9s)
+  ok 30 [msedge] › tests\e2e\phrases.spec.ts:30:1 › FR-12: search in English and Arabic, normalised; unit filter; axe and screenshots 360/1280 (11.9s)
+  ok 37 [msedge] › tests\e2e\units.spec.ts:56:1 › FR-09: 1/3 shows the correction and retry; 3/3 completes the unit; axe-clean at 360/1280px (9.0s)
+  ok 45 [msedge] › tests\e2e\simulator.spec.ts:104:1 › FR-11/FR-13: the listen button reads the customer line; hidden without speechSynthesis (2.1s)
+  ok 43 [msedge] › tests\e2e\vocab.spec.ts:34:1 › FR-10: flip, rate known and unknown, boxes update and sync to a second device; axe 360/1280 (6.5s)
+  ok 47 [msedge] › tests\e2e\phrases.spec.ts:78:1 › FR-12: copy puts the English phrase on the clipboard and says so (1.4s)
+  ok 48 [msedge] › tests\e2e\units.spec.ts:109:1 › FR-09: listening buttons per phrase; hidden without speechSynthesis (1.0s)
+  ok 49 [msedge] › tests\e2e\vocab.spec.ts:82:1 › FR-10/FR-13: the listening button is hidden without speechSynthesis (987ms)
+  ok 21 [msedge] › tests\e2e\keyboard.spec.ts:226:1 › FIX-10/NFR-12: the trainee core flow by keyboard only — focus visible, never obscured, no trap (21.6s)
+  ok 50 [msedge] › tests\e2e\phrases.spec.ts:110:1 › FR-12: without a clipboard API copy says to copy by hand; nothing is lost (1.4s)
+  ok 51 [msedge] › tests\e2e\units.spec.ts:120:1 › FR-09: with speechSynthesis each phrase has a labelled listening button (1.1s)
+  ok 46 [msedge] › tests\e2e\reports.spec.ts:115:1 › FR-17: the manager exports the table on screen as Excel and as PDF (3.7s)
+  ok 53 [msedge] › tests\e2e\phrases.spec.ts:126:1 › FR-13: the listen button reads the phrase in en-GB; hidden without speechSynthesis (1.8s)
+  ok 52 [msedge] › tests\e2e\keyboard.spec.ts:241:1 › FIX-10/NFR-12: the manager reports by keyboard only — sort with Enter and Space, export reachable (7.4s)
+  ok 54 [msedge] › tests\e2e\keyboard.spec.ts:262:1 › FIX-10/NFR-12: a modal dialog keeps focus inside, and Escape closes it back to its button (5.1s)
+
+  54 passed (54.8s)
+
+=== e2e summary
+chromium: passed
+firefox: FAILED (exit 1)
+webkit: passed
+msedge: passed
+exit 1 duration 190s

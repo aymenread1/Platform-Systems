@@ -1,0 +1,44 @@
+env:
+  contexts:
+    - name: beh
+      urls: ["http://localhost:3201/"]
+      includePaths: ["http://localhost:3201/.*"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: spider
+    parameters:
+      context: beh
+      url: http://localhost:3201/
+      maxDuration: 3
+  - type: requestor
+    requests:
+      - url: http://localhost:3201/verify/abc
+        method: GET
+      - url: http://localhost:3201/verify/
+        method: GET
+      - url: http://localhost:3201/sign-in
+        method: GET
+      - url: http://localhost:3201/robots.txt
+        method: GET
+      - url: http://localhost:3201/sitemap.xml
+        method: GET
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: <out>
+      reportFile: zap-baseline
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: <out>
+      reportFile: zap-baseline
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: <out>
+      reportFile: zap-baseline

@@ -1,0 +1,66 @@
+/* FR-18 / FR-19 final assessment and certificate (loaded with the view's chunk). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fx-timer {
+  font-weight: 700;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--lav);
+  display: inline-block;
+}
+.fx-timer.low {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.fx-nav {
+  margin: 14px 0 6px;
+}
+.fx-stats {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.fx-cert {
+  margin-top: 16px;
+}
+.fx-facts {
+  margin: 12px 0;
+}
+.fx-facts div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lav-line);
+}
+.fx-facts div:last-child {
+  border-bottom: 0;
+}
+.fx-facts dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.fx-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.fx-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--purple);
+  word-break: break-all;
+}
+.fx-panel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}

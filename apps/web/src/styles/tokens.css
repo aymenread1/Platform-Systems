@@ -1,0 +1,65 @@
+/* Innovation Core identity, ported from legacy/banking-english-hub.html. Dark mode follows the OS
+   unless <html data-theme> pins it. */
+:root {
+  --bg: #f6f5fa;
+  --surface: #fff;
+  --ink: #414042;
+  --muted: #6b6b74;
+  --line: #e3e1ea;
+  --purple: #7338c3;
+  --purple-ink: #fff;
+  --teal: #25c0c2;
+  --teal-text: #167c7e;
+  --lav: #f4effb;
+  --lav-line: #dccff2;
+  /* darker than the prototype (#1e8e5a, 3.7:1) so text on --good-bg meets AA 4.5:1 */
+  --good: #17734a;
+  --good-bg: #e6f5ec;
+  /* darker than the prototype (#a86a00) so small text on --warn-bg meets AA 4.5:1 */
+  --warn: #8a5700;
+  --warn-bg: #fff3dc;
+  --bad: #b3261e;
+  --bad-bg: #fde8e6;
+  --ar: "IBM Plex Sans Arabic", "Montserrat", Tajawal, "Segoe UI", sans-serif;
+  --en: "Montserrat", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141319;
+    --surface: #1d1b24;
+    --ink: #eceaf2;
+    --muted: #a9a6b4;
+    --line: #2e2b38;
+    --purple: #a57bea;
+    --purple-ink: #141319;
+    --teal-text: #5fd6d8;
+    --lav: #2a2338;
+    --lav-line: #3f3554;
+    --good: #5cc98f;
+    --good-bg: #183326;
+    --warn: #f0b54a;
+    --warn-bg: #36290f;
+    --bad: #f08a80;
+    --bad-bg: #3a1c1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141319;
+  --surface: #1d1b24;
+  --ink: #eceaf2;
+  --muted: #a9a6b4;
+  --line: #2e2b38;
+  --purple: #a57bea;
+  --purple-ink: #141319;
+  --teal-text: #5fd6d8;
+  --lav: #2a2338;
+  --lav-line: #3f3554;
+  --good: #5cc98f;
+  --good-bg: #183326;
+  --warn: #f0b54a;
+  --warn-bg: #36290f;
+  --bad: #f08a80;
+  --bad-bg: #3a1c1a;
+  color-scheme: dark;
+}

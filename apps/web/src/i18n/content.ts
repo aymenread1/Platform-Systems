@@ -1,0 +1,136 @@
+import { messages } from '../lib/i18n.ts';
+
+// FR-25: the strings of views/content*.tsx (FR-21 content editor, platform_admin). The content
+// itself (questions, options, phrases, titles) is data and is never translated here.
+
+export const CONTENT = messages(
+  {
+    phrases: 'العبارات',
+    quizQs: 'أسئلة الاختبار',
+    steps: 'الخطوات',
+    edit: 'تحرير',
+    editName: 'تحرير {name}',
+    childOf: '{child}: {name}',
+    kind: 'نوع المحتوى',
+    unit: 'الوحدة',
+    scenario: 'الموقف',
+    all: 'الكل',
+    status: 'الحالة',
+    allStatuses: 'كل الحالات',
+    prev: 'السابق',
+    next: 'التالي',
+    addTo: 'إضافة إلى {kind}',
+    empty: 'لا توجد عناصر.',
+  },
+  {
+    phrases: 'Phrases',
+    quizQs: 'Quiz questions',
+    steps: 'Steps',
+    edit: 'Edit',
+    editName: 'Edit {name}',
+    childOf: '{child}: {name}',
+    kind: 'Content type',
+    unit: 'Unit',
+    scenario: 'Scenario',
+    all: 'All',
+    status: 'Status',
+    allStatuses: 'All statuses',
+    prev: 'Previous',
+    next: 'Next',
+    addTo: 'Add to {kind}',
+    empty: 'No items.',
+  },
+);
+
+export const EDITOR = messages(
+  {
+    publishText: 'يصبح هذا الإصدار ما يراه المتدرّبون، وتبقى المحاولات السابقة على نسختها.',
+    publishLabel: 'تأكيد النشر',
+    archiveText: 'يختفي العنصر (وعناصره الفرعية) عن المتدرّبين، وتبقى المحاولات السابقة كما هي.',
+    archiveLabel: 'تأكيد الأرشفة',
+    deleteText: 'تُحذف هذه المسودة نهائيًا.',
+    deleteLabel: 'تأكيد حذف المسودة',
+    cancel: 'إلغاء',
+    versionShown: 'النسخة المعروضة في المعاينة',
+    versionOption: 'النسخة {v} · {status}',
+    deleted: 'حُذفت مسودة النسخة {v}.',
+    published: 'نُشرت النسخة {v}.',
+    archived: 'أُرشف العنصر.',
+    publish: 'نشر النسخة {v}',
+    deleteDraft: 'حذف المسودة',
+    archive: 'أرشفة',
+    editTitle: 'تحرير: {kind}',
+    addTitle: 'إضافة إلى {kind}',
+    saveNewVersion: 'حفظ كنسخة جديدة (مسودة)',
+    saveDraft: 'حفظ المسودة',
+    close: 'إغلاق',
+  },
+  {
+    publishText:
+      'This version becomes what trainees see; earlier attempts stay on their own version.',
+    publishLabel: 'Confirm publishing',
+    archiveText:
+      'The item (and its child items) is hidden from trainees; earlier attempts stay as they are.',
+    archiveLabel: 'Confirm archiving',
+    deleteText: 'This draft will be deleted permanently.',
+    deleteLabel: 'Confirm deleting the draft',
+    cancel: 'Cancel',
+    versionShown: 'Version shown in the preview',
+    versionOption: 'Version {v} · {status}',
+    deleted: 'Draft of version {v} deleted.',
+    published: 'Version {v} published.',
+    archived: 'Item archived.',
+    publish: 'Publish version {v}',
+    deleteDraft: 'Delete draft',
+    archive: 'Archive',
+    editTitle: 'Edit: {kind}',
+    addTitle: 'Add to {kind}',
+    saveNewVersion: 'Save as a new version (draft)',
+    saveDraft: 'Save draft',
+    close: 'Close',
+  },
+);
+
+export const FIELDS_TEXT = messages(
+  {
+    gradeExcellent: '2 — ممتاز',
+    gradeAcceptable: '1 — مقبول',
+    gradeWrong: '0 — خطأ',
+    correct: 'الإجابة الصحيحة',
+    option: 'الخيار {n}',
+    reply: 'رد الموظف {n}',
+    replyGrade: 'درجة الرد {n}',
+    replyFeedback: 'التعليق على الرد {n}',
+    removeOption: 'حذف الخيار {n}',
+    options: 'الخيارات (من 2 إلى 6)',
+    addOption: 'إضافة خيار',
+  },
+  {
+    gradeExcellent: '2 — Excellent',
+    gradeAcceptable: '1 — Acceptable',
+    gradeWrong: '0 — Wrong',
+    correct: 'Correct answer',
+    option: 'Option {n}',
+    reply: 'Employee reply {n}',
+    replyGrade: 'Grade of reply {n}',
+    replyFeedback: 'Feedback on reply {n}',
+    removeOption: 'Remove option {n}',
+    options: 'Options (2 to 6)',
+    addOption: 'Add option',
+  },
+);
+
+export const PREVIEW = messages(
+  {
+    hasListening: 'يتضمن السؤال مقطع استماع.',
+    title: 'معاينة كما يراها المتدرّب (النسخة {v})',
+    unsaved: 'لديك تعديلات غير محفوظة. احفظ المسودة لتحديث المعاينة.',
+    invalid: 'لا تستوفي هذه النسخة قواعد المحتوى، فلا معاينة لها.',
+  },
+  {
+    hasListening: 'This question includes a listening clip.',
+    title: 'Preview as trainees see it (version {v})',
+    unsaved: 'You have unsaved changes. Save the draft to update the preview.',
+    invalid: 'This version does not meet the content rules, so it has no preview.',
+  },
+);

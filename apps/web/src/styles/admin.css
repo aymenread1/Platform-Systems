@@ -1,0 +1,161 @@
+/* FR-04 / FR-05 / FR-06 admin views (banks, branches, users). Loaded with their chunks. */
+.admin {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.admin > .msg {
+  margin: 0;
+}
+.admin-form h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  column-gap: 16px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  column-gap: 12px;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.field-err {
+  color: var(--bad);
+  font-size: 14px;
+  font-weight: 600;
+}
+.summary ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+.summary p {
+  margin: 0;
+  font-weight: 700;
+}
+.summary .btn.link {
+  min-height: 44px;
+  padding-inline: 0;
+  color: var(--bad);
+  text-align: start;
+}
+.summary:focus {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.msg.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+.item-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin .muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.admin .pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--lav);
+  color: var(--purple);
+  border: 1px solid var(--lav-line);
+}
+.admin .pill.ok {
+  background: var(--good-bg);
+  color: var(--good);
+  border-color: transparent;
+}
+.admin .pill.off,
+.admin .pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: transparent;
+}
+.checks {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin: 0 0 14px;
+}
+.checks legend {
+  font-weight: 700;
+  padding-inline: 4px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.check input {
+  inline-size: 22px;
+  block-size: 44px;
+  margin: 0;
+  accent-color: var(--purple);
+}
+.pager {
+  justify-content: center;
+}
+.admin select.input {
+  font: inherit;
+}
+/* FR-23: the erasure button and its confirmation dialog. */
+.btn.danger {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--surface);
+}
+.btn.ghost.danger {
+  background: transparent;
+  color: var(--bad);
+}
+dialog.erase {
+  max-width: min(560px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  padding: 20px;
+}
+dialog.erase::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+dialog.erase h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+dialog.erase ul {
+  margin: 12px 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+}

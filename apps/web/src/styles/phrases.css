@@ -1,0 +1,20 @@
+/* FR-12 phrase bank: search box, unit filter and the result list (rows reuse .phrase and .say from
+   units.css). Loaded with the view's chunk. */
+.ph-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 16px;
+  max-width: 720px;
+}
+.ph-count {
+  margin: 0 0 8px;
+}
+.ph-unit {
+  display: block;
+  color: var(--teal-text);
+  font-size: 13px;
+}
+.ph-copy {
+  flex: none;
+  align-self: center;
+}

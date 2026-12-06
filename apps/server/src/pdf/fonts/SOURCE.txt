@@ -1,0 +1,16 @@
+Fonts embedded in server-rendered PDFs (ADR-0004: no Google Fonts from the server).
+
+Copied unchanged from the npm packages (devDependencies of the root package):
+  @fontsource/ibm-plex-sans-arabic 5.3.0
+    ibm-plex-sans-arabic-arabic-400-normal.woff2, ibm-plex-sans-arabic-arabic-700-normal.woff2
+    ibm-plex-sans-arabic-latin-400-normal.woff2,  ibm-plex-sans-arabic-latin-700-normal.woff2
+    Upstream: IBM Plex (https://github.com/IBM/plex), Copyright 2019 IBM Corp.
+  @fontsource/montserrat 5.3.0
+    montserrat-latin-600-normal.woff2, montserrat-latin-700-normal.woff2
+    Upstream: https://github.com/JulietaUla/Montserrat, Copyright 2011 The Montserrat Project Authors
+
+License: SIL Open Font License 1.1 for both families (full texts beside this file:
+OFL-IBM-Plex-Sans-Arabic.txt, OFL-Montserrat.txt). The OFL allows bundling and embedding the
+fonts in software and in generated documents; the fonts themselves are not sold on their own.
+
+Unicode ranges used in @font-face come from the same packages' CSS (arabic-*.css, latin-*.css).

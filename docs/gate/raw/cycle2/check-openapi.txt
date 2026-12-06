@@ -1,0 +1,3 @@
+# 2026-12-03T17:02:26+03:00 node --env-file-if-exists=.env scripts/check-openapi.ts
+openapi ok: 65 routes documented
+exit 0

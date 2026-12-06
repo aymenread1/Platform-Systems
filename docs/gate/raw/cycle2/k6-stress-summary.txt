@@ -1,0 +1,110 @@
+# 2026-12-03T18:29:15+03:00 K6=k6 STRESS_DURATION=10m LOAD_SCENARIOS=stress LOAD_OUT_DIR=docs/gate/raw/cycle2 npm run test:load (script tests/load/k6.js)
+> test:load
+> node --env-file-if-exists=.env tests/load/run.ts
+> build
+> npm run build -w @beh/web
+> build
+> vite build && node ../../scripts/precompress.ts dist
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 220 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.92 kB │ gzip:  0.51 kB
+dist/assets/montserrat-latin-600-normal-UVxSCcoG.woff2              18.68 kB
+dist/assets/montserrat-latin-400-normal-BLhwKU8k.woff2              18.78 kB
+dist/assets/montserrat-latin-700-normal-BdjcYUrC.woff2              18.82 kB
+dist/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2    19.16 kB
+dist/assets/ibm-plex-sans-arabic-latin-700-normal-BzSf6GNr.woff2    19.50 kB
+dist/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2   42.84 kB
+dist/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2   44.28 kB
+dist/assets/phrases-B7tmbaE4.css                                     0.24 kB │ gzip:  0.20 kB
+dist/assets/home-DBBmIPDK.css                                        0.59 kB │ gzip:  0.33 kB
+dist/assets/final-DBxgizUA.css                                       0.84 kB │ gzip:  0.42 kB
+dist/assets/imports-DiJ8bezb.css                                     0.92 kB │ gzip:  0.45 kB
+dist/assets/audit-DX9PNqEz.css                                       0.97 kB │ gzip:  0.45 kB
+dist/assets/content-FwNPsvhC.css                                     1.02 kB │ gzip:  0.49 kB
+dist/assets/placement-DUrSksO0.css                                   1.08 kB │ gzip:  0.50 kB
+dist/assets/reports-Cm25dBwt.css                                     1.75 kB │ gzip:  0.72 kB
+dist/assets/admin-nF9Dl6ZK.css                                       2.19 kB │ gzip:  0.80 kB
+dist/assets/units-Bc3HP8bm.css                                       2.27 kB │ gzip:  0.84 kB
+dist/assets/vocab-DevdqOGr.css                                       2.89 kB │ gzip:  1.02 kB
+dist/assets/index-_mgFBAJ2.css                                       8.89 kB │ gzip:  2.52 kB
+dist/assets/speech-C-m7fgA2.js                                       0.25 kB │ gzip:  0.17 kB
+dist/assets/ring-BrLAzJlH.js                                         0.54 kB │ gzip:  0.35 kB
+dist/assets/use-admin-D7WMno6p.js                                    0.70 kB │ gzip:  0.42 kB
+dist/assets/admin-vU1TuFdm.js                                        2.00 kB │ gzip:  0.93 kB
+dist/assets/units-B2CfmjU9.js                                        2.65 kB │ gzip:  1.32 kB
+dist/assets/placement-C2YQVHsu.js                                    3.30 kB │ gzip:  1.61 kB
+dist/assets/final-DywgSGi8.js                                        4.27 kB │ gzip:  1.93 kB
+dist/assets/shell-XIhhyrA5.js                                        4.33 kB │ gzip:  1.65 kB
+dist/assets/home-DZHTDUY6.js                                         4.36 kB │ gzip:  1.89 kB
+dist/assets/audit-HAEjTkE8.js                                        4.46 kB │ gzip:  2.01 kB
+dist/assets/phrases-BOMnz9v5.js                                      4.55 kB │ gzip:  2.11 kB
+dist/assets/tenants-DeE3hhMp.js                                      4.81 kB │ gzip:  2.01 kB
+dist/assets/vocab-CxomKmqB.js                                        4.87 kB │ gzip:  2.24 kB
+dist/assets/download-button-DdqlcFD3.js                              5.62 kB │ gzip:  2.78 kB
+dist/assets/branches-B6qkqIyq.js                                     5.64 kB │ gzip:  2.25 kB
+dist/assets/admin-D6jDTJek.js                                        6.44 kB │ gzip:  2.84 kB
+dist/assets/placement-CzF0-Mc9.js                                    6.99 kB │ gzip:  2.75 kB
+dist/assets/units-NMxUfvgu.js                                        7.98 kB │ gzip:  3.00 kB
+dist/assets/final-COZWDiYB.js                                        9.58 kB │ gzip:  3.65 kB
+dist/assets/reports-Ba5Ixksz.js                                     11.19 kB │ gzip:  4.20 kB
+dist/assets/simulator-DUmCGV3X.js                                   11.88 kB │ gzip:  4.51 kB
+dist/assets/imports-DDfVQRfc.js                                     12.85 kB │ gzip:  5.28 kB
+dist/assets/users-CK0QKTOF.js                                       15.34 kB │ gzip:  5.91 kB
+dist/assets/content-DBH0APwp.js                                     24.12 kB │ gzip:  8.60 kB
+dist/assets/index-D-URqkAa.js                                      144.74 kB │ gzip: 46.14 kB
+[32m✓ built in 388ms[39m
+seeded { users: 2000, attempts: 74100 }
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: tests/load/k6.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 400 max VUs, 12m0s max duration (incl. graceful stop):
+              * mix: Up to 400 looping VUs for 11m30s over 3 stages (gracefulRampDown: 30s, exec: mix, gracefulStop: 30s)
+  █ THRESHOLDS 
+    http_req_duration{kind:export}
+    ✓ 'p(95)<5000' p(95)=428.99ms
+    limited
+    ✓ 'rate<0.001' rate=0.00%
+    server_errors
+    ✓ 'rate<0.01' rate=0.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 37705  53.59678/s
+    checks_succeeded...: 99.98% 37701 out of 37705
+    checks_failed......: 0.01%  4 out of 37705
+    ✓ home 200
+    ✓ summary 200
+    ✓ card rated
+    ✗ xlsx 200
+      ↳  99% — ✓ 202 / ✗ 1
+    ✗ run graded
+      ↳  99% — ✓ 1375 / ✗ 3
+    ✓ quiz stored
+    ✓ pdf 200 or 422 (over 2,000 rows)
+    CUSTOM
+    limited........................: 0.00%  1 out of 93648
+    server_errors..................: 0.00%  0 out of 93648
+    HTTP
+    http_req_duration..............: min=0s     med=2.86ms  avg=4.18ms   p(90)=8.44ms   p(95)=10.49ms  p(99)=16.87ms  max=620.01ms
+      { expected_response:true }...: min=0s     med=2.86ms  avg=4.18ms   p(90)=8.44ms   p(95)=10.49ms  p(99)=16.87ms  max=620.01ms
+      { kind:export }..............: min=2.09ms med=21.21ms avg=118.17ms p(90)=322.04ms p(95)=428.99ms p(99)=522.75ms max=620.01ms
+    http_req_failed................: 0.01%  13 out of 93648
+    http_reqs......................: 93648  133.118452/s
+    EXECUTION
+    iteration_duration.............: min=4.1s   med=11.55s  avg=11.89s   p(90)=16.79s   p(95)=18.22s   p(99)=20.32s   max=23.93s  
+    iterations.....................: 21916  31.153084/s
+    vus............................: 1      min=1           max=400
+    vus_max........................: 400    min=400         max=400
+    NETWORK
+    data_received..................: 252 MB 359 kB/s
+    data_sent......................: 24 MB  34 kB/s
+k6 stress: exit 0 → docs/gate/raw/cycle2/k6-stress.json
+exit 0 at 2026-12-03T18:41:30+03:00
+# (k6 per-second progress lines removed; last one:)
+running (11m43.5s), 000/400 VUs, 21916 complete and 0 interrupted iterations

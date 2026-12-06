@@ -1,0 +1,1358 @@
+[
+  {
+    "path": "apps/server/src/app.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 83.33,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/config.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/db/client.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-03",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/db/conflict.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-03",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/db/content-seed.ts",
+    "line": 100,
+    "branch": 93.55,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-24",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/db/migrate.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 80,
+    "uncovered": "",
+    "risk": "critical FR-03",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/db/tenant.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-03",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/health.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/log.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/audit/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/audit/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/audit/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/limits.ts",
+    "line": 100,
+    "branch": 96.55,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/mailer.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/auth/session.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-01/02",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/branches/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-05",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/branches/routes.ts",
+    "line": 100,
+    "branch": 97.44,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-05",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/pdf.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/routes.ts",
+    "line": 100,
+    "branch": 95.56,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/token.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/certificates/verify-page.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-19/20",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/content/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-21",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/content/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-21",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/content/service.ts",
+    "line": 100,
+    "branch": 97.56,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-21",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/data-requests/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-23",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/data-requests/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-23",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/data-requests/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-23",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/final/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-18",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/final/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-18",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/final/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-18",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/final/submit.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-18",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/home/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-14",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/home/service.ts",
+    "line": 100,
+    "branch": 84.62,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-14",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/csv.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/file-error.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/gate.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/parse.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/repo.ts",
+    "line": 100,
+    "branch": 97.14,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/routes.ts",
+    "line": 100,
+    "branch": 97.14,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/service.ts",
+    "line": 100,
+    "branch": 96.97,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/validate.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/xlsx.ts",
+    "line": 100,
+    "branch": 96.43,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/imports/zip.ts",
+    "line": 100,
+    "branch": 96.55,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-07",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/phrases/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-12",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/phrases/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-12",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/phrases/service.ts",
+    "line": 100,
+    "branch": 96.15,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-12",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/placement/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-08",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/placement/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-08",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/placement/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-08",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/privacy/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-23",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/privacy/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-23",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/reports/export-pdf.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-15/16/17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/reports/export.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-15/16/17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/reports/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-15/16/17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/reports/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 92.86,
+    "uncovered": "",
+    "risk": "critical FR-15/16/17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/reports/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-15/16/17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/scenarios/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-11",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/scenarios/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-11",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/scenarios/runs-repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-11",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/scenarios/runs.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-11",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/scenarios/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-11",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/tenants/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-04",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/tenants/routes.ts",
+    "line": 100,
+    "branch": 96.15,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-04",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/units/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-09",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/units/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-09",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/units/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-09",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/users/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-06",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/users/routes.ts",
+    "line": 100,
+    "branch": 96.3,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-06",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/users/service.ts",
+    "line": 100,
+    "branch": 97.78,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-06",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/vocab/repo.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-10",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/vocab/routes.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-10",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/modules/vocab/service.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-10",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/backup-crypto.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/backup-file.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 90.91,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/backup.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 66.67,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/cli.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 85.71,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/ops-db.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/pg-tools.ts",
+    "line": 99.19,
+    "branch": 97.5,
+    "funcs": 93.33,
+    "uncovered": "102",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/restore.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/ops/retention.ts",
+    "line": 100,
+    "branch": 98.65,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical NFR-08/FR-22",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/overload.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/pdf/chromium.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 77.78,
+    "uncovered": "",
+    "risk": "critical FR-17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/pdf/html.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/pdf/renderer.ts",
+    "line": 100,
+    "branch": 96.88,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical FR-17",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/problem.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/rate-limit.ts",
+    "line": 100,
+    "branch": 97.92,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/server/src/security.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (cross-cutting FR-02/03, NFR-05/06)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/admin.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/api.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 85.71,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/auth.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/content-form.ts",
+    "line": 99.48,
+    "branch": 100,
+    "funcs": 94.74,
+    "uncovered": "85",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/content.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/countdown.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/data-requests.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/download.ts",
+    "line": 100,
+    "branch": 98.11,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/final.ts",
+    "line": 100,
+    "branch": 97.14,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/form.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/home.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-14",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/i18n.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 89.47,
+    "uncovered": "",
+    "risk": "low FR-25",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/imports.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/phrases.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-12",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/placement.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/reports.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 92.31,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/router.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/scenarios.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/speech.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-13",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/units.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/validate.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical? (web helper; mapped by feature, server grades)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "apps/web/src/lib/vocab.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 90.91,
+    "uncovered": "",
+    "risk": "medium FR-10",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/audit.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/auth.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/content-admin.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/content.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/data-requests.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/final.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/health.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/home.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-14",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/imports.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/index.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/ops.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/phrases.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "low FR-12",
+    "threshold": 60,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/placement.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/privacy.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/reports.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/scenarios.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/tenant.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/tenants.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/units.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/users.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "critical (shared schema, default)",
+    "threshold": 95,
+    "status": "PASS"
+  },
+  {
+    "path": "packages/shared/src/vocab.ts",
+    "line": 100,
+    "branch": 100,
+    "funcs": 100,
+    "uncovered": "",
+    "risk": "medium FR-10",
+    "threshold": 80,
+    "status": "PASS"
+  },
+  {
+    "path": "ALL",
+    "line": 99.99,
+    "branch": 99.14,
+    "funcs": 98.64
+  }
+]

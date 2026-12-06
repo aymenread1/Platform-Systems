@@ -1,0 +1,4 @@
+[90m5:02PM[0m [32mINF[0m [1m48 commits scanned.[0m
+[90m5:02PM[0m [32mINF[0m [1mscanned ~5166054 bytes (5.17 MB) in 1.06s[0m
+[90m5:02PM[0m [33mWRN[0m [1mleaks found: 5[0m
+exit 1

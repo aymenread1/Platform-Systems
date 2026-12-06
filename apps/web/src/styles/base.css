@@ -1,0 +1,163 @@
+/* Base elements, buttons, form fields and messages (from the prototype, plus focus and 44px targets). */
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ar);
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0;
+}
+/* FR-25: the English interface reads in the Latin face. */
+html[lang="en"] body {
+  font-family: var(--en);
+}
+.en {
+  font-family: var(--en);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible,
+/* FIX-10 (WCAG 2.4.7): when the calendar button inside a date field has focus, Chromium does not
+   match the field to :focus or :focus-visible, so the field gets the ring whenever it holds focus. */
+input[type="date"]:focus-within {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+h2 {
+  font-size: 24px;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+h2:focus {
+  outline: none;
+}
+h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.lede {
+  color: var(--muted);
+  margin: 0 0 20px;
+  max-width: 70ch;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--purple);
+  background: var(--purple);
+  color: var(--purple-ink);
+  padding: 9px 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--purple);
+}
+.btn.link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--purple);
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn.block {
+  width: 100%;
+}
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.field label {
+  font-weight: 700;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+}
+.input[dir="ltr"] {
+  font-family: var(--en);
+  text-align: left;
+}
+.input.code {
+  letter-spacing: 0.4em;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.msg {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.msg:empty {
+  display: none;
+}
+.msg.err {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.msg.info {
+  background: var(--lav);
+  color: var(--ink);
+  border: 1px solid var(--lav-line);
+}
+.msg.ok {
+  background: var(--good-bg);
+  color: var(--good);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* FR-17 / FR-19 file downloads: the button, and under it the reason a download was refused. */
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.download .msg {
+  margin: 0;
+  max-width: 36ch;
+}
+.btn[aria-busy="true"] {
+  cursor: progress;
+}

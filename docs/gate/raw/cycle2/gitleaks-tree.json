@@ -1,0 +1,44 @@
+[
+  {
+    "RuleID": "generic-api-key",
+    "File": ".env",
+    "StartLine": 11,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": ".env",
+    "StartLine": 14,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "tests/unit/error-log.test.ts",
+    "StartLine": 12,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "tests/unit/units-grade.test.ts",
+    "StartLine": 132,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "tests/unit/web-units.test.ts",
+    "StartLine": 23,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "tests/unit/web-placement.test.ts",
+    "StartLine": 23,
+    "Secret": "REDACTED"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "tests/unit/cert-keys.test.ts",
+    "StartLine": 114,
+    "Secret": "REDACTED"
+  }
+]

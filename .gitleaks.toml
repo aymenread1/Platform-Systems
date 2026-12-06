@@ -1,0 +1,25 @@
+# gitleaks configuration (gate cycle 2 delta L7). The default rules apply in full; the only
+# exception is the allowlist below, keyed by the exact fixture VALUE (not by line number), so a
+# real secret added to any line of these files is still reported. The reviewed history findings
+# are also listed in .gitleaksignore by commit fingerprint (commit:file:rule:line), which is
+# immutable. Never widen this list without review: real secrets live only in .env (git-ignored).
+title = "Banking English Hub"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed test fixtures in tests/unit: fake tokens and fixed UUID idempotency keys"
+targetRules = ["generic-api-key"]
+condition = "AND"
+# Both must hold: the file is a unit test AND the secret is exactly one of these fixture values.
+paths = ['''^tests/unit/[a-z0-9-]+\.test\.ts$''']
+regexTarget = "secret"
+regexes = [
+  # error-log.test.ts: a fake opaque token, proves the error log redacts tokens.
+  '''^tok_9f8e7d6c5b4a39281706f5e4d3c2b1a0$''',
+  # cert-keys.test.ts: a made-up verify token, proves /verify/<token> is redacted in logs.
+  '''^rtxyHsaZaG_N0lAr_2_dyl9s-Wqx9YMz3l9smosXg2s$''',
+  # units-grade, web-units, web-placement tests: fixed UUIDs used as idempotency keys.
+  '''^[01]b7e3c1a-5d2f-4a6b-8c9d-1e2f3a4b5c6d$''',
+]

@@ -1,0 +1,6 @@
+
+> banking-english-hub@1.0.0 check:openapi
+> node scripts/check-openapi.ts
+
+openapi ok: 65 routes documented
+exit 0
